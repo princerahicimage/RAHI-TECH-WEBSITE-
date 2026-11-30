@@ -22,11 +22,15 @@
     .input, select { background:var(--bg); border:1px solid var(--border); color:#fff; padding:0.6rem 0.8rem; border-radius:8px; font-size:0.88rem; }
     .btn { padding:0.6rem 1rem; border-radius:8px; border:none; font-weight:600; font-size:0.85rem; cursor:pointer; background:var(--primary); color:#fff; }
     .btn-green { background:var(--accent); }
-    .row { border-bottom:1px solid var(--border); padding:0.9rem 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; }
-    .row:last-child { border-bottom:none; }
-    .badge { padding:3px 9px; border-radius:99px; font-size:0.75rem; font-weight:600; }
+    .btn-red { background:#ef4444; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:0.85rem; }
+    th, td { text-align:left; padding:0.75rem 0.6rem; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-size:0.76rem; text-transform:uppercase; }
+    .badge { padding:3px 9px; border-radius:99px; font-size:0.74rem; font-weight:600; }
     .present { background:rgba(16,185,129,0.18); color:#34d399; }
     .pending { background:rgba(245,158,11,0.18); color:#fbbf24; }
+    .row { border-bottom:1px solid var(--border); padding:0.9rem 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; }
   </style>
 </head>
 <body>
@@ -34,7 +38,7 @@
     <div style="font-weight:800; font-size:1.15rem;">RahiTech<span style="color:#3b82f6;">.in</span> Admin</div>
     <div style="display:flex; gap:0.75rem; align-items:center;">
       <a href="portal.html" style="color:#94a3b8; text-decoration:none; font-size:0.88rem;">← Workspace</a>
-      <button class="btn" style="background:#ef4444;" onclick="RahiBackend.signOut()">Logout</button>
+      <button class="btn btn-red" onclick="RahiBackend.signOut()">Logout</button>
     </div>
   </header>
 
@@ -45,23 +49,27 @@
     <div id="adminBody" style="display:none;">
       <div class="stats">
         <div class="stat"><span>Registered Users</span><strong id="sUsers">0</strong></div>
-        <div class="stat"><span>Workshop Enrollments</span><strong id="sWorkshops">0</strong></div>
-        <div class="stat"><span>Open Support Tickets</span><strong id="sTickets">0</strong></div>
-        <div class="stat"><span>Issued Certificates</span><strong id="sCerts">0</strong></div>
+        <div class="stat"><span>Total Enrollments</span><strong id="sWorkshops">0</strong></div>
+        <div class="stat"><span>Present (QR Verified)</span><strong id="sPresent" style="color:#34d399;">0</strong></div>
+        <div class="stat"><span>Issued Certificates</span><strong id="sCerts" style="color:#fbbf24;">0</strong></div>
       </div>
 
       <div class="grid-2">
-        <!-- LIVE QR CODE ATTENDANCE SCANNER -->
+        <!-- LIVE CAMERA QR ATTENDANCE SCANNER -->
         <div class="card" style="margin-bottom:0;">
-          <h2>📷 Scan Student Entry Pass (QR Attendance)</h2>
-          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.8rem;">Marking Present automatically generates & unlocks the student's Certificate.</p>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.8rem;">
-            <button class="btn btn-green" onclick="startAdminScanner()">Start Camera QR Scan</button>
-            <input type="text" id="manualPassCode" class="input" placeholder="Or Pass ID (RT-XXXX)" style="max-width:190px;" />
-            <button class="btn" onclick="verifyManualPass()">Mark Present</button>
+          <h2>📷 Scan Student Entry QR Pass (Mark Attendance)</h2>
+          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.85rem;">Scan student's QR code via camera or enter Pass ID. Marking Present logs attendance & auto-issues Certificate.</p>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+            <button id="startScanBtn" class="btn btn-green" onclick="startAdminScanner()">▶ Start Camera Scan</button>
+            <button id="stopScanBtn" class="btn btn-red" style="display:none;" onclick="stopAdminScanner()">■ Stop Camera</button>
           </div>
-          <div id="adminQrReader" style="max-width:300px;"></div>
-          <p id="scanFeedback" style="margin-top:0.6rem; font-size:0.88rem;"></p>
+          <div id="adminQrReader" style="max-width:320px; border-radius:10px; overflow:hidden;"></div>
+
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.85rem;">
+            <input type="text" id="manualPassCode" class="input" placeholder="Or type Pass ID (RT-XXXXXXXX)" style="flex:1; min-width:170px;" />
+            <button class="btn" onclick="verifyManualPass()">Verify & Mark Present</button>
+          </div>
+          <p id="scanFeedback" style="margin-top:0.7rem; font-size:0.88rem; font-weight:600;"></p>
         </div>
 
         <!-- MANUAL ISSUE CERTIFICATE -->
@@ -77,26 +85,35 @@
         </div>
       </div>
 
-      <!-- ENROLLMENTS & MANUAL ATTENDANCE -->
+      <!-- COMPLETE ATTENDANCE RECORD & MANUAL CONTROL TABLE -->
       <div class="card">
-        <h2>📋 Workshop Enrollments & Manual Attendance Control</h2>
-        <div id="enrollmentsTable"></div>
+        <h2>📋 Master Student Attendance Record & Logs</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Student Details</th>
+                <th>Workshop</th>
+                <th>QR Pass ID</th>
+                <th>Status</th>
+                <th>Check-in Timestamp</th>
+                <th>Auto Certificate</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="enrollmentsTable"></tbody>
+          </table>
+        </div>
       </div>
 
       <!-- WORKSHOP MEETING LINKS & NOTICE -->
       <div class="card">
-        <h2>📅 Live Class Links & Notice Banner</h2>
+        <h2>📅 Live Class Links & Top Notice Banner</h2>
         <form id="noticeForm" style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:1rem;">
           <input type="text" id="nText" class="input" placeholder="Top Banner Notice Text..." style="flex:1; min-width:220px;" required />
           <button type="submit" class="btn">Publish Banner</button>
         </form>
         <div id="catalogTable"></div>
-      </div>
-
-      <!-- SUPPORT TICKETS -->
-      <div class="card">
-        <h2>🛠️ Client Support & Project Tickets</h2>
-        <div id="ticketsTable"></div>
       </div>
     </div>
   </main>
@@ -104,6 +121,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="backend-config.js"></script>
   <script>
+    let html5QrScanner = null;
+
     async function init() {
       const user = await RahiBackend.getCurrentUser();
       if (!user || user.profile?.role !== 'admin') {
@@ -120,28 +139,36 @@
       if (stats) {
         document.getElementById('sUsers').textContent = stats.total_users;
         document.getElementById('sWorkshops').textContent = stats.total_workshops;
-        document.getElementById('sTickets').textContent = stats.open_tickets;
         document.getElementById('sCerts').textContent = stats.total_certificates;
       }
 
-      const { data: regs } = await supabaseClient.from('workshop_registrations').select('id, full_name, email, phone, workshop_name, pass_code, attendance_status, certificate_id').order('created_at', { ascending: false });
+      const { data: regs } = await supabaseClient
+        .from('workshop_registrations')
+        .select('id, full_name, email, phone, workshop_name, pass_code, attendance_status, attended_at, certificate_id')
+        .order('created_at', { ascending: false });
+
+      const presentCount = (regs || []).filter(r => r.attendance_status === 'Present').length;
+      document.getElementById('sPresent').textContent = presentCount;
+
       document.getElementById('enrollmentsTable').innerHTML = (regs || []).map(r => {
         const isPresent = r.attendance_status === 'Present';
+        const dt = r.attended_at ? new Date(r.attended_at).toLocaleString('en-IN') : '—';
         return `
-          <div class="row">
-            <div>
-              <strong>${r.full_name}</strong> (${r.email} • ${r.phone || 'No phone'})<br/>
-              <span style="font-size:0.82rem; color:#94a3b8;">${r.workshop_name} • Pass: <code>${r.pass_code || '-'}</code> ${r.certificate_id ? '• Cert: <code>' + r.certificate_id + '</code>' : ''}</span>
-            </div>
-            <div style="display:flex; gap:0.5rem; align-items:center;">
-              <span class="badge ${isPresent ? 'present' : 'pending'}">${r.attendance_status || 'Pending'}</span>
-              <button class="btn ${isPresent ? '' : 'btn-green'}" onclick="toggleAttendance('${r.id}', '${isPresent ? 'Pending' : 'Present'}')">
-                ${isPresent ? 'Mark Pending' : '✓ Mark Present'}
+          <tr>
+            <td><strong>${r.full_name}</strong><br/><span style="font-size:0.78rem; color:#94a3b8;">${r.email} ${r.phone ? '• ' + r.phone : ''}</span></td>
+            <td>${r.workshop_name}</td>
+            <td><code>${r.pass_code || '-'}</code></td>
+            <td><span class="badge ${isPresent ? 'present' : 'pending'}">${r.attendance_status || 'Pending'}</span></td>
+            <td style="color:#94a3b8; font-size:0.8rem;">${dt}</td>
+            <td>${r.certificate_id ? `<code style="color:#34d399;">${r.certificate_id}</code>` : '—'}</td>
+            <td>
+              <button class="btn ${isPresent ? '' : 'btn-green'}" style="padding:0.4rem 0.75rem; font-size:0.78rem;" onclick="toggleAttendance('${r.id}', '${isPresent ? 'Pending' : 'Present'}')">
+                ${isPresent ? 'Undo' : '✓ Mark Present'}
               </button>
-            </div>
-          </div>
+            </td>
+          </tr>
         `;
-      }).join('') || '<p style="color:#94a3b8;">No enrollments yet.</p>';
+      }).join('') || '<tr><td colspan="7" style="color:#94a3b8;">No enrollments yet.</td></tr>';
 
       const { data: cat } = await supabaseClient.from('workshops_catalog').select('id, title, meeting_link').order('created_at');
       document.getElementById('catalogTable').innerHTML = (cat || []).map(w => `
@@ -153,23 +180,6 @@
           </div>
         </div>
       `).join('');
-
-      const { data: tickets } = await supabaseClient.from('service_requests').select('id, full_name, email, category, message, status, admin_reply').order('created_at', { ascending: false });
-      document.getElementById('ticketsTable').innerHTML = (tickets || []).map(t => `
-        <div class="row" style="flex-direction:column; align-items:stretch;">
-          <div><strong>${t.full_name}</strong> (${t.email}) • <span style="color:#60a5fa;">${t.category}</span></div>
-          <p style="font-size:0.86rem; color:#94a3b8;">${t.message}</p>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <select id="st_${t.id}">
-              <option value="Open" ${t.status === 'Open' ? 'selected' : ''}>Open</option>
-              <option value="In Progress" ${t.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
-              <option value="Resolved" ${t.status === 'Resolved' ? 'selected' : ''}>Resolved</option>
-            </select>
-            <input type="text" id="rp_${t.id}" class="input" value="${t.admin_reply || ''}" placeholder="Write reply..." style="flex:1; min-width:200px;" />
-            <button class="btn" onclick="replyTicket('${t.id}')">Send Reply</button>
-          </div>
-        </div>
-      `).join('') || '<p style="color:#94a3b8;">No support tickets yet.</p>';
     }
 
     async function toggleAttendance(id, status) {
@@ -185,7 +195,8 @@
       if (!code) return;
       try {
         const res = await RahiBackend.markAttendanceByPassCode(code);
-        document.getElementById('scanFeedback').innerHTML = `<span style="color:#34d399;">✅ Marked Present & Certificate Issued: <strong>${res.full_name}</strong> (${res.workshop_name})</span>`;
+        document.getElementById('scanFeedback').innerHTML = `<span style="color:#34d399;">✅ Attendance Marked Present: <strong>${res.full_name}</strong> (${res.workshop_name})</span>`;
+        document.getElementById('manualPassCode').value = '';
         refreshAll();
       } catch (e) {
         document.getElementById('scanFeedback').innerHTML = `<span style="color:#f87171;">❌ ${e.message}</span>`;
@@ -193,31 +204,42 @@
     }
 
     function startAdminScanner() {
-      const scanner = new Html5Qrcode("adminQrReader");
-      scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 200 }, async (decodedText) => {
-        scanner.stop();
-        try {
-          const res = await RahiBackend.markAttendanceByPassCode(decodedText);
-          document.getElementById('scanFeedback').innerHTML = `<span style="color:#34d399;">✅ QR Verified & Certificate Issued! <strong>${res.full_name}</strong> (${res.workshop_name})</span>`;
-          refreshAll();
-        } catch (e) {
-          document.getElementById('scanFeedback').innerHTML = `<span style="color:#f87171;">❌ ${e.message}</span>`;
+      html5QrScanner = new Html5Qrcode("adminQrReader");
+      document.getElementById('startScanBtn').style.display = 'none';
+      document.getElementById('stopScanBtn').style.display = 'inline-block';
+
+      html5QrScanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: 220 },
+        async (decodedText) => {
+          await stopAdminScanner();
+          try {
+            const res = await RahiBackend.markAttendanceByPassCode(decodedText);
+            document.getElementById('scanFeedback').innerHTML = `<span style="color:#34d399;">✅ QR Scanned & Verified! <strong>${res.full_name}</strong> marked Present for ${res.workshop_name}.</span>`;
+            refreshAll();
+          } catch (e) {
+            document.getElementById('scanFeedback').innerHTML = `<span style="color:#f87171;">❌ ${e.message}</span>`;
+          }
         }
+      ).catch(err => {
+        document.getElementById('scanFeedback').innerHTML = `<span style="color:#f87171;">Camera error: ${err}</span>`;
+        stopAdminScanner();
       });
+    }
+
+    async function stopAdminScanner() {
+      if (html5QrScanner) {
+        try { await html5QrScanner.stop(); html5QrScanner.clear(); } catch (e) {}
+        html5QrScanner = null;
+      }
+      document.getElementById('startScanBtn').style.display = 'inline-block';
+      document.getElementById('stopScanBtn').style.display = 'none';
     }
 
     async function saveMeetLink(id) {
       const meeting_link = document.getElementById('lnk_' + id).value.trim();
       await supabaseClient.from('workshops_catalog').update({ meeting_link }).eq('id', id);
       alert('Meeting link saved!');
-    }
-
-    async function replyTicket(id) {
-      const status = document.getElementById('st_' + id).value;
-      const admin_reply = document.getElementById('rp_' + id).value.trim();
-      await supabaseClient.from('service_requests').update({ status, admin_reply }).eq('id', id);
-      alert('Ticket updated!');
-      refreshAll();
     }
 
     document.getElementById('certForm').addEventListener('submit', async (e) => {
