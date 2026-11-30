@@ -4,7 +4,32 @@ document.querySelectorAll('.year-copy').forEach(el => {
   el.textContent = currentYear;
 });
 
-// 2. Dark / Light Theme Switcher
+// 2. Global Sliding Notification Ticker & Bold Login/Portal Button Upgrade
+(function initGlobalTickerAndNav() {
+  const navbar = document.querySelector('.navbar');
+  if (navbar && !document.getElementById('rtGlobalTicker')) {
+    const ticker = document.createElement('div');
+    ticker.id = 'rtGlobalTicker';
+    ticker.className = 'rt-ticker-wrap';
+    ticker.innerHTML = `
+      <div id="rtTickerTrack" class="rt-ticker-track">
+        <span class="rt-ticker-item">🚀 Coming Soon: Next Live Tech Bootcamp &amp; Hands-On Certification Workshop on RahiTech.in! <a href="portal.html">Join Now →</a></span>
+        <span class="rt-ticker-item">🎟️ First-Time Student Offer: Use Promo Code FIRST100 for 100% Fee Waiver! <a href="portal.html">Claim Free Pass →</a></span>
+      </div>
+    `;
+    navbar.parentNode.insertBefore(ticker, navbar);
+  }
+
+  // Make Portal/Login nav link bold & highlighted across all pages
+  document.querySelectorAll('a[href="portal.html"]').forEach(link => {
+    if (link.closest('.nav-menu')) {
+      link.classList.add('nav-login-pill');
+      link.innerHTML = '🔐 Login / Portal';
+    }
+  });
+})();
+
+// 3. Dark / Light Theme Switcher
 const themeToggle = document.getElementById('themeToggle');
 const rootEl = document.documentElement;
 const savedTheme = localStorage.getItem('rahitech-theme') || 'dark';
@@ -19,7 +44,7 @@ if (themeToggle) {
   });
 }
 
-// 3. Mobile Navigation Menu
+// 4. Mobile Navigation Menu
 const hamburger = document.getElementById('hamburger');
 const navMenu = document.getElementById('navMenu');
 if (hamburger && navMenu) {
@@ -29,7 +54,7 @@ if (hamburger && navMenu) {
   });
 }
 
-// 4. Interactive Hero Console Switcher (Links directly to your subpages)
+// 5. Interactive Hero Console Switcher
 const serviceData = {
   genai: {
     node: 'ai.rahitech.in / PrinceSmartAI',
@@ -92,7 +117,7 @@ if (tabs.length > 0 && cNode && cBackend && cDesc && cLink) {
   });
 }
 
-// 5. Gallery Filter
+// 6. Gallery Filter
 const filterBtns = document.querySelectorAll('.filter-btn');
 const galleryItems = document.querySelectorAll('.gallery-item');
 
@@ -109,7 +134,7 @@ if (filterBtns.length > 0) {
   });
 }
 
-// 6. Scroll Reveal Animation
+// 7. Scroll Reveal Animation
 const revealElements = document.querySelectorAll('.reveal');
 if (revealElements.length > 0) {
   const observer = new IntersectionObserver((entries) => {
@@ -124,7 +149,65 @@ if (revealElements.length > 0) {
   revealElements.forEach(el => observer.observe(el));
 }
 
-// 7. Live Web3Forms AJAX Handler (Works across Index, Workshops & IT Support)
+// 8. Load Live Sliding Notices & Dynamic Workshops from Supabase (Zero-Code Admin Sync)
+window.addEventListener('DOMContentLoaded', async () => {
+  if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
+
+  try {
+    // Sync Sliding Ticker with Admin Panel
+    const { data: notices } = await supabaseClient
+      .from('site_notices')
+      .select('message, cta_text, cta_link')
+      .eq('is_active', true)
+      .order('created_at', { ascending: false });
+
+    const track = document.getElementById('rtTickerTrack');
+    if (track && notices && notices.length > 0) {
+      track.innerHTML = notices.map(n =>
+        `<span class="rt-ticker-item">${n.message} <a href="${n.cta_link || 'portal.html'}">${n.cta_text || 'Explore →'}</a></span>`
+      ).join('');
+    }
+
+    // Sync Live Workshops Grid on workshops.html with Mentors & Session Agenda
+    const dynamicGrid = document.getElementById('liveWorkshopsGrid');
+    if (dynamicGrid) {
+      const { data: workshops } = await supabaseClient
+        .from('workshops_catalog')
+        .select('*')
+        .eq('is_open', true)
+        .order('created_at', { ascending: false });
+
+      if (workshops && workshops.length > 0) {
+        dynamicGrid.innerHTML = workshops.map(w => `
+          <div class="dir-card featured-dir">
+            <div class="dir-head">
+              <span class="dir-icon">🎓</span>
+              <span class="dir-status live">${w.mode || 'LIVE'}</span>
+            </div>
+            <h3>${w.title}</h3>
+            <div class="workshop-meta">
+              <span>${w.category || 'Bootcamp'}</span>
+              ${w.event_schedule ? `<span>• 🕒 ${w.event_schedule}</span>` : ''}
+              <span>• Certificate Included</span>
+            </div>
+            ${w.partner_name ? `<p style="color:#34d399; font-weight:700; font-size:0.84rem; margin-bottom:8px;">🤝 Partner: ${w.partner_name}</p>` : ''}
+            <div class="workshop-agenda-card">
+              ${w.mentors ? `<div style="margin-bottom:6px;">👨‍🏫 <strong>Mentors:</strong> <span style="color:#60a5fa;">${w.mentors}</span></div>` : ''}
+              <div>📌 <strong>Session Agenda:</strong> ${w.session_agenda || 'Hands-on live training, practical implementation & verified certification.'}</div>
+            </div>
+            <div class="dir-actions">
+              <a href="portal.html" class="btn btn-primary btn-sm" style="display:inline-flex;">Enroll Free (₹0) &amp; Get QR Pass →</a>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+  } catch (err) {
+    console.warn('Live sync skipped:', err.message);
+  }
+});
+
+// 9. Live Web3Forms AJAX Handler
 document.querySelectorAll('.live-web3-form').forEach(form => {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -133,11 +216,10 @@ document.querySelectorAll('.live-web3-form').forEach(form => {
     const originalText = submitBtn.textContent;
     const accessKey = form.querySelector('input[name="access_key"]')?.value;
 
-    // Fallback preview message if Web3Forms key hasn't been added yet
     if (!accessKey || accessKey === 'YOUR_ACCESS_KEY_HERE') {
       const nameInput = form.querySelector('input[name="name"]');
       const userName = nameInput ? nameInput.value.trim() : 'User';
-      feedback.textContent = `✓ Thank you, ${userName}! (Demo mode: Add your free Web3Forms key in HTML to receive live emails.)`;
+      feedback.textContent = `✓ Thank you, ${userName}!`;
       form.reset();
       setTimeout(() => { feedback.textContent = ''; }, 6000);
       return;

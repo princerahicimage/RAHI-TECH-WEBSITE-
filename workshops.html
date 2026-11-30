@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Live Tech Workshops &amp; Bootcamps | RahiTech.in</title>
   <link rel="stylesheet" href="style.css" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -22,11 +22,11 @@
         <a href="webdev.html" class="nav-link">Web Dev</a>
         <a href="itsupport.html" class="nav-link">IT Support</a>
         <a href="portfolio.html" class="nav-link">Portfolio</a>
-        <a href="portal.html" class="nav-link">Portal / Login</a>
+        <a href="portal.html" class="nav-link nav-login-pill">🔐 Login / Portal</a>
       </nav>
       <div class="nav-actions">
         <button class="theme-btn" id="themeToggle" aria-label="Switch Theme">☀️</button>
-        <a href="#register" class="btn btn-primary btn-sm">Register Now</a>
+        <a href="portal.html" class="btn btn-primary btn-sm">Get Free Pass</a>
         <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
       </div>
     </div>
@@ -36,34 +36,43 @@
     <div class="container">
       <div class="breadcrumb"><a href="index.html">rahitech.in</a> / live-workshops</div>
       <h1>Hands-On <span class="gradient-text">Live Tech Workshops</span></h1>
-      <p>Practical, project-driven live training sessions on Generative AI, Python, Cybersecurity, and Modern Web Deployment.</p>
+      <p>Practical, project-driven live training sessions with industry mentors, QR attendance passes, and verified certificates.</p>
     </div>
   </section>
 
+  <!-- LIVE DYNAMIC WORKSHOPS FROM ADMIN PANEL -->
   <section class="section">
-    <div class="container directory-grid">
-      <div class="dir-card featured-dir">
-        <div class="dir-head"><span class="dir-icon">🤖</span><span class="dir-status live">OPEN</span></div>
-        <h3>Gen AI &amp; Groq API Bootcamp</h3>
-        <div class="workshop-meta"><span>Mode: Live Online</span><span>•</span><span>Certificate Included</span></div>
-        <p>Build your own AI assistant from scratch using Python, LangChain, Groq API, and deploy it live on the web.</p>
-        <a href="#register" class="dir-link">Reserve Free Seat ↓</a>
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">LIVE &amp; UPCOMING SESSIONS</span>
+        <h2>Active Bootcamps, Mentors &amp; Agenda</h2>
+        <p>Updated directly from RahiTech Admin Control Center. Enroll for ₹0 to generate your QR Attendance Pass.</p>
       </div>
 
-      <div class="dir-card">
-        <div class="dir-head"><span class="dir-icon">🛡️</span><span class="dir-status active">UPCOMING</span></div>
-        <h3>Cybersecurity &amp; Network Labs</h3>
-        <div class="workshop-meta"><span>Mode: Live Lab</span><span>•</span><span>Hands-On</span></div>
-        <p>Master IP routing, DNS analysis, HTTP/HTTPS inspection, Linux CLI, and server log forensics.</p>
-        <a href="#register" class="dir-link">Join Waitlist ↓</a>
-      </div>
+      <div id="liveWorkshopsGrid" class="directory-grid">
+        <div class="dir-card featured-dir">
+          <div class="dir-head"><span class="dir-icon">🤖</span><span class="dir-status live">OPEN</span></div>
+          <h3>Gen AI &amp; Groq API Bootcamp</h3>
+          <div class="workshop-meta"><span>Mode: Live Online</span><span>•</span><span>Certificate Included</span></div>
+          <p>Build your own AI assistant from scratch using Python, LangChain, Groq API, and deploy it live on the web.</p>
+          <a href="portal.html" class="dir-link">Reserve Free Seat in Portal →</a>
+        </div>
 
-      <div class="dir-card">
-        <div class="dir-head"><span class="dir-icon">🌐</span><span class="dir-status active">UPCOMING</span></div>
-        <h3>Full-Stack &amp; Cloud Hosting</h3>
-        <div class="workshop-meta"><span>Mode: Live Online</span><span>•</span><span>Beginner Friendly</span></div>
-        <p>Learn HTML/CSS/JS, GitHub workflows, custom domain DNS setup, and zero-cost cloud deployment.</p>
-        <a href="#register" class="dir-link">Join Waitlist ↓</a>
+        <div class="dir-card">
+          <div class="dir-head"><span class="dir-icon">🛡️</span><span class="dir-status active">UPCOMING</span></div>
+          <h3>Cybersecurity &amp; Network Labs</h3>
+          <div class="workshop-meta"><span>Mode: Live Lab</span><span>•</span><span>Hands-On</span></div>
+          <p>Master IP routing, DNS analysis, HTTP/HTTPS inspection, Linux CLI, and server log forensics.</p>
+          <a href="portal.html" class="dir-link">Reserve Free Seat in Portal →</a>
+        </div>
+
+        <div class="dir-card">
+          <div class="dir-head"><span class="dir-icon">🌐</span><span class="dir-status active">UPCOMING</span></div>
+          <h3>Full-Stack &amp; Cloud Hosting</h3>
+          <div class="workshop-meta"><span>Mode: Live Online</span><span>•</span><span>Beginner Friendly</span></div>
+          <p>Learn HTML/CSS/JS, GitHub workflows, custom domain DNS setup, and zero-cost cloud deployment.</p>
+          <a href="portal.html" class="dir-link">Reserve Free Seat in Portal →</a>
+        </div>
       </div>
     </div>
   </section>
@@ -71,16 +80,16 @@
   <section id="register" class="section section-alt">
     <div class="container" style="max-width: 640px;">
       <div class="section-header">
-        <span class="section-kicker">INSTANT REGISTRATION</span>
-        <h2>Book Your Workshop Seat</h2>
-        <p>Fill out the form below to receive session links and updates directly on your email.</p>
+        <span class="section-kicker">QUICK INQUIRY</span>
+        <h2>Request Custom College / Group Workshop</h2>
+        <p>Want RahiTech to host a live workshop or hackathon at your campus? Send a request below.</p>
       </div>
 
       <form class="contact-form live-web3-form" action="https://api.web3forms.com/submit" method="POST">
         <input type="hidden" name="access_key" value="a86aae74-7819-407d-9b69-284f12f6affa" />
-        <input type="hidden" name="subject" value="New Workshop Registration - RahiTech.in" />
-        <input type="text" name="name" placeholder="Student / Participant Full Name" required />
-        <input type="email" name="email" placeholder="Email Address (for Meeting Link & Certificate)" required />
+        <input type="hidden" name="subject" value="New Workshop Inquiry - RahiTech.in" />
+        <input type="text" name="name" placeholder="Student / Coordinator Full Name" required />
+        <input type="email" name="email" placeholder="Email Address" required />
         <input type="tel" name="phone" placeholder="WhatsApp Number (Optional)" />
         <select name="workshop" required>
           <option value="" disabled selected>Choose Workshop Track</option>
@@ -88,7 +97,7 @@
           <option value="Cybersecurity & Network Labs">Cybersecurity &amp; Network Labs</option>
           <option value="Full-Stack & Cloud Hosting">Full-Stack &amp; Cloud Hosting</option>
         </select>
-        <button type="submit" class="btn btn-primary btn-full">Confirm Registration →</button>
+        <button type="submit" class="btn btn-primary btn-full">Submit Request →</button>
         <p class="form-feedback"></p>
       </form>
     </div>

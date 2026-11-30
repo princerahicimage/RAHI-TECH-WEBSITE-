@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>IT Support &amp; Cloud Infrastructure Desk | RahiTech.in</title>
   <link rel="stylesheet" href="style.css" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -22,7 +22,7 @@
         <a href="webdev.html" class="nav-link">Web Dev</a>
         <a href="itsupport.html" class="nav-link active">IT Support</a>
         <a href="portfolio.html" class="nav-link">Portfolio</a>
-        <a href="portal.html" class="nav-link">Portal / Login</a>
+        <a href="portal.html" class="nav-link nav-login-pill">🔐 Login / Portal</a>
       </nav>
       <div class="nav-actions">
         <button class="theme-btn" id="themeToggle" aria-label="Switch Theme">☀️</button>
@@ -82,6 +82,8 @@
       <a href="index.html" class="dir-link">← Back to Main Hub</a>
     </div>
   </footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="backend-config.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

@@ -7,98 +7,189 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
-    :root { --bg:#070b14; --surface:#0f172a; --border:rgba(255,255,255,0.08); --text:#f8fafc; --muted:#94a3b8; --primary:#2563eb; --accent:#10b981; }
+    :root { --bg:#070b14; --surface:#0f172a; --surface-2:#1e293b; --border:rgba(255,255,255,0.08); --text:#f8fafc; --muted:#94a3b8; --primary:#2563eb; --accent:#10b981; }
     * { box-sizing:border-box; margin:0; padding:0; font-family:'Inter',system-ui,sans-serif; }
-    body { background:var(--bg); color:var(--text); min-height:100vh; }
-    .topbar { background:var(--surface); border-bottom:1px solid var(--border); padding:0.9rem 1.25rem; display:flex; justify-content:space-between; align-items:center; }
-    .container { max-width:1240px; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
-    .stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:1rem; margin-bottom:1.5rem; }
-    .stat { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.2rem; }
-    .stat span { font-size:0.8rem; color:var(--muted); display:block; }
-    .stat strong { font-size:1.85rem; color:#60a5fa; }
-    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:1.25rem; margin-bottom:1.25rem; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.35rem; margin-bottom:1.25rem; }
-    .card h2 { font-size:1.05rem; margin-bottom:0.85rem; }
-    .input, select { background:var(--bg); border:1px solid var(--border); color:#fff; padding:0.6rem 0.8rem; border-radius:8px; font-size:0.88rem; }
-    .btn { padding:0.6rem 1rem; border-radius:8px; border:none; font-weight:600; font-size:0.85rem; cursor:pointer; background:var(--primary); color:#fff; }
+    html, body { background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; width:100%; }
+    .topbar { background:var(--surface); border-bottom:1px solid var(--border); padding:0.85rem 1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; position:sticky; top:0; z-index:40; }
+    .container { max-width:1280px; margin:0 auto; padding:1.25rem 1rem 4rem; width:100%; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:0.85rem; margin-bottom:1.25rem; }
+    .stat { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1rem; }
+    .stat span { font-size:0.78rem; color:var(--muted); display:block; }
+    .stat strong { font-size:1.65rem; color:#60a5fa; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:1.25rem; margin-bottom:1.25rem; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.2rem; margin-bottom:1.25rem; width:100%; }
+    .card h2 { font-size:1.04rem; margin-bottom:0.85rem; display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap; }
+    .input, select, textarea { background:var(--bg); border:1px solid var(--border); color:#fff; padding:0.65rem 0.85rem; border-radius:8px; font-size:0.86rem; width:100%; outline:none; }
+    textarea { resize:vertical; min-height:70px; }
+    .input:focus, select:focus, textarea:focus { border-color:#3b82f6; }
+    .btn { padding:0.65rem 1rem; border-radius:8px; border:none; font-weight:700; font-size:0.84rem; cursor:pointer; background:var(--primary); color:#fff; display:inline-flex; align-items:center; justify-content:center; gap:0.4rem; }
     .btn-green { background:var(--accent); }
     .btn-red { background:#ef4444; }
-    .table-wrap { overflow-x:auto; }
-    table { width:100%; border-collapse:collapse; font-size:0.85rem; }
-    th, td { text-align:left; padding:0.75rem 0.6rem; border-bottom:1px solid var(--border); }
-    th { color:var(--muted); font-size:0.76rem; text-transform:uppercase; }
-    .badge { padding:3px 9px; border-radius:99px; font-size:0.74rem; font-weight:600; }
+    .btn-sm { padding:0.42rem 0.75rem; font-size:0.78rem; }
+    .table-wrap { overflow-x:auto; width:100%; -webkit-overflow-scrolling:touch; }
+    table { width:100%; min-width:680px; border-collapse:collapse; font-size:0.84rem; }
+    th, td { text-align:left; padding:0.72rem 0.55rem; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { color:var(--muted); font-size:0.74rem; text-transform:uppercase; }
+    .badge { padding:3px 9px; border-radius:99px; font-size:0.73rem; font-weight:600; display:inline-block; }
     .present { background:rgba(16,185,129,0.18); color:#34d399; }
     .pending { background:rgba(245,158,11,0.18); color:#fbbf24; }
-    .row { border-bottom:1px solid var(--border); padding:0.9rem 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; }
+    .session-pill { background:rgba(59,130,246,0.15); border:1px solid rgba(59,130,246,0.3); color:#93c5fd; font-size:0.73rem; padding:2px 7px; border-radius:6px; display:inline-block; margin:2px 4px 2px 0; }
+    .feed-box { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:0.85rem; margin-top:0.9rem; max-height:230px; overflow-y:auto; }
+    .feed-item { border-bottom:1px solid var(--border); padding:0.55rem 0; font-size:0.82rem; }
+    .feed-item:last-child { border-bottom:none; }
+    .logo-preview { height:38px; max-width:130px; object-fit:contain; background:#fff; padding:4px 8px; border-radius:6px; }
+    .form-row-2 { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; }
+    @media (max-width: 600px) {
+      .form-row-2 { grid-template-columns:1fr; }
+      .topbar { padding:0.75rem 0.85rem; }
+      .card { padding:1rem; }
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div style="font-weight:800; font-size:1.15rem;">RahiTech<span style="color:#3b82f6;">.in</span> Admin</div>
-    <div style="display:flex; gap:0.75rem; align-items:center;">
-      <a href="portal.html" style="color:#94a3b8; text-decoration:none; font-size:0.88rem;">← Workspace</a>
-      <button class="btn btn-red" onclick="RahiBackend.signOut()">Logout</button>
+    <div style="font-weight:800; font-size:1.12rem;">RahiTech<span style="color:#3b82f6;">.in</span> Admin</div>
+    <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+      <a href="portal.html" class="btn btn-sm" style="background:#1e293b; text-decoration:none;">🔐 Student Portal</a>
+      <button class="btn btn-red btn-sm" onclick="RahiBackend.signOut()">Logout</button>
     </div>
   </header>
 
   <main class="container">
-    <h1 style="font-size:1.5rem; margin-bottom:0.25rem;">Admin Command Center</h1>
-    <p id="statusText" style="color:var(--muted); font-size:0.88rem; margin-bottom:1.5rem;">Checking admin privileges...</p>
+    <h1 style="font-size:1.45rem; margin-bottom:0.25rem;">Admin Command Center</h1>
+    <p id="statusText" style="color:var(--muted); font-size:0.86rem; margin-bottom:1.25rem;">Verifying Super Admin privileges...</p>
 
     <div id="adminBody" style="display:none;">
+      <!-- KPI STATS -->
       <div class="stats">
         <div class="stat"><span>Registered Users</span><strong id="sUsers">0</strong></div>
         <div class="stat"><span>Total Enrollments</span><strong id="sWorkshops">0</strong></div>
-        <div class="stat"><span>Present (QR Verified)</span><strong id="sPresent" style="color:#34d399;">0</strong></div>
+        <div class="stat"><span>Present Students</span><strong id="sPresent" style="color:#34d399;">0</strong></div>
+        <div class="stat"><span>Total Session Scans</span><strong id="sTotalScans" style="color:#a78bfa;">0</strong></div>
         <div class="stat"><span>Issued Certificates</span><strong id="sCerts" style="color:#fbbf24;">0</strong></div>
       </div>
 
       <div class="grid-2">
-        <!-- LIVE CAMERA QR ATTENDANCE SCANNER -->
+        <!-- 1. LIVE CAMERA QR SCANNER + INSTANT ATTENDANCE RECORD -->
         <div class="card" style="margin-bottom:0;">
-          <h2>📷 Scan Student Entry QR Pass (Mark Attendance)</h2>
-          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.85rem;">Scan student's QR code via camera or enter Pass ID. Marking Present logs attendance & auto-issues Certificate.</p>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.85rem;">
-            <button id="startScanBtn" class="btn btn-green" onclick="startAdminScanner()">▶ Start Camera Scan</button>
+          <h2>📷 Live QR Attendance Scanner (Multi-Session)</h2>
+          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.75rem;">Ek din mein 2+ baar bhi scan kar sakte hain—har scan alag session timestamp ke sath save hoga.</p>
+
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+            <input type="text" id="sessionLabelInput" class="input" value="Session 1 - Morning Check-in" placeholder="Session Name (e.g. Day 1 - Evening)" style="flex:1; min-width:180px;" />
+            <button id="startScanBtn" class="btn btn-green" onclick="startAdminScanner()">▶ Start Camera</button>
             <button id="stopScanBtn" class="btn btn-red" style="display:none;" onclick="stopAdminScanner()">■ Stop Camera</button>
           </div>
-          <div id="adminQrReader" style="max-width:320px; border-radius:10px; overflow:hidden;"></div>
 
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.85rem;">
-            <input type="text" id="manualPassCode" class="input" placeholder="Or type Pass ID (RT-XXXXXXXX)" style="flex:1; min-width:170px;" />
-            <button class="btn" onclick="verifyManualPass()">Verify & Mark Present</button>
+          <div id="adminQrReader" style="width:100%; max-width:320px; border-radius:10px; overflow:hidden; margin-bottom:0.75rem;"></div>
+
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <input type="text" id="manualPassCode" class="input" placeholder="Or enter QR Pass ID (RT-XXXXXXXX)" style="flex:1; min-width:160px;" />
+            <button class="btn" onclick="verifyManualPass()">Log Session ✓</button>
           </div>
-          <p id="scanFeedback" style="margin-top:0.7rem; font-size:0.88rem; font-weight:600;"></p>
+          <p id="scanFeedback" style="margin-top:0.65rem; font-size:0.85rem; font-weight:600;"></p>
+
+          <!-- SCANNER KE NEECHE LIVE ATTENDANCE RECORD -->
+          <div class="feed-box">
+            <div style="font-size:0.76rem; font-weight:700; color:#60a5fa; text-transform:uppercase; margin-bottom:0.45rem;">⏱️ Recent Attendance Marking Record (Live Timestamps)</div>
+            <div id="scannerRecentFeed"><span style="color:var(--muted); font-size:0.8rem;">Loading recent scans...</span></div>
+          </div>
         </div>
 
-        <!-- MANUAL ISSUE CERTIFICATE -->
+        <!-- 2. DIRECT ADD NEW WORKSHOP / BOOTCAMP WITH MENTORS & AGENDA -->
         <div class="card" style="margin-bottom:0;">
-          <h2>🎓 Issue Custom Certificate</h2>
-          <form id="certForm" style="display:flex; flex-direction:column; gap:0.65rem;">
-            <input type="text" id="cId" class="input" placeholder="Certificate ID (e.g. RT-2026-001)" required />
-            <input type="text" id="cStudent" class="input" placeholder="Student Full Name" required />
-            <input type="text" id="cCourse" class="input" placeholder="Workshop / Course Title" required />
-            <button type="submit" class="btn">Publish Certificate</button>
-            <p id="cMsg" style="font-size:0.84rem;"></p>
+          <h2>➕ Add New Workshop / Bootcamp / Meet</h2>
+          <form id="addWorkshopForm" style="display:flex; flex-direction:column; gap:0.65rem;">
+            <input type="text" id="wTitle" class="input" placeholder="Workshop / Bootcamp Title (e.g. Gen AI & Python Bootcamp)" required />
+            <div class="form-row-2">
+              <input type="text" id="wCategory" class="input" placeholder="Category (e.g. AI & Cyber)" value="Tech Bootcamp" required />
+              <select id="wMode">
+                <option value="Live Online">Live Online</option>
+                <option value="Offline / Campus">Offline / Campus</option>
+                <option value="Hybrid">Hybrid</option>
+              </select>
+            </div>
+            <div class="form-row-2">
+              <input type="text" id="wSchedule" class="input" placeholder="Date & Time (e.g. 5 Dec, 6:00 PM IST)" />
+              <input type="text" id="wMentors" class="input" placeholder="Mentors (e.g. Prince Kumar, Guest Expert)" />
+            </div>
+            <textarea id="wAgenda" placeholder="Kya Hone Wala Hai (Session Agenda & Topics): e.g. Live API Deployment, QR Security Lab, Doubt Clearing..."></textarea>
+            <div class="form-row-2">
+              <input type="number" id="wPrice" class="input" placeholder="Original Price (₹)" value="499" required />
+              <input type="number" id="wSessions" class="input" placeholder="Total Sessions (e.g. 2)" value="2" min="1" required />
+            </div>
+            <input type="url" id="wMeetLink" class="input" placeholder="Live Class / Google Meet Link (Optional)" />
+
+            <div style="border-top:1px solid var(--border); padding-top:0.65rem;">
+              <label style="font-size:0.78rem; color:#60a5fa; font-weight:600; display:block; margin-bottom:0.4rem;">🏆 Certificate Template & Partner Logo</label>
+              <select id="wCertTemplate" style="margin-bottom:0.5rem;">
+                <option value="solo">Template 1: Solo RahiTech Official (Bina Partner ke)</option>
+                <option value="partner">Template 2: Co-Branded Partner (RahiTech × Sponsor)</option>
+                <option value="gold">Template 3: Executive Gold Bootcamp Edition</option>
+              </select>
+              <div class="form-row-2">
+                <input type="text" id="wPartnerName" class="input" placeholder="Partner Name (e.g. Amazon / Flipkart)" />
+                <input type="file" id="wPartnerLogoFile" accept="image/*" class="input" style="padding:0.45rem;" />
+              </div>
+              <input type="url" id="wPartnerLogoUrl" class="input" placeholder="Or paste Partner Logo Image URL" style="margin-top:0.45rem;" />
+            </div>
+
+            <button type="submit" class="btn btn-green">Publish Workshop / Bootcamp →</button>
+            <p id="wAddMsg" style="font-size:0.83rem;"></p>
           </form>
         </div>
       </div>
 
-      <!-- COMPLETE ATTENDANCE RECORD & MANUAL CONTROL TABLE -->
+      <!-- 3. SLIDING NOTIFICATION & COMING SOON TICKER MANAGER -->
       <div class="card">
-        <h2>📋 Master Student Attendance Record & Logs</h2>
+        <h2>📢 Sliding Notification & "Coming Soon" Ticker Control</h2>
+        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.75rem;">Yahan se jo bhi update publish karenge, woh website ke top sliding bar mein bina code badle turant chalne lagega.</p>
+        <form id="noticeForm" style="display:flex; gap:0.55rem; flex-wrap:wrap; margin-bottom:0.9rem;">
+          <input type="text" id="nText" class="input" placeholder="e.g. 🚀 Coming Soon: Full-Stack AI & Cyber Security Bootcamp (Limited Free Passes!)" style="flex:2; min-width:220px;" required />
+          <input type="text" id="nCtaText" class="input" value="Register Now →" placeholder="Button Text" style="flex:1; min-width:120px;" />
+          <button type="submit" class="btn btn-green">Publish to Ticker</button>
+        </form>
+        <div id="activeNoticesList"></div>
+      </div>
+
+      <!-- 4. PLATFORM LOGO & CERTIFICATE BRANDING MANAGER -->
+      <div class="card">
+        <h2>🎨 Platform Logo & Certificate Branding Settings</h2>
+        <div style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
+          <div id="platformLogoPreviewBox"></div>
+          <div style="flex:1; min-width:240px; display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <input type="file" id="platformLogoFile" accept="image/*" class="input" style="max-width:220px; padding:0.45rem;" />
+            <input type="url" id="platformLogoUrlInput" class="input" placeholder="RahiTech Platform Logo URL" style="flex:1; min-width:180px;" />
+            <button class="btn" onclick="savePlatformLogo()">Save Platform Logo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. MASTER STUDENT ATTENDANCE RECORD (WITH SEARCH & SORT) -->
+      <div class="card">
+        <h2>
+          <span>📋 Master Student Attendance & Multi-Session Logs</span>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; width:100%; max-width:480px;">
+            <input type="text" id="studentSearchInput" class="input" placeholder="🔍 Search Name, Email, Phone or Pass ID..." style="flex:1; min-width:200px;" oninput="renderRegistrationsTable()" />
+            <select id="studentSortSelect" style="width:170px;" onchange="renderRegistrationsTable()">
+              <option value="recent">Sort: Latest Activity</option>
+              <option value="name_asc">Sort: Name (A → Z)</option>
+              <option value="name_desc">Sort: Name (Z → A)</option>
+              <option value="present_first">Sort: Present First</option>
+              <option value="pending_first">Sort: Pending First</option>
+            </select>
+          </div>
+        </h2>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Student Details</th>
+                <th>Student (Name, Email & Phone)</th>
                 <th>Workshop</th>
                 <th>QR Pass ID</th>
-                <th>Status</th>
-                <th>Check-in Timestamp</th>
-                <th>Auto Certificate</th>
-                <th>Action</th>
+                <th>Session Attendance Timestamps</th>
+                <th>Certificate ID</th>
+                <th>Manual Session Mark</th>
               </tr>
             </thead>
             <tbody id="enrollmentsTable"></tbody>
@@ -106,13 +197,9 @@
         </div>
       </div>
 
-      <!-- WORKSHOP MEETING LINKS & NOTICE -->
+      <!-- 6. MANAGE EXISTING WORKSHOPS, MENTORS, AGENDA & PARTNER LOGOS -->
       <div class="card">
-        <h2>📅 Live Class Links & Top Notice Banner</h2>
-        <form id="noticeForm" style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:1rem;">
-          <input type="text" id="nText" class="input" placeholder="Top Banner Notice Text..." style="flex:1; min-width:220px;" required />
-          <button type="submit" class="btn">Publish Banner</button>
-        </form>
+        <h2>⚙️ Edit Active Workshops, Mentors, Session Agenda & Partner Logos</h2>
         <div id="catalogTable"></div>
       </div>
     </div>
@@ -122,14 +209,36 @@
   <script src="backend-config.js"></script>
   <script>
     let html5QrScanner = null;
+    let allRegistrations = [];
+
+    function fileToDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxH = 120;
+            const scale = Math.min(1, maxH / img.height);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/png'));
+          };
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
 
     async function init() {
       const user = await RahiBackend.getCurrentUser();
       if (!user || user.profile?.role !== 'admin') {
-        document.getElementById('statusText').innerHTML = '⛔ Admin access required. <a href="portal.html" style="color:#60a5fa;">Back to Portal</a>';
+        document.getElementById('statusText').innerHTML = '⛔ Super Admin access required. <a href="portal.html" style="color:#60a5fa;">Back to Portal</a>';
         return;
       }
-      document.getElementById('statusText').textContent = `Authenticated as Admin (${user.email})`;
+      document.getElementById('statusText').textContent = `Authenticated as Super Admin (${user.email})`;
       document.getElementById('adminBody').style.display = 'block';
       refreshAll();
     }
@@ -142,60 +251,185 @@
         document.getElementById('sCerts').textContent = stats.total_certificates;
       }
 
+      // Load Platform Logo
+      const { data: brand } = await supabaseClient.from('brand_settings').select('*').eq('id', 'default').single();
+      if (brand?.platform_logo_url) {
+        document.getElementById('platformLogoUrlInput').value = brand.platform_logo_url;
+        document.getElementById('platformLogoPreviewBox').innerHTML = `<img src="${brand.platform_logo_url}" class="logo-preview" alt="Platform Logo" />`;
+      } else {
+        document.getElementById('platformLogoPreviewBox').innerHTML = `<span style="font-size:0.8rem; color:#94a3b8;">Default Text Logo (RahiTech.in)</span>`;
+      }
+
+      // Load Sliding Notices
+      const { data: notices } = await supabaseClient.from('site_notices').select('*').order('created_at', { ascending: false });
+      document.getElementById('activeNoticesList').innerHTML = (notices || []).map(n => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.55rem 0; border-bottom:1px solid var(--border); flex-wrap:wrap;">
+          <span style="font-size:0.84rem;">${n.is_active ? '🟢' : '⚪'} ${n.message}</span>
+          <div style="display:flex; gap:0.4rem;">
+            <button class="btn btn-sm" onclick="toggleNotice('${n.id}', ${!n.is_active})">${n.is_active ? 'Pause' : 'Activate'}</button>
+            <button class="btn btn-red btn-sm" onclick="deleteNotice('${n.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('') || '<span style="color:var(--muted); font-size:0.82rem;">No sliding notices yet.</span>';
+
+      // Load Registrations
       const { data: regs } = await supabaseClient
         .from('workshop_registrations')
-        .select('id, full_name, email, phone, workshop_name, pass_code, attendance_status, attended_at, certificate_id')
+        .select('id, full_name, email, phone, workshop_name, pass_code, attendance_status, attended_at, session_logs, certificate_id')
         .order('created_at', { ascending: false });
 
-      const presentCount = (regs || []).filter(r => r.attendance_status === 'Present').length;
+      allRegistrations = regs || [];
+      const presentCount = allRegistrations.filter(r => r.attendance_status === 'Present').length;
+      const totalScans = allRegistrations.reduce((sum, r) => sum + ((r.session_logs || []).length || (r.attendance_status === 'Present' ? 1 : 0)), 0);
+
       document.getElementById('sPresent').textContent = presentCount;
+      document.getElementById('sTotalScans').textContent = totalScans;
 
-      document.getElementById('enrollmentsTable').innerHTML = (regs || []).map(r => {
-        const isPresent = r.attendance_status === 'Present';
-        const dt = r.attended_at ? new Date(r.attended_at).toLocaleString('en-IN') : '—';
-        return `
-          <tr>
-            <td><strong>${r.full_name}</strong><br/><span style="font-size:0.78rem; color:#94a3b8;">${r.email} ${r.phone ? '• ' + r.phone : ''}</span></td>
-            <td>${r.workshop_name}</td>
-            <td><code>${r.pass_code || '-'}</code></td>
-            <td><span class="badge ${isPresent ? 'present' : 'pending'}">${r.attendance_status || 'Pending'}</span></td>
-            <td style="color:#94a3b8; font-size:0.8rem;">${dt}</td>
-            <td>${r.certificate_id ? `<code style="color:#34d399;">${r.certificate_id}</code>` : '—'}</td>
-            <td>
-              <button class="btn ${isPresent ? '' : 'btn-green'}" style="padding:0.4rem 0.75rem; font-size:0.78rem;" onclick="toggleAttendance('${r.id}', '${isPresent ? 'Pending' : 'Present'}')">
-                ${isPresent ? 'Undo' : '✓ Mark Present'}
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('') || '<tr><td colspan="7" style="color:#94a3b8;">No enrollments yet.</td></tr>';
+      renderScannerFeed();
+      renderRegistrationsTable();
 
-      const { data: cat } = await supabaseClient.from('workshops_catalog').select('id, title, meeting_link').order('created_at');
+      // Load Workshops Catalog with Mentors & Agenda
+      const { data: cat } = await supabaseClient.from('workshops_catalog').select('*').order('created_at', { ascending: false });
       document.getElementById('catalogTable').innerHTML = (cat || []).map(w => `
-        <div class="row">
-          <strong>${w.title}</strong>
-          <div style="display:flex; gap:0.5rem; flex:1; max-width:460px;">
-            <input type="text" id="lnk_${w.id}" class="input" value="${w.meeting_link || ''}" placeholder="Google Meet / Live Class Link" style="flex:1;" />
-            <button class="btn" onclick="saveMeetLink('${w.id}')">Save Link</button>
+        <div style="border:1px solid var(--border); border-radius:10px; padding:0.95rem; margin-bottom:0.85rem; background:var(--bg);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
+            <div>
+              <strong style="font-size:0.98rem;">${w.title}</strong>
+              <span style="font-size:0.76rem; color:#60a5fa; margin-left:6px;">(${w.category} • ${w.mode})</span>
+            </div>
+            <div style="display:flex; gap:0.45rem;">
+              <button class="btn btn-green btn-sm" onclick="updateWorkshopMeta('${w.id}')">Save Changes</button>
+              <button class="btn btn-red btn-sm" onclick="deleteWorkshop('${w.id}')">Delete</button>
+            </div>
+          </div>
+          <div class="form-row-2" style="margin-bottom:0.5rem;">
+            <input type="text" id="sched_${w.id}" class="input" value="${w.event_schedule || ''}" placeholder="Schedule (e.g. 5 Dec, 6 PM)" />
+            <input type="text" id="ment_${w.id}" class="input" value="${w.mentors || ''}" placeholder="Mentors (e.g. Prince Kumar)" />
+          </div>
+          <textarea id="agnd_${w.id}" placeholder="Session Agenda / Kya Hoga..." style="margin-bottom:0.5rem;">${w.session_agenda || ''}</textarea>
+          <div class="form-row-2" style="margin-bottom:0.5rem;">
+            <select id="tpl_${w.id}">
+              <option value="solo" ${w.cert_template === 'solo' ? 'selected' : ''}>Template: Solo RahiTech</option>
+              <option value="partner" ${w.cert_template === 'partner' ? 'selected' : ''}>Template: Partner Co-Brand</option>
+              <option value="gold" ${w.cert_template === 'gold' ? 'selected' : ''}>Template: Gold Executive</option>
+            </select>
+            <input type="text" id="pName_${w.id}" class="input" value="${w.partner_name || ''}" placeholder="Partner / Sponsor Name" />
+          </div>
+          <div class="form-row-2">
+            <input type="url" id="pLogo_${w.id}" class="input" value="${w.partner_logo_url || ''}" placeholder="Partner Logo URL" />
+            <input type="url" id="lnk_${w.id}" class="input" value="${w.meeting_link || ''}" placeholder="Google Meet / Live Class Link" />
           </div>
         </div>
       `).join('');
     }
 
-    async function toggleAttendance(id, status) {
-      await supabaseClient.from('workshop_registrations').update({
-        attendance_status: status,
-        attended_at: status === 'Present' ? new Date().toISOString() : null
-      }).eq('id', id);
-      refreshAll();
+    function renderScannerFeed() {
+      const feedEvents = [];
+      allRegistrations.forEach(r => {
+        const logs = r.session_logs || [];
+        if (logs.length) {
+          logs.forEach(l => {
+            feedEvents.push({
+              name: r.full_name, email: r.email, phone: r.phone,
+              workshop: r.workshop_name, session: l.session, method: l.method || 'QR Scan',
+              ts: new Date(l.timestamp)
+            });
+          });
+        } else if (r.attendance_status === 'Present' && r.attended_at) {
+          feedEvents.push({
+            name: r.full_name, email: r.email, phone: r.phone,
+            workshop: r.workshop_name, session: 'Verified Check-in', method: 'QR / Manual',
+            ts: new Date(r.attended_at)
+          });
+        }
+      });
+
+      feedEvents.sort((a, b) => b.ts - a.ts);
+      document.getElementById('scannerRecentFeed').innerHTML = feedEvents.length
+        ? feedEvents.slice(0, 15).map(ev => `
+            <div class="feed-item">
+              <div style="display:flex; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
+                <strong>✅ ${ev.name}</strong>
+                <span style="color:#34d399; font-size:0.75rem;">${ev.ts.toLocaleString('en-IN')}</span>
+              </div>
+              <div style="color:#94a3b8; font-size:0.76rem;">
+                ${ev.email} ${ev.phone ? '• ' + ev.phone : ''} | <strong>${ev.workshop}</strong> (${ev.session})
+              </div>
+            </div>
+          `).join('')
+        : '<span style="color:#94a3b8; font-size:0.8rem;">No attendance scans recorded yet.</span>';
+    }
+
+    function renderRegistrationsTable() {
+      const q = document.getElementById('studentSearchInput').value.trim().toLowerCase();
+      const sortBy = document.getElementById('studentSortSelect').value;
+
+      let list = allRegistrations.filter(r =>
+        (r.full_name || '').toLowerCase().includes(q) ||
+        (r.email || '').toLowerCase().includes(q) ||
+        (r.phone || '').toLowerCase().includes(q) ||
+        (r.pass_code || '').toLowerCase().includes(q) ||
+        (r.workshop_name || '').toLowerCase().includes(q)
+      );
+
+      if (sortBy === 'name_asc') list.sort((a, b) => (a.full_name || '').localeCompare(b.full_name || ''));
+      if (sortBy === 'name_desc') list.sort((a, b) => (b.full_name || '').localeCompare(a.full_name || ''));
+      if (sortBy === 'present_first') list.sort((a, b) => (b.attendance_status === 'Present') - (a.attendance_status === 'Present'));
+      if (sortBy === 'pending_first') list.sort((a, b) => (a.attendance_status === 'Present') - (b.attendance_status === 'Present'));
+
+      document.getElementById('enrollmentsTable').innerHTML = list.map(r => {
+        const logs = r.session_logs || [];
+        const isPresent = r.attendance_status === 'Present';
+        const logsHtml = logs.length
+          ? logs.map(l => `<span class="session-pill">✓ ${l.session}: ${new Date(l.timestamp).toLocaleString('en-IN')}</span>`).join('')
+          : (isPresent && r.attended_at ? `<span class="session-pill">✓ Present: ${new Date(r.attended_at).toLocaleString('en-IN')}</span>` : '<span class="badge pending">Pending</span>');
+
+        return `
+          <tr>
+            <td>
+              <strong>${r.full_name}</strong>
+              <div style="font-size:0.78rem; color:#60a5fa;">📧 ${r.email}</div>
+              <div style="font-size:0.78rem; color:#34d399;">📱 ${r.phone || 'No mobile'}</div>
+            </td>
+            <td>${r.workshop_name}</td>
+            <td><code>${r.pass_code || '-'}</code></td>
+            <td style="max-width:250px;">${logsHtml}</td>
+            <td>${r.certificate_id ? `<code style="color:#fbbf24;">${r.certificate_id}</code>` : '—'}</td>
+            <td>
+              <button class="btn btn-green btn-sm" onclick="markManualSession('${r.pass_code}')">+ Add Session Present</button>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6" style="color:#94a3b8;">No matching student records found.</td></tr>';
+    }
+
+    async function logSessionAttendance(passCode, method) {
+      const sessionLabel = document.getElementById('sessionLabelInput').value.trim();
+      const { data, error } = await supabaseClient.rpc('record_session_attendance', {
+        p_pass_code: passCode,
+        p_session_label: sessionLabel,
+        p_method: method
+      });
+      if (error) throw error;
+      return data;
+    }
+
+    async function markManualSession(passCode) {
+      try {
+        const res = await logSessionAttendance(passCode, 'Manual Admin Entry');
+        document.getElementById('scanFeedback').innerHTML = `<span style="color:#34d399;">✅ Session #${res.total_sessions_logged} logged for <strong>${res.full_name}</strong>!</span>`;
+        refreshAll();
+      } catch (e) {
+        alert('❌ ' + e.message);
+      }
     }
 
     async function verifyManualPass() {
-      const code = document.getElementById('manualPassCode').value;
+      const code = document.getElementById('manualPassCode').value.trim();
       if (!code) return;
       try {
-        const res = await RahiBackend.markAttendanceByPassCode(code);
-        document.getElementById('scanFeedback').innerHTML = `<span style="color:#34d399;">✅ Attendance Marked Present: <strong>${res.full_name}</strong> (${res.workshop_name})</span>`;
+        const res = await logSessionAttendance(code, 'Manual Pass Code');
+        document.getElementById('scanFeedback').innerHTML = `<span style="color:#34d399;">✅ Verified! <strong>${res.full_name}</strong> (Session #${res.total_sessions_logged})</span>`;
         document.getElementById('manualPassCode').value = '';
         refreshAll();
       } catch (e) {
@@ -206,7 +440,7 @@
     function startAdminScanner() {
       html5QrScanner = new Html5Qrcode("adminQrReader");
       document.getElementById('startScanBtn').style.display = 'none';
-      document.getElementById('stopScanBtn').style.display = 'inline-block';
+      document.getElementById('stopScanBtn').style.display = 'inline-flex';
 
       html5QrScanner.start(
         { facingMode: "environment" },
@@ -214,8 +448,8 @@
         async (decodedText) => {
           await stopAdminScanner();
           try {
-            const res = await RahiBackend.markAttendanceByPassCode(decodedText);
-            document.getElementById('scanFeedback').innerHTML = `<span style="color:#34d399;">✅ QR Scanned & Verified! <strong>${res.full_name}</strong> marked Present for ${res.workshop_name}.</span>`;
+            const res = await logSessionAttendance(decodedText, 'Camera QR Scan');
+            document.getElementById('scanFeedback').innerHTML = `<span style="color:#34d399;">✅ QR Scanned! <strong>${res.full_name}</strong> (${res.phone || res.email}) — Session #${res.total_sessions_logged} logged!</span>`;
             refreshAll();
           } catch (e) {
             document.getElementById('scanFeedback').innerHTML = `<span style="color:#f87171;">❌ ${e.message}</span>`;
@@ -232,32 +466,107 @@
         try { await html5QrScanner.stop(); html5QrScanner.clear(); } catch (e) {}
         html5QrScanner = null;
       }
-      document.getElementById('startScanBtn').style.display = 'inline-block';
+      document.getElementById('startScanBtn').style.display = 'inline-flex';
       document.getElementById('stopScanBtn').style.display = 'none';
     }
 
-    async function saveMeetLink(id) {
-      const meeting_link = document.getElementById('lnk_' + id).value.trim();
-      await supabaseClient.from('workshops_catalog').update({ meeting_link }).eq('id', id);
-      alert('Meeting link saved!');
-    }
-
-    document.getElementById('certForm').addEventListener('submit', async (e) => {
+    // Add New Workshop / Bootcamp with Mentors & Agenda
+    document.getElementById('addWorkshopForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const cert_id = document.getElementById('cId').value.trim().toUpperCase();
-      const student_name = document.getElementById('cStudent').value.trim();
-      const course_name = document.getElementById('cCourse').value.trim();
-      const { error } = await supabaseClient.from('certificates').upsert([{ cert_id, student_name, course_name }]);
-      document.getElementById('cMsg').textContent = error ? '❌ ' + error.message : `✅ Certificate ${cert_id} published!`;
-      if (!error) { e.target.reset(); refreshAll(); }
+      const msg = document.getElementById('wAddMsg');
+      msg.style.color = '#60a5fa';
+      msg.textContent = 'Publishing workshop...';
+
+      try {
+        const title = document.getElementById('wTitle').value.trim();
+        const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Math.floor(100 + Math.random() * 900);
+        let partnerLogo = document.getElementById('wPartnerLogoUrl').value.trim();
+        const fileInput = document.getElementById('wPartnerLogoFile');
+        if (fileInput.files && fileInput.files[0]) {
+          partnerLogo = await fileToDataURL(fileInput.files[0]);
+        }
+
+        const { error } = await supabaseClient.from('workshops_catalog').insert([{
+          title,
+          slug,
+          category: document.getElementById('wCategory').value.trim(),
+          mode: document.getElementById('wMode').value,
+          event_schedule: document.getElementById('wSchedule').value.trim(),
+          mentors: document.getElementById('wMentors').value.trim(),
+          session_agenda: document.getElementById('wAgenda').value.trim(),
+          original_price: parseInt(document.getElementById('wPrice').value, 10) || 499,
+          total_sessions: parseInt(document.getElementById('wSessions').value, 10) || 1,
+          meeting_link: document.getElementById('wMeetLink').value.trim(),
+          cert_template: document.getElementById('wCertTemplate').value,
+          partner_name: document.getElementById('wPartnerName').value.trim(),
+          partner_logo_url: partnerLogo,
+          is_open: true
+        }]);
+
+        if (error) throw error;
+        msg.style.color = '#34d399';
+        msg.textContent = '✅ Workshop published with Mentors & Agenda!';
+        e.target.reset();
+        refreshAll();
+      } catch (err) {
+        msg.style.color = '#f87171';
+        msg.textContent = '❌ ' + err.message;
+      }
     });
 
+    // Sliding Notice Controls
     document.getElementById('noticeForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      await supabaseClient.from('site_notices').insert([{ message: document.getElementById('nText').value.trim(), is_active: true }]);
+      await supabaseClient.from('site_notices').insert([{
+        message: document.getElementById('nText').value.trim(),
+        cta_text: document.getElementById('nCtaText').value.trim() || 'Explore →',
+        cta_link: 'portal.html',
+        is_active: true
+      }]);
       e.target.reset();
-      alert('Live banner published!');
+      refreshAll();
     });
+
+    async function toggleNotice(id, state) {
+      await supabaseClient.from('site_notices').update({ is_active: state }).eq('id', id);
+      refreshAll();
+    }
+
+    async function deleteNotice(id) {
+      await supabaseClient.from('site_notices').delete().eq('id', id);
+      refreshAll();
+    }
+
+    async function savePlatformLogo() {
+      let url = document.getElementById('platformLogoUrlInput').value.trim();
+      const fileInput = document.getElementById('platformLogoFile');
+      if (fileInput.files && fileInput.files[0]) {
+        url = await fileToDataURL(fileInput.files[0]);
+      }
+      await supabaseClient.from('brand_settings').upsert([{ id: 'default', platform_logo_url: url, updated_at: new Date().toISOString() }]);
+      alert('✅ RahiTech Platform Logo updated!');
+      refreshAll();
+    }
+
+    async function updateWorkshopMeta(id) {
+      await supabaseClient.from('workshops_catalog').update({
+        event_schedule: document.getElementById('sched_' + id).value.trim(),
+        mentors: document.getElementById('ment_' + id).value.trim(),
+        session_agenda: document.getElementById('agnd_' + id).value.trim(),
+        cert_template: document.getElementById('tpl_' + id).value,
+        partner_name: document.getElementById('pName_' + id).value.trim(),
+        partner_logo_url: document.getElementById('pLogo_' + id).value.trim(),
+        meeting_link: document.getElementById('lnk_' + id).value.trim()
+      }).eq('id', id);
+      alert('✅ Workshop Mentors, Agenda & Settings updated!');
+      refreshAll();
+    }
+
+    async function deleteWorkshop(id) {
+      if (!confirm('Delete this workshop from catalog?')) return;
+      await supabaseClient.from('workshops_catalog').delete().eq('id', id);
+      refreshAll();
+    }
 
     window.addEventListener('DOMContentLoaded', init);
   </script>
