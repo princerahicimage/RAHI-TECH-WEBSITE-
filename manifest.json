@@ -10,16 +10,16 @@
   "theme_color": "#2563eb",
   "icons": [
     {
-      "src": "https://rahitech.in/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "src": "/icon-192.png",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any"
     },
     {
-      "src": "https://rahitech.in/icon-512.png",
+      "src": "/icon-192.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
