@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IT Support &amp; Cloud Infrastructure Desk | RahiTech.in</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">RT</span>
+        <span class="brand-text">Rahi<span>Tech</span><small>.in</small></span>
+      </a>
+      <nav class="nav-menu" id="navMenu">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="genai.html" class="nav-link">Gen AI</a>
+        <a href="workshops.html" class="nav-link">Workshops</a>
+        <a href="cybersecurity.html" class="nav-link">Cybersecurity</a>
+        <a href="webdev.html" class="nav-link">Web Dev</a>
+        <a href="itsupport.html" class="nav-link active">IT Support</a>
+        <a href="portfolio.html" class="nav-link">Portfolio</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="theme-btn" id="themeToggle" aria-label="Switch Theme">☀️</button>
+        <a href="#ticket" class="btn btn-primary btn-sm">Raise Ticket</a>
+        <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="sub-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">rahitech.in</a> / it-support</div>
+      <h1>IT Support &amp; <span class="gradient-text">Infrastructure Desk</span></h1>
+      <p>Technical assistance for custom domain configuration, DNS/SSL troubleshooting, Linux setup, and data-safe system diagnostics.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container two-col">
+      <div class="info-panel">
+        <span class="section-kicker">TECHNICAL SERVICES</span>
+        <h3>How We Help</h3>
+        <ul class="clean-list">
+          <li>Custom Domain Registration, KYC &amp; Nameserver Migration</li>
+          <li>Cloudflare, Netlify, Vercel &amp; GitHub Pages Deployment</li>
+          <li>Windows 11 &amp; Linux System Optimization &amp; Diagnostics</li>
+          <li>Data-Safe Software Troubleshooting &amp; Backup Workflows</li>
+        </ul>
+      </div>
+
+      <div id="ticket" class="info-panel">
+        <span class="section-kicker">RAISE SUPPORT TICKET</span>
+        <h3>Submit Technical Issue</h3>
+        <form class="contact-form live-web3-form" action="https://api.web3forms.com/submit" method="POST" style="padding: 0; border: none; background: transparent;">
+          <input type="hidden" name="access_key" value="a86aae74-7819-407d-9b69-284f12f6affa" />
+          <input type="hidden" name="subject" value="IT Support Ticket - RahiTech.in" />
+          <input type="text" name="name" placeholder="Your Name" required />
+          <input type="email" name="email" placeholder="Your Email" required />
+          <select name="issue_type" required>
+            <option value="" disabled selected>Select Issue Category</option>
+            <option value="Domain / DNS / SSL">Domain, DNS or SSL Issue</option>
+            <option value="Website Deployment">Website / Hosting Deployment</option>
+            <option value="System / OS Troubleshooting">Windows / Linux Troubleshooting</option>
+            <option value="Other Technical Query">Other Technical Query</option>
+          </select>
+          <textarea name="message" rows="3" placeholder="Describe the issue..." required></textarea>
+          <button type="submit" class="btn btn-primary btn-full">Create Support Ticket →</button>
+          <p class="form-feedback"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-bottom">
+      <p>© <span class="year-copy"></span> <strong>RahiTech.in</strong> — Owned by <strong>Prince Kumar (Prince Rahi)</strong>.</p>
+      <a href="index.html" class="dir-link">← Back to Main Hub</a>
+    </div>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
