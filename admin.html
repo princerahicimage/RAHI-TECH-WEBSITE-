@@ -1,217 +1,243 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Control Panel | RahiTech.in</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Admin Command Center | RahiTech.in</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
-    .stat-card { background: var(--surface-2, rgba(255,255,255,0.04)); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 1.2rem; }
-    .stat-card span { font-size: 0.85rem; opacity: 0.75; display: block; margin-bottom: 0.4rem; }
-    .stat-card strong { font-size: 1.8rem; color: #38bdf8; }
-    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
-    .admin-box { background: var(--surface-2, rgba(255,255,255,0.03)); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 1.4rem; }
-    .item-row { border-bottom: 1px solid rgba(255,255,255,0.08); padding: 0.9rem 0; }
-    .item-row:last-child { border-bottom: none; }
-    .inline-controls { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.6rem; }
-    .inline-controls input, .inline-controls select { padding: 0.45rem 0.65rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); background: rgba(0,0,0,0.3); color: inherit; font-size: 0.85rem; }
-    .btn-sm { padding: 0.45rem 0.85rem; font-size: 0.82rem; border-radius: 8px; cursor: pointer; border: none; background: #0ea5e9; color: #fff; font-weight: 600; }
-    .btn-sm:hover { opacity: 0.9; }
-    .badge { padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; background: rgba(56,189,248,0.15); color: #38bdf8; }
+    :root { --bg:#070b14; --surface:#0f172a; --border:rgba(255,255,255,0.08); --text:#f8fafc; --muted:#94a3b8; --primary:#2563eb; --accent:#10b981; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Inter',system-ui,sans-serif; }
+    body { background:var(--bg); color:var(--text); min-height:100vh; }
+    .topbar { background:var(--surface); border-bottom:1px solid var(--border); padding:0.9rem 1.25rem; display:flex; justify-content:space-between; align-items:center; }
+    .container { max-width:1240px; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:1rem; margin-bottom:1.5rem; }
+    .stat { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.2rem; }
+    .stat span { font-size:0.8rem; color:var(--muted); display:block; }
+    .stat strong { font-size:1.85rem; color:#60a5fa; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:1.25rem; margin-bottom:1.25rem; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.35rem; margin-bottom:1.25rem; }
+    .card h2 { font-size:1.05rem; margin-bottom:0.85rem; }
+    .input, select { background:var(--bg); border:1px solid var(--border); color:#fff; padding:0.6rem 0.8rem; border-radius:8px; font-size:0.88rem; }
+    .btn { padding:0.6rem 1rem; border-radius:8px; border:none; font-weight:600; font-size:0.85rem; cursor:pointer; background:var(--primary); color:#fff; }
+    .btn-green { background:var(--accent); }
+    .row { border-bottom:1px solid var(--border); padding:0.9rem 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; }
+    .row:last-child { border-bottom:none; }
+    .badge { padding:3px 9px; border-radius:99px; font-size:0.75rem; font-weight:600; }
+    .present { background:rgba(16,185,129,0.18); color:#34d399; }
+    .pending { background:rgba(245,158,11,0.18); color:#fbbf24; }
   </style>
 </head>
 <body>
-  <header class="navbar">
-    <div class="container nav-container">
-      <a href="index.html" class="brand">RahiTech<span>.in</span> Admin</a>
-      <nav class="nav-links">
-        <a href="portal.html" class="nav-link">← User Portal</a>
-        <button onclick="RahiBackend.signOut()" class="btn-sm" style="background:#ef4444;">Logout</button>
-      </nav>
+  <header class="topbar">
+    <div style="font-weight:800; font-size:1.15rem;">RahiTech<span style="color:#3b82f6;">.in</span> Admin</div>
+    <div style="display:flex; gap:0.75rem; align-items:center;">
+      <a href="portal.html" style="color:#94a3b8; text-decoration:none; font-size:0.88rem;">← Workspace</a>
+      <button class="btn" style="background:#ef4444;" onclick="RahiBackend.signOut()">Logout</button>
     </div>
   </header>
 
-  <section class="section">
-    <div class="container">
-      <h1 style="margin-bottom:0.3rem;">RahiTech Control Center</h1>
-      <p id="adminWelcome" style="opacity:0.75; margin-bottom:1.5rem;">Verifying admin access...</p>
+  <main class="container">
+    <h1 style="font-size:1.5rem; margin-bottom:0.25rem;">Admin Command Center</h1>
+    <p id="statusText" style="color:var(--muted); font-size:0.88rem; margin-bottom:1.5rem;">Checking admin privileges...</p>
 
-      <div id="adminContent" style="display:none;">
-        <!-- 1. LIVE ANALYTICS STATS CARDS -->
-        <div class="stats-grid">
-          <div class="stat-card"><span>Total Students / Users</span><strong id="statUsers">0</strong></div>
-          <div class="stat-card"><span>Workshop Registrations</span><strong id="statWorkshops">0</strong></div>
-          <div class="stat-card"><span>Open Support Tickets</span><strong id="statTickets">0</strong></div>
-          <div class="stat-card"><span>Certificates Issued</span><strong id="statCerts">0</strong></div>
-        </div>
+    <div id="adminBody" style="display:none;">
+      <div class="stats">
+        <div class="stat"><span>Registered Users</span><strong id="sUsers">0</strong></div>
+        <div class="stat"><span>Workshop Enrollments</span><strong id="sWorkshops">0</strong></div>
+        <div class="stat"><span>Open Support Tickets</span><strong id="sTickets">0</strong></div>
+        <div class="stat"><span>Issued Certificates</span><strong id="sCerts">0</strong></div>
+      </div>
 
-        <div class="admin-grid">
-          <!-- 2. ISSUE CERTIFICATE -->
-          <div class="admin-box">
-            <h3>🎓 Issue New Certificate</h3>
-            <form id="issueCertForm" style="display:flex; flex-direction:column; gap:0.75rem; margin-top:1rem;">
-              <input type="text" id="certId" placeholder="Certificate ID (e.g. RT-2026-001)" required class="form-input" />
-              <input type="text" id="certStudent" placeholder="Student Full Name" required class="form-input" />
-              <input type="text" id="certCourse" placeholder="Course / Workshop Name" required class="form-input" />
-              <button type="submit" class="btn-sm">Issue & Publish Certificate</button>
-              <p id="certMsg" style="font-size:0.85rem;"></p>
-            </form>
+      <div class="grid-2">
+        <!-- LIVE QR CODE ATTENDANCE SCANNER -->
+        <div class="card" style="margin-bottom:0;">
+          <h2>📷 Scan Student Entry Pass (QR Attendance)</h2>
+          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.8rem;">Marking Present automatically generates & unlocks the student's Certificate.</p>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.8rem;">
+            <button class="btn btn-green" onclick="startAdminScanner()">Start Camera QR Scan</button>
+            <input type="text" id="manualPassCode" class="input" placeholder="Or Pass ID (RT-XXXX)" style="max-width:190px;" />
+            <button class="btn" onclick="verifyManualPass()">Mark Present</button>
           </div>
-
-          <!-- 3. LIVE NOTICE BANNER MANAGER -->
-          <div class="admin-box">
-            <h3>📢 Website Announcement Banner</h3>
-            <form id="noticeForm" style="display:flex; flex-direction:column; gap:0.75rem; margin-top:1rem;">
-              <input type="text" id="noticeText" placeholder="Notice text (e.g. Next Gen AI Bootcamp Sunday!)" required class="form-input" />
-              <input type="text" id="noticeLink" placeholder="Link (e.g. workshops.html)" value="workshops.html" class="form-input" />
-              <button type="submit" class="btn-sm">Publish Active Notice</button>
-            </form>
-            <div id="noticeList" style="margin-top:1rem; font-size:0.85rem;"></div>
-          </div>
+          <div id="adminQrReader" style="max-width:300px;"></div>
+          <p id="scanFeedback" style="margin-top:0.6rem; font-size:0.88rem;"></p>
         </div>
 
-        <!-- 4. WORKSHOPS CATALOG & MEETING LINKS -->
-        <div class="admin-box" style="margin-top:1.5rem;">
-          <h3>📅 Workshops Catalog & Live Class Links</h3>
-          <p style="font-size:0.85rem; opacity:0.75;">Add Google Meet / Zoom link here—sirf registered students ko unke portal mein dikhega.</p>
-          <div id="catalogList" style="margin-top:0.8rem;"></div>
-        </div>
-
-        <!-- 5. SERVICE REQUESTS & TICKET REPLIES -->
-        <div class="admin-box" style="margin-top:1.5rem;">
-          <h3>🛠️ Service Inquiries & Support Tickets</h3>
-          <div id="ticketsList" style="margin-top:0.8rem;"></div>
-        </div>
-
-        <!-- 6. WORKSHOP REGISTRATIONS -->
-        <div class="admin-box" style="margin-top:1.5rem;">
-          <h3>📋 Workshop Registrations</h3>
-          <div id="registrationsList" style="margin-top:0.8rem;"></div>
+        <!-- MANUAL ISSUE CERTIFICATE -->
+        <div class="card" style="margin-bottom:0;">
+          <h2>🎓 Issue Custom Certificate</h2>
+          <form id="certForm" style="display:flex; flex-direction:column; gap:0.65rem;">
+            <input type="text" id="cId" class="input" placeholder="Certificate ID (e.g. RT-2026-001)" required />
+            <input type="text" id="cStudent" class="input" placeholder="Student Full Name" required />
+            <input type="text" id="cCourse" class="input" placeholder="Workshop / Course Title" required />
+            <button type="submit" class="btn">Publish Certificate</button>
+            <p id="cMsg" style="font-size:0.84rem;"></p>
+          </form>
         </div>
       </div>
+
+      <!-- ENROLLMENTS & MANUAL ATTENDANCE -->
+      <div class="card">
+        <h2>📋 Workshop Enrollments & Manual Attendance Control</h2>
+        <div id="enrollmentsTable"></div>
+      </div>
+
+      <!-- WORKSHOP MEETING LINKS & NOTICE -->
+      <div class="card">
+        <h2>📅 Live Class Links & Notice Banner</h2>
+        <form id="noticeForm" style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:1rem;">
+          <input type="text" id="nText" class="input" placeholder="Top Banner Notice Text..." style="flex:1; min-width:220px;" required />
+          <button type="submit" class="btn">Publish Banner</button>
+        </form>
+        <div id="catalogTable"></div>
+      </div>
+
+      <!-- SUPPORT TICKETS -->
+      <div class="card">
+        <h2>🛠️ Client Support & Project Tickets</h2>
+        <div id="ticketsTable"></div>
+      </div>
     </div>
-  </section>
+  </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="backend-config.js"></script>
-  <script src="script.js"></script>
   <script>
-    async function initAdmin() {
+    async function init() {
       const user = await RahiBackend.getCurrentUser();
       if (!user || user.profile?.role !== 'admin') {
-        document.getElementById('adminWelcome').innerHTML = '⛔ Access Denied. <a href="portal.html">Go back to Portal</a>';
+        document.getElementById('statusText').innerHTML = '⛔ Admin access required. <a href="portal.html" style="color:#60a5fa;">Back to Portal</a>';
         return;
       }
-      document.getElementById('adminWelcome').textContent = `Logged in as Admin (${user.email})`;
-      document.getElementById('adminContent').style.display = 'block';
-      loadAllAdminData();
+      document.getElementById('statusText').textContent = `Authenticated as Admin (${user.email})`;
+      document.getElementById('adminBody').style.display = 'block';
+      refreshAll();
     }
 
-    async function loadAllAdminData() {
-      // Load RPC Stats
+    async function refreshAll() {
       const { data: stats } = await supabaseClient.rpc('get_admin_stats');
       if (stats) {
-        document.getElementById('statUsers').textContent = stats.total_users;
-        document.getElementById('statWorkshops').textContent = stats.total_workshops;
-        document.getElementById('statTickets').textContent = stats.open_tickets;
-        document.getElementById('statCerts').textContent = stats.total_certificates;
+        document.getElementById('sUsers').textContent = stats.total_users;
+        document.getElementById('sWorkshops').textContent = stats.total_workshops;
+        document.getElementById('sTickets').textContent = stats.open_tickets;
+        document.getElementById('sCerts').textContent = stats.total_certificates;
       }
 
-      // Load Workshops Catalog
-      const { data: catalog } = await supabaseClient.from('workshops_catalog').select('*').order('created_at');
-      document.getElementById('catalogList').innerHTML = (catalog || []).map(w => `
-        <div class="item-row">
-          <strong>${w.title}</strong> <span class="badge">${w.is_open ? 'Open' : 'Closed'}</span>
-          <div class="inline-controls">
-            <input type="text" id="meet_${w.id}" value="${w.meeting_link || ''}" placeholder="Paste Google Meet / Class Link" style="flex:1; min-width:220px;" />
-            <select id="open_${w.id}">
-              <option value="true" ${w.is_open ? 'selected' : ''}>Registrations Open</option>
-              <option value="false" ${!w.is_open ? 'selected' : ''}>Closed</option>
-            </select>
-            <button class="btn-sm" onclick="updateCatalog('${w.id}')">Save</button>
+      const { data: regs } = await supabaseClient.from('workshop_registrations').select('id, full_name, email, phone, workshop_name, pass_code, attendance_status, certificate_id').order('created_at', { ascending: false });
+      document.getElementById('enrollmentsTable').innerHTML = (regs || []).map(r => {
+        const isPresent = r.attendance_status === 'Present';
+        return `
+          <div class="row">
+            <div>
+              <strong>${r.full_name}</strong> (${r.email} • ${r.phone || 'No phone'})<br/>
+              <span style="font-size:0.82rem; color:#94a3b8;">${r.workshop_name} • Pass: <code>${r.pass_code || '-'}</code> ${r.certificate_id ? '• Cert: <code>' + r.certificate_id + '</code>' : ''}</span>
+            </div>
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+              <span class="badge ${isPresent ? 'present' : 'pending'}">${r.attendance_status || 'Pending'}</span>
+              <button class="btn ${isPresent ? '' : 'btn-green'}" onclick="toggleAttendance('${r.id}', '${isPresent ? 'Pending' : 'Present'}')">
+                ${isPresent ? 'Mark Pending' : '✓ Mark Present'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('') || '<p style="color:#94a3b8;">No enrollments yet.</p>';
+
+      const { data: cat } = await supabaseClient.from('workshops_catalog').select('id, title, meeting_link').order('created_at');
+      document.getElementById('catalogTable').innerHTML = (cat || []).map(w => `
+        <div class="row">
+          <strong>${w.title}</strong>
+          <div style="display:flex; gap:0.5rem; flex:1; max-width:460px;">
+            <input type="text" id="lnk_${w.id}" class="input" value="${w.meeting_link || ''}" placeholder="Google Meet / Live Class Link" style="flex:1;" />
+            <button class="btn" onclick="saveMeetLink('${w.id}')">Save Link</button>
           </div>
         </div>
-      `).join('') || '<p>No workshops found.</p>';
+      `).join('');
 
-      // Load Service Tickets
-      const { data: tickets } = await supabaseClient.from('service_requests').select('*').order('created_at', { ascending: false });
-      document.getElementById('ticketsList').innerHTML = (tickets || []).map(t => `
-        <div class="item-row">
-          <div><strong>${t.full_name}</strong> (${t.email}) • <span class="badge">${t.category}</span> • <em>${t.status}</em></div>
-          <p style="margin:0.4rem 0; font-size:0.9rem;">${t.message}</p>
-          <div class="inline-controls">
-            <select id="tstatus_${t.id}">
+      const { data: tickets } = await supabaseClient.from('service_requests').select('id, full_name, email, category, message, status, admin_reply').order('created_at', { ascending: false });
+      document.getElementById('ticketsTable').innerHTML = (tickets || []).map(t => `
+        <div class="row" style="flex-direction:column; align-items:stretch;">
+          <div><strong>${t.full_name}</strong> (${t.email}) • <span style="color:#60a5fa;">${t.category}</span></div>
+          <p style="font-size:0.86rem; color:#94a3b8;">${t.message}</p>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <select id="st_${t.id}">
               <option value="Open" ${t.status === 'Open' ? 'selected' : ''}>Open</option>
               <option value="In Progress" ${t.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
               <option value="Resolved" ${t.status === 'Resolved' ? 'selected' : ''}>Resolved</option>
             </select>
-            <input type="text" id="treply_${t.id}" value="${t.admin_reply || ''}" placeholder="Write reply for client..." style="flex:1; min-width:220px;" />
-            <button class="btn-sm" onclick="updateTicket('${t.id}')">Update & Reply</button>
+            <input type="text" id="rp_${t.id}" class="input" value="${t.admin_reply || ''}" placeholder="Write reply..." style="flex:1; min-width:200px;" />
+            <button class="btn" onclick="replyTicket('${t.id}')">Send Reply</button>
           </div>
         </div>
-      `).join('') || '<p>No service requests yet.</p>';
-
-      // Load Workshop Registrations
-      const { data: regs } = await supabaseClient.from('workshop_registrations').select('*').order('created_at', { ascending: false });
-      document.getElementById('registrationsList').innerHTML = (regs || []).map(r => `
-        <div class="item-row">
-          <strong>${r.full_name}</strong> (${r.email} | ${r.phone || 'No phone'}) — <span class="badge">${r.workshop_name}</span>
-          <span style="font-size:0.8rem; opacity:0.7; margin-left:0.5rem;">Status: ${r.status}</span>
-        </div>
-      `).join('') || '<p>No registrations yet.</p>';
-
-      // Load Notices
-      const { data: notices } = await supabaseClient.from('site_notices').select('*').order('created_at', { ascending: false });
-      document.getElementById('noticeList').innerHTML = (notices || []).map(n => `
-        <div class="item-row" style="display:flex; justify-content:space-between; align-items:center;">
-          <span>${n.message} (${n.is_active ? '🟢 Active' : '⚪ Off'})</span>
-          <button class="btn-sm" style="background:#475569;" onclick="toggleNotice('${n.id}', ${!n.is_active})">${n.is_active ? 'Hide' : 'Show'}</button>
-        </div>
-      `).join('');
+      `).join('') || '<p style="color:#94a3b8;">No support tickets yet.</p>';
     }
 
-    async function updateCatalog(id) {
-      const meeting_link = document.getElementById('meet_' + id).value.trim();
-      const is_open = document.getElementById('open_' + id).value === 'true';
-      await supabaseClient.from('workshops_catalog').update({ meeting_link, is_open }).eq('id', id);
-      alert('Workshop updated!');
-      loadAllAdminData();
+    async function toggleAttendance(id, status) {
+      await supabaseClient.from('workshop_registrations').update({
+        attendance_status: status,
+        attended_at: status === 'Present' ? new Date().toISOString() : null
+      }).eq('id', id);
+      refreshAll();
     }
 
-    async function updateTicket(id) {
-      const status = document.getElementById('tstatus_' + id).value;
-      const admin_reply = document.getElementById('treply_' + id).value.trim();
+    async function verifyManualPass() {
+      const code = document.getElementById('manualPassCode').value;
+      if (!code) return;
+      try {
+        const res = await RahiBackend.markAttendanceByPassCode(code);
+        document.getElementById('scanFeedback').innerHTML = `<span style="color:#34d399;">✅ Marked Present & Certificate Issued: <strong>${res.full_name}</strong> (${res.workshop_name})</span>`;
+        refreshAll();
+      } catch (e) {
+        document.getElementById('scanFeedback').innerHTML = `<span style="color:#f87171;">❌ ${e.message}</span>`;
+      }
+    }
+
+    function startAdminScanner() {
+      const scanner = new Html5Qrcode("adminQrReader");
+      scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 200 }, async (decodedText) => {
+        scanner.stop();
+        try {
+          const res = await RahiBackend.markAttendanceByPassCode(decodedText);
+          document.getElementById('scanFeedback').innerHTML = `<span style="color:#34d399;">✅ QR Verified & Certificate Issued! <strong>${res.full_name}</strong> (${res.workshop_name})</span>`;
+          refreshAll();
+        } catch (e) {
+          document.getElementById('scanFeedback').innerHTML = `<span style="color:#f87171;">❌ ${e.message}</span>`;
+        }
+      });
+    }
+
+    async function saveMeetLink(id) {
+      const meeting_link = document.getElementById('lnk_' + id).value.trim();
+      await supabaseClient.from('workshops_catalog').update({ meeting_link }).eq('id', id);
+      alert('Meeting link saved!');
+    }
+
+    async function replyTicket(id) {
+      const status = document.getElementById('st_' + id).value;
+      const admin_reply = document.getElementById('rp_' + id).value.trim();
       await supabaseClient.from('service_requests').update({ status, admin_reply }).eq('id', id);
-      alert('Ticket updated & reply sent to user portal!');
-      loadAllAdminData();
+      alert('Ticket updated!');
+      refreshAll();
     }
 
-    async function toggleNotice(id, is_active) {
-      await supabaseClient.from('site_notices').update({ is_active }).eq('id', id);
-      loadAllAdminData();
-    }
-
-    document.getElementById('issueCertForm').addEventListener('submit', async (e) => {
+    document.getElementById('certForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const cert_id = document.getElementById('certId').value.trim().toUpperCase();
-      const student_name = document.getElementById('certStudent').value.trim();
-      const course_name = document.getElementById('certCourse').value.trim();
+      const cert_id = document.getElementById('cId').value.trim().toUpperCase();
+      const student_name = document.getElementById('cStudent').value.trim();
+      const course_name = document.getElementById('cCourse').value.trim();
       const { error } = await supabaseClient.from('certificates').upsert([{ cert_id, student_name, course_name }]);
-      document.getElementById('certMsg').textContent = error ? '❌ ' + error.message : `✅ Certificate ${cert_id} published!`;
-      if (!error) { e.target.reset(); loadAllAdminData(); }
+      document.getElementById('cMsg').textContent = error ? '❌ ' + error.message : `✅ Certificate ${cert_id} published!`;
+      if (!error) { e.target.reset(); refreshAll(); }
     });
 
     document.getElementById('noticeForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const message = document.getElementById('noticeText').value.trim();
-      const cta_link = document.getElementById('noticeLink').value.trim();
-      await supabaseClient.from('site_notices').insert([{ message, cta_link, is_active: true }]);
+      await supabaseClient.from('site_notices').insert([{ message: document.getElementById('nText').value.trim(), is_active: true }]);
       e.target.reset();
-      loadAllAdminData();
+      alert('Live banner published!');
     });
 
-    window.addEventListener('DOMContentLoaded', initAdmin);
+    window.addEventListener('DOMContentLoaded', init);
   </script>
 </body>
 </html>

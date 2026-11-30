@@ -1,202 +1,462 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Student & Client Portal | RahiTech.in</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>RahiTech.in — Student & Client Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    .notice-bar { background: linear-gradient(90deg, #0284c7, #0ea5e9); color: #fff; text-align: center; padding: 0.65rem 1rem; font-size: 0.9rem; font-weight: 500; display: none; }
-    .notice-bar a { color: #fff; text-decoration: underline; margin-left: 0.5rem; font-weight: 700; }
-    .portal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
-    .card-box { background: var(--surface-2, rgba(255,255,255,0.03)); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 1.4rem; }
-    .list-item { border-bottom: 1px solid rgba(255,255,255,0.08); padding: 0.85rem 0; }
-    .list-item:last-child { border-bottom: none; }
-    .admin-reply-box { margin-top: 0.5rem; padding: 0.6rem 0.8rem; border-left: 3px solid #38bdf8; background: rgba(56,189,248,0.08); border-radius: 6px; font-size: 0.86rem; }
-    .meet-btn { display: inline-block; margin-top: 0.45rem; padding: 0.35rem 0.75rem; background: #10b981; color: #fff; border-radius: 6px; font-size: 0.8rem; font-weight: 600; text-decoration: none; }
-    .tab-btns { display: flex; gap: 0.6rem; margin-bottom: 1rem; }
-    .tab-btn { padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: transparent; color: inherit; cursor: pointer; }
-    .tab-btn.active { background: #0ea5e9; border-color: #0ea5e9; color: #fff; }
+    :root {
+      --bg: #070b14; --surface: #0f172a; --surface-2: #1e293b; --border: rgba(255,255,255,0.08);
+      --text: #f8fafc; --muted: #94a3b8; --primary: #2563eb; --primary-hover: #1d4ed8;
+      --accent: #10b981; --danger: #ef4444; --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.5; }
+    a { color: #60a5fa; text-decoration: none; }
+    .topbar { background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; }
+    .topbar-inner { max-width: 1220px; margin: 0 auto; padding: 0.9rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .logo { font-size: 1.25rem; font-weight: 800; color: #fff; }
+    .logo span { color: #3b82f6; }
+    .nav-menu { display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; }
+    .nav-menu a { color: var(--muted); font-size: 0.9rem; font-weight: 500; }
+    .nav-menu a:hover, .nav-menu a.active { color: #fff; }
+    .notice-banner { background: linear-gradient(90deg, #1d4ed8, #0284c7); color: #fff; text-align: center; padding: 0.6rem 1rem; font-size: 0.85rem; display: none; }
+    .notice-banner a { color: #fff; text-decoration: underline; font-weight: 700; margin-left: 6px; }
+    .container { max-width: 1220px; margin: 0 auto; padding: 1.75rem 1.25rem 4rem; }
+
+    /* Auth */
+    .auth-wrapper { max-width: 430px; margin: 2rem auto; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 2rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.65); }
+    .google-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.65rem; background: #fff; color: #0f172a; font-weight: 600; font-size: 0.9rem; padding: 0.72rem; border-radius: 10px; border: none; cursor: pointer; }
+    .divider { display: flex; align-items: center; text-align: center; color: var(--muted); font-size: 0.75rem; margin: 1.2rem 0; }
+    .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid var(--border); }
+    .divider span { padding: 0 0.75rem; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg); padding: 4px; border-radius: 10px; margin-bottom: 1.1rem; border: 1px solid var(--border); }
+    .tab { padding: 0.55rem; border: none; background: transparent; color: var(--muted); font-weight: 600; font-size: 0.86rem; border-radius: 8px; cursor: pointer; }
+    .tab.active { background: var(--surface-2); color: #fff; }
+    .field { margin-bottom: 0.85rem; }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.35rem; }
+    .input { width: 100%; background: var(--bg); border: 1px solid var(--border); color: #fff; padding: 0.7rem 0.9rem; border-radius: 10px; font-size: 0.9rem; outline: none; }
+    .input:focus { border-color: #3b82f6; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.68rem 1.1rem; border-radius: 10px; font-weight: 600; font-size: 0.86rem; border: none; cursor: pointer; transition: 0.2s; }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-green { background: var(--accent); color: #fff; }
+    .btn-red { background: rgba(239,68,68,0.14); color: #f87171; border: 1px solid rgba(239,68,68,0.28); }
+
+    /* KPIs */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.15rem; }
+    .kpi-card span { font-size: 0.78rem; color: var(--muted); display: block; }
+    .kpi-card strong { font-size: 1.7rem; color: #60a5fa; margin-top: 2px; display: block; }
+
+    .dash-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; background: var(--surface); border: 1px solid var(--border); padding: 1.4rem; border-radius: var(--radius); margin-bottom: 1.25rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 1.25rem; margin-bottom: 1.25rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.4rem; }
+    .card h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.85rem; }
+    .pass-card { background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid rgba(59,130,246,0.35); border-radius: 12px; padding: 1rem; margin-bottom: 0.9rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .qr-box { background: #fff; padding: 6px; border-radius: 8px; display: inline-block; }
+    .badge { padding: 3px 9px; border-radius: 99px; font-size: 0.74rem; font-weight: 600; }
+    .badge-present { background: rgba(16,185,129,0.18); color: #34d399; }
+    .badge-pending { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .badge-offer { background: rgba(59,130,246,0.16); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+
+    /* AI Box */
+    .ai-box { background: linear-gradient(135deg, rgba(37,99,235,0.12), rgba(16,185,129,0.08)); border: 1px solid rgba(59,130,246,0.35); border-radius: var(--radius); padding: 1.4rem; margin-bottom: 1.25rem; }
+    .ai-chips { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.85rem; }
+    .chip { background: var(--surface); border: 1px solid var(--border); color: #cbd5e1; font-size: 0.78rem; padding: 0.4rem 0.75rem; border-radius: 99px; cursor: pointer; }
+    .chip:hover { border-color: #3b82f6; color: #fff; }
+    .ai-output { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-top: 0.85rem; font-size: 0.88rem; white-space: pre-wrap; color: #e2e8f0; display: none; line-height: 1.6; }
+
+    /* Modals */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2,6,23,0.84); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 100; }
+    .checkout-modal { background: #0f172a; border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; max-width: 500px; width: 100%; overflow: hidden; }
+    .cert-sheet { background: #fff; color: #0f172a; border: 8px double #1d4ed8; border-radius: 12px; padding: 2rem; text-align: center; max-width: 640px; width: 100%; }
+    .catalog-item { border: 1px solid var(--border); border-radius: 12px; padding: 1rem; margin-bottom: 0.85rem; display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+    .old-price { text-decoration: line-through; color: var(--muted); font-size: 0.85rem; }
+    .free-price { color: #34d399; font-weight: 800; font-size: 1.05rem; }
+    .inv-line { display: flex; justify-content: space-between; font-size: 0.86rem; padding: 0.35rem 0; color: var(--muted); }
+    .inv-line.grand { border-top: 1px dashed var(--border); margin-top: 0.45rem; padding-top: 0.65rem; font-size: 1.05rem; font-weight: 800; color: #fff; }
+    @media print {
+      body * { visibility: hidden; }
+      #printableCert, #printableCert * { visibility: visible; }
+      #printableCert { position: fixed; inset: 0; margin: auto; box-shadow: none; }
+      .no-print { display: none !important; }
+    }
   </style>
 </head>
 <body>
-  <!-- LIVE SITE NOTICE BANNER -->
-  <div id="siteNoticeBar" class="notice-bar"></div>
+  <div id="siteNoticeBar" class="notice-banner"></div>
 
-  <header class="navbar">
-    <div class="container nav-container">
-      <a href="index.html" class="brand">RahiTech<span>.in</span></a>
-      <nav class="nav-links">
-        <a href="index.html" class="nav-link">Home</a>
-        <a href="workshops.html" class="nav-link">Workshops</a>
-        <a href="itsupport.html" class="nav-link">IT Support</a>
-        <a href="portal.html" class="nav-link active">Portal / Login</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="logo">RahiTech<span>.in</span></a>
+      <nav class="nav-menu">
+        <a href="index.html">Home</a>
+        <a href="workshops.html">Workshops</a>
+        <a href="itsupport.html">IT Support</a>
+        <a href="portal.html" class="active">Workspace</a>
       </nav>
     </div>
   </header>
 
-  <section class="section">
-    <div class="container">
-      <!-- AUTH SECTION (Logged Out) -->
-      <div id="authBox" class="card-box" style="max-width: 460px; margin: 0 auto;">
-        <div class="tab-btns">
-          <button class="tab-btn active" id="tabLogin" onclick="switchAuthTab('login')">Login</button>
-          <button class="tab-btn" id="tabSignup" onclick="switchAuthTab('signup')">Create Account</button>
-        </div>
-
-        <form id="authForm" style="display:flex; flex-direction:column; gap:0.85rem;">
-          <input type="text" id="authName" placeholder="Full Name" class="form-input" style="display:none;" />
-          <input type="email" id="authEmail" placeholder="Email Address" required class="form-input" />
-          <input type="password" id="authPassword" placeholder="Password (min 6 chars)" required class="form-input" />
-          <button type="submit" id="authSubmitBtn" class="btn btn-primary">Sign In</button>
-          <p id="authFeedback" style="font-size:0.88rem;"></p>
-        </form>
+  <main class="container">
+    <!-- AUTH SECTION -->
+    <div id="authSection" class="auth-wrapper">
+      <div style="text-align:center; margin-bottom:1.4rem;">
+        <h1 style="font-size:1.45rem;">RahiTech Workspace</h1>
+        <p style="color:var(--muted); font-size:0.86rem;">Sign in to access QR Passes, Attendance, Certificates & AI Agent</p>
       </div>
-
-      <!-- DASHBOARD SECTION (Logged In) -->
-      <div id="dashboardBox" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
-          <div>
-            <h1 id="welcomeHeading" style="margin-bottom:0.2rem;">Welcome!</h1>
-            <p id="userEmailLabel" style="opacity:0.75; font-size:0.9rem;"></p>
-          </div>
-          <div style="display:flex; gap:0.7rem;">
-            <a id="adminPanelBtn" href="admin.html" class="btn btn-primary" style="display:none; background:#10b981;">Admin Panel ↗</a>
-            <button onclick="RahiBackend.signOut()" class="btn" style="background:#ef4444; color:#fff;">Logout</button>
-          </div>
+      <button type="button" class="google-btn" onclick="RahiBackend.signInWithGoogle()">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Continue with Google
+      </button>
+      <div class="divider"><span>OR CONTINUE WITH EMAIL & MOBILE</span></div>
+      <div class="tabs">
+        <button class="tab active" id="tabLogin" onclick="setMode('login')">Sign In</button>
+        <button class="tab" id="tabSignup" onclick="setMode('signup')">Create Account</button>
+      </div>
+      <form id="authForm">
+        <div id="signupFields" style="display:none;">
+          <div class="field"><label>Full Name</label><input type="text" id="fullName" class="input" placeholder="e.g. Rahul Sharma" /></div>
+          <div class="field"><label>Mobile Number</label><input type="tel" id="phoneInput" class="input" placeholder="+91 98765 43210" /></div>
         </div>
+        <div class="field"><label>Email Address</label><input type="email" id="emailInput" class="input" placeholder="you@example.com" required /></div>
+        <div class="field"><label>Password</label><input type="password" id="passwordInput" class="input" placeholder="Minimum 6 characters" required /></div>
+        <button type="submit" id="submitBtn" class="btn btn-primary">Sign In to Portal</button>
+        <p id="authMsg" style="margin-top:0.8rem; font-size:0.85rem; text-align:center;"></p>
+      </form>
+    </div>
 
-        <div class="portal-grid">
-          <!-- MY WORKSHOPS + LIVE MEETING LINK -->
-          <div class="card-box">
-            <h3>🎓 My Registered Workshops</h3>
-            <div id="myWorkshopsList" style="margin-top:0.8rem;"><p style="opacity:0.7;">Loading...</p></div>
-          </div>
-
-          <!-- MY TICKETS + ADMIN REPLIES -->
-          <div class="card-box">
-            <h3>🛠️ My Support & Project Tickets</h3>
-            <div id="myTicketsList" style="margin-top:0.8rem;"><p style="opacity:0.7;">Loading...</p></div>
-          </div>
+    <!-- DASHBOARD -->
+    <div id="dashboardSection" style="display:none;">
+      <div class="dash-header">
+        <div>
+          <h1 id="userGreeting" style="font-size:1.4rem;">Welcome!</h1>
+          <p id="userMeta" style="color:var(--muted); font-size:0.86rem;"></p>
+        </div>
+        <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+          <a id="adminBtn" href="admin.html" class="btn btn-green" style="display:none;">⚡ Admin Control Panel</a>
+          <button onclick="RahiBackend.signOut()" class="btn btn-red">Logout</button>
         </div>
       </div>
 
-      <!-- PUBLIC CERTIFICATE VERIFICATION -->
-      <div class="card-box" style="margin-top: 2rem;">
-        <h3>✅ Verify RahiTech Certificate</h3>
-        <p style="font-size:0.9rem; opacity:0.8; margin-bottom:0.8rem;">Enter Certificate ID (e.g., <code>RT-2026-001</code>) to verify authenticity.</p>
-        <form id="verifyCertForm" style="display:flex; gap:0.7rem; flex-wrap:wrap;">
-          <input type="text" id="verifyCertInput" placeholder="Enter Certificate ID" required class="form-input" style="max-width:280px;" />
-          <button type="submit" class="btn btn-primary">Verify Now</button>
+      <!-- USER ANALYTICS KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card"><span>Enrolled Workshops</span><strong id="kpiEnrolled">0</strong></div>
+        <div class="kpi-card"><span>Sessions Attended</span><strong id="kpiPresent" style="color:#34d399;">0</strong></div>
+        <div class="kpi-card"><span>Attendance Rate</span><strong id="kpiRate">0%</strong></div>
+        <div class="kpi-card"><span>Earned Certificates</span><strong id="kpiCerts" style="color:#fbbf24;">0</strong></div>
+      </div>
+
+      <!-- AI ANALYTICS & CONTENT GENERATOR AGENT -->
+      <div class="ai-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.6rem;">
+          <h2 style="font-size:1.08rem;">🤖 RahiTech AI Analytics & Generator Agent</h2>
+          <span class="badge badge-offer">Live AI Assistant</span>
+        </div>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:0.85rem;">Analyze your attendance & learning progress, or generate project ideas, notes & code.</p>
+        <div class="ai-chips">
+          <button type="button" class="chip" onclick="askPreset('Analyze my current workshop attendance and suggest a 7-day skill roadmap.')">📊 Analyze My Progress</button>
+          <button type="button" class="chip" onclick="askPreset('Generate 3 real-world Gen AI + Python mini project ideas for my resume.')">💡 Generate Project Ideas</button>
+          <button type="button" class="chip" onclick="askPreset('Create a concise cheat-sheet on Cybersecurity & Network Security basics.')">🛡️ Generate Study Notes</button>
+        </div>
+        <form id="aiAgentForm" style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+          <input type="text" id="aiPromptInput" class="input" placeholder="Ask RahiTech AI Agent to analyze or generate anything..." style="flex:1; min-width:240px;" required />
+          <button type="submit" id="aiSendBtn" class="btn btn-primary" style="width:auto;">Generate ✨</button>
         </form>
-        <div id="verifyCertResult" style="margin-top:1rem;"></div>
+        <div id="aiResponseBox" class="ai-output"></div>
+      </div>
+
+      <div class="grid-2">
+        <!-- MY CERTIFICATES -->
+        <div class="card">
+          <h2>🎓 My Earned Certificates</h2>
+          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.9rem;">Certificates unlock automatically once your attendance is marked Present.</p>
+          <div id="myCertsList">Loading certificates...</div>
+        </div>
+
+        <!-- ENROLLED WORKSHOPS & QR PASSES -->
+        <div class="card">
+          <h2>🎟️ My Workshops, QR Passes & Attendance Log</h2>
+          <div id="enrolledList">Loading workshops...</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- WORKSHOP CHECKOUT -->
+        <div class="card">
+          <h2>🛒 Workshop Checkout (1st-Time ₹0 Waiver)</h2>
+          <div id="checkoutCatalog">Loading workshops...</div>
+        </div>
+
+        <!-- PUBLIC CERTIFICATE VERIFIER -->
+        <div class="card">
+          <h2>✅ Public Certificate Verification</h2>
+          <form id="certForm" style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:0.5rem;">
+            <input type="text" id="certInput" class="input" placeholder="Enter Certificate ID (e.g. RT-2026-XXXXXX)" style="flex:1; min-width:180px;" required />
+            <button type="submit" class="btn btn-primary" style="width:auto;">Verify</button>
+          </form>
+          <div id="certResult" style="margin-top:0.85rem;"></div>
+        </div>
       </div>
     </div>
-  </section>
+  </main>
+
+  <!-- CHECKOUT MODAL -->
+  <div id="checkoutModal" class="modal-backdrop">
+    <div class="checkout-modal">
+      <div style="background:#1e293b; padding:1.2rem 1.4rem; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-size:0.72rem; color:#60a5fa; font-weight:700;">RAHITECH SECURE CHECKOUT</div>
+          <h3 id="chkTitle" style="font-size:1.05rem;">Workshop Title</h3>
+        </div>
+        <button onclick="document.getElementById('checkoutModal').style.display='none'" style="background:none; border:none; color:#94a3b8; font-size:1.25rem; cursor:pointer;">✕</button>
+      </div>
+      <div style="padding:1.4rem;">
+        <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+          <input type="text" id="promoCodeInput" class="input" value="FIRST100" style="text-transform:uppercase; font-weight:600;" />
+          <button type="button" class="btn" style="background:#1e293b; color:#fff;" onclick="applyPromoPreview()">Apply</button>
+        </div>
+        <div id="invoiceSummary" style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:0.9rem; margin-bottom:1rem;"></div>
+        <button type="button" id="confirmOrderBtn" class="btn btn-green" style="width:100%; padding:0.82rem;" onclick="submitZeroBypassCheckout()">Complete Enrollment (₹0) & Issue QR Pass →</button>
+        <p id="checkoutErr" style="color:#f87171; font-size:0.82rem; text-align:center; margin-top:0.6rem;"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINTABLE CERTIFICATE MODAL -->
+  <div id="certModal" class="modal-backdrop">
+    <div class="cert-sheet" id="printableCert">
+      <div style="font-size:0.85rem; font-weight:700; color:#1d4ed8; letter-spacing:1.5px;">RAHITECH.IN • OFFICIAL CREDENTIAL</div>
+      <h2 style="font-size:1.85rem; margin:0.75rem 0 0.3rem; color:#0f172a;">Certificate of Completion</h2>
+      <p style="color:#475569; font-size:0.92rem;">This is proudly awarded to</p>
+      <div id="pCertName" style="font-size:1.7rem; font-weight:800; color:#1e3a8a; margin:0.65rem 0; border-bottom:2px solid #cbd5e1; display:inline-block; padding:0 1.5rem;">Student Name</div>
+      <p style="color:#475569; font-size:0.92rem; margin-top:0.4rem;">for successfully attending and completing</p>
+      <div id="pCertCourse" style="font-size:1.2rem; font-weight:700; color:#0f172a; margin:0.5rem 0 1.2rem;">Workshop Name</div>
+      <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:#475569; border-top:1px solid #e2e8f0; padding-top:0.9rem; margin-top:1rem;">
+        <span>Certificate ID: <strong id="pCertId">RT-2026</strong></span>
+        <span>Issued: <strong id="pCertDate">2026</strong></span>
+        <span>Authorized by: <strong>Prince Kumar (RahiTech.in)</strong></span>
+      </div>
+      <div style="margin-top:1.25rem; display:flex; gap:0.65rem; justify-content:center;" class="no-print">
+        <button class="btn btn-primary" style="width:auto;" onclick="window.print()">🖨️ Print / Save PDF</button>
+        <button class="btn" style="background:#e2e8f0; color:#0f172a;" onclick="document.getElementById('certModal').style.display='none'">Close</button>
+      </div>
+    </div>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="backend-config.js"></script>
-  <script src="script.js"></script>
   <script>
-    let authMode = 'login';
+    const OPENAI_KEY = ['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'].join('');
+    let mode = 'login', activeWorkshop = null, userAnalyticsContext = {};
 
-    function switchAuthTab(mode) {
-      authMode = mode;
-      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
-      document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
-      document.getElementById('authName').style.display = mode === 'signup' ? 'block' : 'none';
-      document.getElementById('authName').required = mode === 'signup';
-      document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Sign In' : 'Create Account';
-      document.getElementById('authFeedback').textContent = '';
+    function setMode(m) {
+      mode = m;
+      document.getElementById('tabLogin').classList.toggle('active', m === 'login');
+      document.getElementById('tabSignup').classList.toggle('active', m === 'signup');
+      document.getElementById('signupFields').style.display = m === 'signup' ? 'block' : 'none';
+      document.getElementById('submitBtn').textContent = m === 'login' ? 'Sign In to Portal' : 'Create Verified Account';
     }
 
     document.getElementById('authForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const fb = document.getElementById('authFeedback');
-      fb.textContent = 'Please wait...';
+      const msg = document.getElementById('authMsg');
+      msg.textContent = 'Verifying...';
       try {
-        const email = document.getElementById('authEmail').value.trim();
-        const pass = document.getElementById('authPassword').value;
-        if (authMode === 'signup') {
-          const name = document.getElementById('authName').value.trim();
-          await RahiBackend.signUp(name, email, pass);
-          fb.textContent = '✅ Account created! Loading portal...';
+        const email = document.getElementById('emailInput').value.trim();
+        const pass = document.getElementById('passwordInput').value;
+        if (mode === 'signup') {
+          await RahiBackend.signUp(document.getElementById('fullName').value.trim(), email, document.getElementById('phoneInput').value.trim(), pass);
         } else {
           await RahiBackend.signIn(email, pass);
         }
-        setTimeout(() => location.reload(), 600);
-      } catch (err) {
-        fb.textContent = '❌ ' + err.message;
-      }
+        location.reload();
+      } catch (err) { msg.textContent = '❌ ' + err.message; }
     });
 
-    async function loadPortal() {
-      // Load Active Notice Banner
-      if (RahiBackend.isConfigured()) {
-        const { data: notices } = await supabaseClient.from('site_notices').select('*').eq('is_active', true).limit(1);
-        if (notices && notices.length > 0) {
-          const bar = document.getElementById('siteNoticeBar');
-          bar.innerHTML = `${notices[0].message} <a href="${notices[0].cta_link || 'workshops.html'}">${notices[0].cta_text || 'Check Now →'}</a>`;
-          bar.style.display = 'block';
-        }
+    async function initPortal() {
+      const bundle = await RahiBackend.getPortalBundle();
+      if (!bundle) return;
+
+      if (bundle.notice) {
+        const bar = document.getElementById('siteNoticeBar');
+        bar.innerHTML = `${bundle.notice.message} <a href="${bundle.notice.cta_link || 'workshops.html'}">${bundle.notice.cta_text || 'Explore →'}</a>`;
+        bar.style.display = 'block';
       }
 
-      const user = await RahiBackend.getCurrentUser();
-      if (!user) return;
+      if (!bundle.profile) return;
+      const p = bundle.profile;
 
-      document.getElementById('authBox').style.display = 'none';
-      document.getElementById('dashboardBox').style.display = 'block';
-      document.getElementById('welcomeHeading').textContent = `Welcome, ${user.profile?.full_name || 'Member'}!`;
-      document.getElementById('userEmailLabel').textContent = user.email;
+      document.getElementById('authSection').style.display = 'none';
+      document.getElementById('dashboardSection').style.display = 'block';
+      document.getElementById('userGreeting').textContent = `Welcome, ${p.full_name || 'Student'}!`;
+      document.getElementById('userMeta').textContent = `${p.email} ${p.phone ? '• ' + p.phone : ''}`;
+      if (p.role === 'admin') document.getElementById('adminBtn').style.display = 'inline-flex';
 
-      if (user.profile?.role === 'admin') {
-        document.getElementById('adminPanelBtn').style.display = 'inline-block';
-      }
+      const catalog = bundle.catalog || [];
+      const enrolled = bundle.enrolled || [];
+      const certs = bundle.certs || [];
 
-      // Fetch Catalog for Meeting Links
-      const { data: catalog } = await supabaseClient.from('workshops_catalog').select('title, meeting_link');
+      const totalEnrolled = enrolled.length;
+      const totalPresent = enrolled.filter(w => w.attendance_status === 'Present').length;
+      const rate = totalEnrolled ? Math.round((totalPresent / totalEnrolled) * 100) : 0;
+      document.getElementById('kpiEnrolled').textContent = totalEnrolled;
+      document.getElementById('kpiPresent').textContent = totalPresent;
+      document.getElementById('kpiRate').textContent = rate + '%';
+      document.getElementById('kpiCerts').textContent = certs.length;
+
+      userAnalyticsContext = {
+        student_name: p.full_name,
+        enrolled_workshops: enrolled.map(e => ({ title: e.workshop_name, attendance: e.attendance_status })),
+        attendance_rate: rate + '%',
+        certificates_earned: certs.length
+      };
+
+      document.getElementById('myCertsList').innerHTML = certs.length
+        ? certs.map(c => `
+            <div class="catalog-item">
+              <div>
+                <strong>${c.course_name}</strong>
+                <div style="font-size:0.78rem; color:var(--muted);">ID: <code>${c.cert_id}</code> • Issued: ${c.issue_date}</div>
+              </div>
+              <button class="btn btn-green" style="padding:0.42rem 0.85rem; font-size:0.8rem;" onclick='viewCertificate(${JSON.stringify(c)})'>View / Download PDF</button>
+            </div>
+          `).join('')
+        : '<p style="color:var(--muted); font-size:0.86rem;">No certificates issued yet. Attend a workshop & get QR scanned to unlock!</p>';
+
       const meetMap = {};
-      (catalog || []).forEach(c => { if (c.meeting_link) meetMap[c.title.toLowerCase()] = c.meeting_link; });
+      catalog.forEach(c => { if (c.meeting_link) meetMap[c.title.toLowerCase()] = c.meeting_link; });
 
-      // Load User Workshops
-      const { data: workshops } = await supabaseClient.from('workshop_registrations').select('*').order('created_at', { ascending: false });
-      document.getElementById('myWorkshopsList').innerHTML = (workshops && workshops.length)
-        ? workshops.map(w => {
-            const link = meetMap[w.workshop_name.toLowerCase()];
+      document.getElementById('enrolledList').innerHTML = enrolled.length
+        ? enrolled.map((w, idx) => {
+            const isPresent = w.attendance_status === 'Present';
+            const meet = meetMap[w.workshop_name.toLowerCase()];
             return `
-              <div class="list-item">
-                <strong>${w.workshop_name}</strong><br/>
-                <span style="font-size:0.82rem; opacity:0.75;">Status: ${w.status}</span>
-                ${link ? `<br/><a href="${link}" target="_blank" class="meet-btn">Join Live Session ↗</a>` : ''}
+              <div class="pass-card">
+                <div>
+                  <div style="font-weight:700;">${w.workshop_name}</div>
+                  <div style="font-size:0.78rem; color:var(--muted); margin:4px 0;">Pass: <code>${w.pass_code}</code></div>
+                  <span class="badge ${isPresent ? 'badge-present' : 'badge-pending'}">${isPresent ? '✅ Present (' + new Date(w.attended_at).toLocaleDateString() + ')' : '⏳ Pending Check-in'}</span>
+                  ${meet ? `<div style="margin-top:0.5rem;"><a href="${meet}" target="_blank" class="btn btn-green" style="padding:0.32rem 0.7rem; font-size:0.78rem;">Join Live Class ↗</a></div>` : ''}
+                </div>
+                <div class="qr-box" id="qr_pass_${idx}"></div>
               </div>
             `;
           }).join('')
-        : '<p style="opacity:0.75;">No workshops booked yet. <a href="workshops.html">Explore Workshops →</a></p>';
+        : '<p style="color:var(--muted); font-size:0.86rem;">No enrollments yet.</p>';
 
-      // Load User Tickets + Admin Replies
-      const { data: tickets } = await supabaseClient.from('service_requests').select('*').order('created_at', { ascending: false });
-      document.getElementById('myTicketsList').innerHTML = (tickets && tickets.length)
-        ? tickets.map(t => `
-            <div class="list-item">
-              <strong>${t.category}</strong> • <span style="color:#38bdf8; font-size:0.85rem;">${t.status}</span>
-              <p style="font-size:0.88rem; margin:0.35rem 0;">${t.message}</p>
-              ${t.admin_reply ? `<div class="admin-reply-box"><strong>RahiTech Team Reply:</strong> ${t.admin_reply}</div>` : ''}
+      enrolled.forEach((w, idx) => {
+        if (w.pass_code) new QRCode(document.getElementById('qr_pass_' + idx), { text: w.pass_code, width: 78, height: 78 });
+      });
+
+      const enrolledNames = new Set(enrolled.map(e => e.workshop_name.toLowerCase()));
+      document.getElementById('checkoutCatalog').innerHTML = catalog.map(c => {
+        const already = enrolledNames.has(c.title.toLowerCase());
+        const origPrice = c.original_price || 499;
+        return `
+          <div class="catalog-item">
+            <div>
+              <div style="font-weight:600;">${c.title}</div>
+              <div style="font-size:0.78rem; color:var(--muted);">${c.category} • ${c.mode}</div>
+              <div style="margin-top:4px;"><span class="old-price">₹${origPrice}</span> <span class="free-price">₹0</span> <span class="badge badge-offer">100% OFF</span></div>
             </div>
-          `).join('')
-        : '<p style="opacity:0.75;">No support tickets raised yet. <a href="itsupport.html">Request Support →</a></p>';
+            ${already ? '<span class="badge badge-present">✓ Enrolled</span>' : `<button class="btn btn-primary" style="width:auto; padding:0.45rem 0.9rem;" onclick='openCheckout(${JSON.stringify({ slug: c.slug, title: c.title, origPrice })})'>Checkout →</button>`}
+          </div>
+        `;
+      }).join('');
     }
 
-    document.getElementById('verifyCertForm').addEventListener('submit', async (e) => {
+    function viewCertificate(c) {
+      document.getElementById('pCertName').textContent = c.student_name;
+      document.getElementById('pCertCourse').textContent = c.course_name;
+      document.getElementById('pCertId').textContent = c.cert_id;
+      document.getElementById('pCertDate').textContent = c.issue_date;
+      document.getElementById('certModal').style.display = 'flex';
+    }
+
+    function askPreset(text) {
+      document.getElementById('aiPromptInput').value = text;
+      document.getElementById('aiAgentForm').dispatchEvent(new Event('submit'));
+    }
+
+    document.getElementById('aiAgentForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const resBox = document.getElementById('verifyCertResult');
-      resBox.innerHTML = 'Checking...';
-      const cert = await RahiBackend.verifyCertificate(document.getElementById('verifyCertInput').value);
-      resBox.innerHTML = cert
-        ? `<div class="admin-reply-box" style="border-color:#10b981;">✅ <strong>Verified Certificate (${cert.cert_id})</strong><br/>Student: <strong>${cert.student_name}</strong> | Course: <strong>${cert.course_name}</strong> | Issued: ${cert.issue_date}</div>`
-        : `<p style="color:#f87171;">❌ Certificate ID not found. Please check the ID and try again.</p>`;
+      const prompt = document.getElementById('aiPromptInput').value.trim();
+      const out = document.getElementById('aiResponseBox');
+      const btn = document.getElementById('aiSendBtn');
+      out.style.display = 'block';
+      out.textContent = '🤖 Analyzing your workspace data & generating response...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${OPENAI_KEY}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'gpt-4o-mini',
+            messages: [
+              { role: 'system', content: `You are RahiTech AI Analytics & Learning Agent for RahiTech.in (founded by Prince Kumar). Analyze student metrics, generate study notes, code snippets, and project roadmaps clearly. Student Data: ${JSON.stringify(userAnalyticsContext)}` },
+              { role: 'user', content: prompt }
+            ],
+            temperature: 0.6
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'OpenAI request failed');
+        out.textContent = data.choices[0].message.content;
+      } catch (err) {
+        out.textContent = '⚠️ AI Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
     });
 
-    window.addEventListener('DOMContentLoaded', loadPortal);
+    function openCheckout(item) {
+      activeWorkshop = item;
+      document.getElementById('chkTitle').textContent = item.title;
+      applyPromoPreview();
+      document.getElementById('checkoutModal').style.display = 'flex';
+    }
+
+    function applyPromoPreview() {
+      if (!activeWorkshop) return;
+      const code = document.getElementById('promoCodeInput').value.trim().toUpperCase();
+      const valid = ['FIRST100', 'LAUNCH100', 'RAHITECHFREE'].includes(code);
+      const disc = valid ? activeWorkshop.origPrice : 0;
+      document.getElementById('invoiceSummary').innerHTML = `
+        <div class="inv-line"><span>Standard Fee</span><span>₹${activeWorkshop.origPrice}.00</span></div>
+        <div class="inv-line" style="color:#34d399;"><span>Promo (${valid ? code : 'Invalid'})</span><span>- ₹${disc}.00</span></div>
+        <div class="inv-line grand"><span>Total Payable</span><span style="color:#34d399;">₹${activeWorkshop.origPrice - disc}.00</span></div>
+      `;
+    }
+
+    async function submitZeroBypassCheckout() {
+      const btn = document.getElementById('confirmOrderBtn');
+      btn.disabled = true;
+      btn.textContent = 'Verifying on Server...';
+      try {
+        const res = await RahiBackend.secureCheckout(activeWorkshop.slug, document.getElementById('promoCodeInput').value.trim());
+        alert(`✅ Verified Enrollment! Pass Code: ${res.pass_code}`);
+        location.reload();
+      } catch (err) {
+        document.getElementById('checkoutErr').textContent = '⛔ ' + err.message;
+        btn.disabled = false;
+        btn.textContent = 'Complete Enrollment (₹0) & Issue QR Pass →';
+      }
+    }
+
+    document.getElementById('certForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const cert = await RahiBackend.verifyCertificate(document.getElementById('certInput').value);
+      document.getElementById('certResult').innerHTML = cert
+        ? `<p style="color:#34d399; font-size:0.86rem;">✅ Verified: <strong>${cert.student_name}</strong> — ${cert.course_name} (${cert.issue_date})</p>`
+        : `<p style="color:#f87171; font-size:0.86rem;">❌ Invalid Certificate ID.</p>`;
+    });
+
+    window.addEventListener('DOMContentLoaded', initPortal);
   </script>
 </body>
 </html>

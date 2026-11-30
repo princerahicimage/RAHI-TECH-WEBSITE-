@@ -1,101 +1,99 @@
-// Central Backend & Supabase Configuration (RahiTech.in)
+// Central Backend & Supabase Configuration (RahiTech.in — Ultra-Lean Production)
 const RAHITECH_CONFIG = {
   SUPABASE_URL: 'https://ejofuabjfdvgwwsuarcm.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_YZpm_YxBT-bJB_STBws20A_xAd9pbHR',
-  // Future custom API endpoint (FastAPI / Node.js) if needed
   CUSTOM_API_BASE: 'https://api.rahitech.in'
 };
 
 let supabaseClient = null;
 
-if (
-  typeof window !== 'undefined' &&
-  window.supabase &&
-  RAHITECH_CONFIG.SUPABASE_URL !== 'YOUR_SUPABASE_URL'
-) {
+if (typeof window !== 'undefined' && window.supabase) {
   supabaseClient = window.supabase.createClient(
     RAHITECH_CONFIG.SUPABASE_URL,
-    RAHITECH_CONFIG.SUPABASE_ANON_KEY
+    RAHITECH_CONFIG.SUPABASE_ANON_KEY,
+    { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
   );
 }
 
-// Unified Backend Service Layer
 const RahiBackend = {
   isConfigured() {
     return supabaseClient !== null;
   },
 
+  async getPortalBundle() {
+    const { data, error } = await supabaseClient.rpc('get_portal_bundle');
+    if (error) throw error;
+    return data;
+  },
+
   async getCurrentUser() {
     if (!this.isConfigured()) return null;
-    const { data: { user } } = await supabaseClient.auth.getUser();
-    if (!user) return null;
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) return null;
 
     const { data: profile } = await supabaseClient
       .from('profiles')
-      .select('*')
-      .eq('id', user.id)
+      .select('full_name, role, phone')
+      .eq('id', session.user.id)
       .single();
 
-    return { ...user, profile: profile || { role: 'user', full_name: user.user_metadata?.full_name || '' } };
+    return {
+      ...session.user,
+      profile: profile || { role: 'user', full_name: session.user.user_metadata?.full_name || 'Member' }
+    };
   },
 
-  async signUp(fullName, email, password) {
-    if (!this.isConfigured()) throw new Error('Backend keys not configured yet in backend-config.js');
+  async signUp(fullName, email, phone, password) {
     const { data, error } = await supabaseClient.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName } }
+      options: { data: { full_name: fullName, phone: phone } }
     });
     if (error) throw error;
     return data;
   },
 
   async signIn(email, password) {
-    if (!this.isConfigured()) throw new Error('Backend keys not configured yet in backend-config.js');
     const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
     if (error) throw error;
     return data;
   },
 
+  async signInWithGoogle() {
+    const { data, error } = await supabaseClient.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin + '/portal.html' }
+    });
+    if (error) throw error;
+    return data;
+  },
+
   async signOut() {
-    if (!this.isConfigured()) return;
     await supabaseClient.auth.signOut();
     window.location.href = 'portal.html';
   },
 
-  async saveWorkshopRegistration(payload) {
-    if (!this.isConfigured()) return { skipped: true };
-    const user = await this.getCurrentUser();
-    const { error } = await supabaseClient.from('workshop_registrations').insert([{
-      user_id: user ? user.id : null,
-      full_name: payload.name,
-      email: payload.email,
-      phone: payload.phone || '',
-      workshop_name: payload.workshop
-    }]);
+  async secureCheckout(workshopSlug, promoCode = 'FIRST100') {
+    const { data, error } = await supabaseClient.rpc('secure_workshop_checkout', {
+      p_workshop_slug: workshopSlug,
+      p_promo_code: promoCode
+    });
     if (error) throw error;
-    return { success: true };
+    return data;
   },
 
-  async saveServiceRequest(payload) {
-    if (!this.isConfigured()) return { skipped: true };
-    const user = await this.getCurrentUser();
-    const { error } = await supabaseClient.from('service_requests').insert([{
-      user_id: user ? user.id : null,
-      full_name: payload.name,
-      email: payload.email,
-      category: payload.category,
-      message: payload.message
-    }]);
+  async markAttendanceByPassCode(passCode) {
+    const { data, error } = await supabaseClient.rpc('verify_and_mark_attendance', {
+      p_pass_code: passCode
+    });
     if (error) throw error;
-    return { success: true };
+    return data;
   },
 
   async verifyCertificate(certId) {
-    if (!this.isConfigured()) throw new Error('Backend not connected yet.');
     const { data, error } = await supabaseClient
       .from('certificates')
-      .select('*')
+      .select('cert_id, student_name, course_name, issue_date')
       .eq('cert_id', certId.trim().toUpperCase())
       .single();
     if (error || !data) return null;
