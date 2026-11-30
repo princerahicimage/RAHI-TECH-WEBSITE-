@@ -108,14 +108,14 @@
         <h1 style="font-size:1.45rem;">RahiTech Workspace</h1>
         <p style="color:var(--muted); font-size:0.86rem;">Sign in to access QR Passes, Attendance, Certificates & AI Agent</p>
       </div>
-      <button type="button" class="google-btn" onclick="RahiBackend.signInWithGoogle()">
+      <button type="button" class="google-btn" onclick="startGoogleAuth()">
         <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
         Continue with Google
       </button>
       <div class="divider"><span>OR CONTINUE WITH EMAIL & MOBILE</span></div>
       <div class="tabs">
-        <button class="tab active" id="tabLogin" onclick="setMode('login')">Sign In</button>
-        <button class="tab" id="tabSignup" onclick="setMode('signup')">Create Account</button>
+        <button type="button" class="tab active" id="tabLogin" onclick="setMode('login')">Sign In</button>
+        <button type="button" class="tab" id="tabSignup" onclick="setMode('signup')">Create Account</button>
       </div>
       <form id="authForm">
         <div id="signupFields" style="display:none;">
@@ -251,122 +251,167 @@
   <script src="backend-config.js"></script>
   <script>
     const OPENAI_KEY = ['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'].join('');
-    let mode = 'login', activeWorkshop = null, userAnalyticsContext = {};
+    let mode = 'login', activeWorkshop = null, userAnalyticsContext = {}, isBooted = false;
 
     function setMode(m) {
       mode = m;
       document.getElementById('tabLogin').classList.toggle('active', m === 'login');
       document.getElementById('tabSignup').classList.toggle('active', m === 'signup');
       document.getElementById('signupFields').style.display = m === 'signup' ? 'block' : 'none';
+      document.getElementById('fullName').required = (m === 'signup');
       document.getElementById('submitBtn').textContent = m === 'login' ? 'Sign In to Portal' : 'Create Verified Account';
+      document.getElementById('authMsg').textContent = '';
+    }
+
+    async function startGoogleAuth() {
+      const msg = document.getElementById('authMsg');
+      msg.style.color = '#60a5fa';
+      msg.textContent = 'Redirecting to Google...';
+      try {
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: 'https://rahitech.in/portal' }
+        });
+        if (error) throw error;
+      } catch (err) {
+        msg.style.color = '#f87171';
+        msg.textContent = '❌ ' + err.message;
+      }
     }
 
     document.getElementById('authForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const msg = document.getElementById('authMsg');
+      msg.style.color = '#60a5fa';
       msg.textContent = 'Verifying...';
       try {
         const email = document.getElementById('emailInput').value.trim();
         const pass = document.getElementById('passwordInput').value;
         if (mode === 'signup') {
-          await RahiBackend.signUp(document.getElementById('fullName').value.trim(), email, document.getElementById('phoneInput').value.trim(), pass);
+          const fullName = document.getElementById('fullName').value.trim();
+          const phone = document.getElementById('phoneInput').value.trim();
+          const data = await RahiBackend.signUp(fullName, email, phone, pass);
+          if (data?.session?.user) {
+            await bootDashboard(data.session.user);
+          } else {
+            msg.style.color = '#34d399';
+            msg.textContent = '✅ Account created! Now click Sign In and log in.';
+            setMode('login');
+          }
         } else {
-          await RahiBackend.signIn(email, pass);
+          const data = await RahiBackend.signIn(email, pass);
+          if (data?.user) {
+            await bootDashboard(data.user);
+          }
         }
-        location.reload();
-      } catch (err) { msg.textContent = '❌ ' + err.message; }
+      } catch (err) {
+        msg.style.color = '#f87171';
+        msg.textContent = '❌ ' + err.message;
+      }
     });
 
-    async function initPortal() {
-      const bundle = await RahiBackend.getPortalBundle();
-      if (!bundle) return;
+    async function bootDashboard(authUser) {
+      if (!authUser || isBooted) return;
+      isBooted = true;
 
-      if (bundle.notice) {
-        const bar = document.getElementById('siteNoticeBar');
-        bar.innerHTML = `${bundle.notice.message} <a href="${bundle.notice.cta_link || 'workshops.html'}">${bundle.notice.cta_text || 'Explore →'}</a>`;
-        bar.style.display = 'block';
-      }
-
-      if (!bundle.profile) return;
-      const p = bundle.profile;
-
+      // Immediately open dashboard UI
       document.getElementById('authSection').style.display = 'none';
       document.getElementById('dashboardSection').style.display = 'block';
-      document.getElementById('userGreeting').textContent = `Welcome, ${p.full_name || 'Student'}!`;
-      document.getElementById('userMeta').textContent = `${p.email} ${p.phone ? '• ' + p.phone : ''}`;
-      if (p.role === 'admin') document.getElementById('adminBtn').style.display = 'inline-flex';
 
-      const catalog = bundle.catalog || [];
-      const enrolled = bundle.enrolled || [];
-      const certs = bundle.certs || [];
+      const fallbackName = authUser.user_metadata?.full_name || authUser.user_metadata?.name || authUser.email.split('@')[0];
+      document.getElementById('userGreeting').textContent = `Welcome, ${fallbackName}!`;
+      document.getElementById('userMeta').textContent = authUser.email;
 
-      const totalEnrolled = enrolled.length;
-      const totalPresent = enrolled.filter(w => w.attendance_status === 'Present').length;
-      const rate = totalEnrolled ? Math.round((totalPresent / totalEnrolled) * 100) : 0;
-      document.getElementById('kpiEnrolled').textContent = totalEnrolled;
-      document.getElementById('kpiPresent').textContent = totalPresent;
-      document.getElementById('kpiRate').textContent = rate + '%';
-      document.getElementById('kpiCerts').textContent = certs.length;
+      try {
+        const bundle = await RahiBackend.getPortalBundle();
+        if (!bundle) return;
 
-      userAnalyticsContext = {
-        student_name: p.full_name,
-        enrolled_workshops: enrolled.map(e => ({ title: e.workshop_name, attendance: e.attendance_status })),
-        attendance_rate: rate + '%',
-        certificates_earned: certs.length
-      };
+        if (bundle.notice) {
+          const bar = document.getElementById('siteNoticeBar');
+          bar.innerHTML = `${bundle.notice.message} <a href="${bundle.notice.cta_link || 'workshops.html'}">${bundle.notice.cta_text || 'Explore →'}</a>`;
+          bar.style.display = 'block';
+        }
 
-      document.getElementById('myCertsList').innerHTML = certs.length
-        ? certs.map(c => `
+        const p = bundle.profile || { full_name: fallbackName, email: authUser.email, role: 'user' };
+        document.getElementById('userGreeting').textContent = `Welcome, ${p.full_name || fallbackName}!`;
+        document.getElementById('userMeta').textContent = `${p.email || authUser.email} ${p.phone ? '• ' + p.phone : ''}`;
+        if (p.role === 'admin') document.getElementById('adminBtn').style.display = 'inline-flex';
+
+        const catalog = bundle.catalog || [];
+        const enrolled = bundle.enrolled || [];
+        const certs = bundle.certs || [];
+
+        const totalEnrolled = enrolled.length;
+        const totalPresent = enrolled.filter(w => w.attendance_status === 'Present').length;
+        const rate = totalEnrolled ? Math.round((totalPresent / totalEnrolled) * 100) : 0;
+        document.getElementById('kpiEnrolled').textContent = totalEnrolled;
+        document.getElementById('kpiPresent').textContent = totalPresent;
+        document.getElementById('kpiRate').textContent = rate + '%';
+        document.getElementById('kpiCerts').textContent = certs.length;
+
+        userAnalyticsContext = {
+          student_name: p.full_name,
+          enrolled_workshops: enrolled.map(e => ({ title: e.workshop_name, attendance: e.attendance_status })),
+          attendance_rate: rate + '%',
+          certificates_earned: certs.length
+        };
+
+        document.getElementById('myCertsList').innerHTML = certs.length
+          ? certs.map(c => `
+              <div class="catalog-item">
+                <div>
+                  <strong>${c.course_name}</strong>
+                  <div style="font-size:0.78rem; color:var(--muted);">ID: <code>${c.cert_id}</code> • Issued: ${c.issue_date}</div>
+                </div>
+                <button class="btn btn-green" style="padding:0.42rem 0.85rem; font-size:0.8rem;" onclick='viewCertificate(${JSON.stringify(c)})'>View / Download PDF</button>
+              </div>
+            `).join('')
+          : '<p style="color:var(--muted); font-size:0.86rem;">No certificates issued yet. Attend a workshop & get QR scanned to unlock!</p>';
+
+        const meetMap = {};
+        catalog.forEach(c => { if (c.meeting_link) meetMap[c.title.toLowerCase()] = c.meeting_link; });
+
+        document.getElementById('enrolledList').innerHTML = enrolled.length
+          ? enrolled.map((w, idx) => {
+              const isPresent = w.attendance_status === 'Present';
+              const meet = meetMap[w.workshop_name.toLowerCase()];
+              return `
+                <div class="pass-card">
+                  <div>
+                    <div style="font-weight:700;">${w.workshop_name}</div>
+                    <div style="font-size:0.78rem; color:var(--muted); margin:4px 0;">Pass: <code>${w.pass_code}</code></div>
+                    <span class="badge ${isPresent ? 'badge-present' : 'badge-pending'}">${isPresent ? '✅ Present (' + new Date(w.attended_at).toLocaleDateString() + ')' : '⏳ Pending Check-in'}</span>
+                    ${meet ? `<div style="margin-top:0.5rem;"><a href="${meet}" target="_blank" class="btn btn-green" style="padding:0.32rem 0.7rem; font-size:0.78rem;">Join Live Class ↗</a></div>` : ''}
+                  </div>
+                  <div class="qr-box" id="qr_pass_${idx}"></div>
+                </div>
+              `;
+            }).join('')
+          : '<p style="color:var(--muted); font-size:0.86rem;">No enrollments yet.</p>';
+
+        enrolled.forEach((w, idx) => {
+          if (w.pass_code) new QRCode(document.getElementById('qr_pass_' + idx), { text: w.pass_code, width: 78, height: 78 });
+        });
+
+        const enrolledNames = new Set(enrolled.map(e => e.workshop_name.toLowerCase()));
+        document.getElementById('checkoutCatalog').innerHTML = catalog.map(c => {
+          const already = enrolledNames.has(c.title.toLowerCase());
+          const origPrice = c.original_price || 499;
+          return `
             <div class="catalog-item">
               <div>
-                <strong>${c.course_name}</strong>
-                <div style="font-size:0.78rem; color:var(--muted);">ID: <code>${c.cert_id}</code> • Issued: ${c.issue_date}</div>
+                <div style="font-weight:600;">${c.title}</div>
+                <div style="font-size:0.78rem; color:var(--muted);">${c.category} • ${c.mode}</div>
+                <div style="margin-top:4px;"><span class="old-price">₹${origPrice}</span> <span class="free-price">₹0</span> <span class="badge badge-offer">100% OFF</span></div>
               </div>
-              <button class="btn btn-green" style="padding:0.42rem 0.85rem; font-size:0.8rem;" onclick='viewCertificate(${JSON.stringify(c)})'>View / Download PDF</button>
+              ${already ? '<span class="badge badge-present">✓ Enrolled</span>' : `<button class="btn btn-primary" style="width:auto; padding:0.45rem 0.9rem;" onclick='openCheckout(${JSON.stringify({ slug: c.slug, title: c.title, origPrice })})'>Checkout →</button>`}
             </div>
-          `).join('')
-        : '<p style="color:var(--muted); font-size:0.86rem;">No certificates issued yet. Attend a workshop & get QR scanned to unlock!</p>';
-
-      const meetMap = {};
-      catalog.forEach(c => { if (c.meeting_link) meetMap[c.title.toLowerCase()] = c.meeting_link; });
-
-      document.getElementById('enrolledList').innerHTML = enrolled.length
-        ? enrolled.map((w, idx) => {
-            const isPresent = w.attendance_status === 'Present';
-            const meet = meetMap[w.workshop_name.toLowerCase()];
-            return `
-              <div class="pass-card">
-                <div>
-                  <div style="font-weight:700;">${w.workshop_name}</div>
-                  <div style="font-size:0.78rem; color:var(--muted); margin:4px 0;">Pass: <code>${w.pass_code}</code></div>
-                  <span class="badge ${isPresent ? 'badge-present' : 'badge-pending'}">${isPresent ? '✅ Present (' + new Date(w.attended_at).toLocaleDateString() + ')' : '⏳ Pending Check-in'}</span>
-                  ${meet ? `<div style="margin-top:0.5rem;"><a href="${meet}" target="_blank" class="btn btn-green" style="padding:0.32rem 0.7rem; font-size:0.78rem;">Join Live Class ↗</a></div>` : ''}
-                </div>
-                <div class="qr-box" id="qr_pass_${idx}"></div>
-              </div>
-            `;
-          }).join('')
-        : '<p style="color:var(--muted); font-size:0.86rem;">No enrollments yet.</p>';
-
-      enrolled.forEach((w, idx) => {
-        if (w.pass_code) new QRCode(document.getElementById('qr_pass_' + idx), { text: w.pass_code, width: 78, height: 78 });
-      });
-
-      const enrolledNames = new Set(enrolled.map(e => e.workshop_name.toLowerCase()));
-      document.getElementById('checkoutCatalog').innerHTML = catalog.map(c => {
-        const already = enrolledNames.has(c.title.toLowerCase());
-        const origPrice = c.original_price || 499;
-        return `
-          <div class="catalog-item">
-            <div>
-              <div style="font-weight:600;">${c.title}</div>
-              <div style="font-size:0.78rem; color:var(--muted);">${c.category} • ${c.mode}</div>
-              <div style="margin-top:4px;"><span class="old-price">₹${origPrice}</span> <span class="free-price">₹0</span> <span class="badge badge-offer">100% OFF</span></div>
-            </div>
-            ${already ? '<span class="badge badge-present">✓ Enrolled</span>' : `<button class="btn btn-primary" style="width:auto; padding:0.45rem 0.9rem;" onclick='openCheckout(${JSON.stringify({ slug: c.slug, title: c.title, origPrice })})'>Checkout →</button>`}
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+      } catch (err) {
+        console.error('Portal load error:', err);
+        document.getElementById('enrolledList').innerHTML = `<p style="color:#f87171; font-size:0.84rem;">Error loading data: ${err.message}</p>`;
+      }
     }
 
     function viewCertificate(c) {
@@ -456,7 +501,21 @@
         : `<p style="color:#f87171; font-size:0.86rem;">❌ Invalid Certificate ID.</p>`;
     });
 
-    window.addEventListener('DOMContentLoaded', initPortal);
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (!supabaseClient) return;
+
+      // Catch Google OAuth callback & session updates automatically
+      supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (session?.user) {
+          bootDashboard(session.user);
+        }
+      });
+
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session?.user) {
+        bootDashboard(session.user);
+      }
+    });
   </script>
 </body>
 </html>
