@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student & Client Portal | RahiTech.in</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">RT</span>
+        <span class="brand-text">Rahi<span>Tech</span><small>.in</small></span>
+      </a>
+      <nav class="nav-menu" id="navMenu">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="genai.html" class="nav-link">Gen AI</a>
+        <a href="workshops.html" class="nav-link">Workshops</a>
+        <a href="cybersecurity.html" class="nav-link">Cybersecurity</a>
+        <a href="webdev.html" class="nav-link">Web Dev</a>
+        <a href="itsupport.html" class="nav-link">IT Support</a>
+        <a href="portal.html" class="nav-link active">Portal</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="theme-btn" id="themeToggle" aria-label="Switch Theme">☀️</button>
+        <button id="logoutBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="RahiBackend.signOut()">Logout</button>
+        <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="sub-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">rahitech.in</a> / portal</div>
+      <h1>RahiTech <span class="gradient-text">Student &amp; Client Portal</span></h1>
+      <p>Sign in to track your workshop registrations, manage IT &amp; web service tickets, and verify digital certificates.</p>
+    </div>
+  </section>
+
+  <!-- Public Auth View (Shown when logged out) -->
+  <section id="authSection" class="section">
+    <div class="container two-col">
+      <!-- Login / Sign Up Card -->
+      <div class="info-panel">
+        <div class="console-tabs" style="margin-bottom: 20px; border-radius: 10px;">
+          <button class="c-tab active" id="tabLogin" onclick="switchAuthTab('login')">Student / Client Login</button>
+          <button class="c-tab" id="tabSignup" onclick="switchAuthTab('signup')">Create Account</button>
+        </div>
+
+        <form id="portalAuthForm" class="contact-form" style="padding:0; border:none; background:transparent;">
+          <input type="text" id="authName" placeholder="Full Name" style="display:none;" />
+          <input type="email" id="authEmail" placeholder="Email Address" required />
+          <input type="password" id="authPassword" placeholder="Password (min 6 characters)" required minlength="6" />
+          <button type="submit" id="authSubmitBtn" class="btn btn-primary btn-full">Login to Portal →</button>
+          <p id="authFeedback" class="form-feedback"></p>
+        </form>
+      </div>
+
+      <!-- Public Certificate Verification Card -->
+      <div class="info-panel">
+        <span class="section-kicker">PUBLIC VERIFICATION</span>
+        <h3>Verify RahiTech Certificate</h3>
+        <p style="color: var(--text-muted); margin-bottom: 16px;">
+          Enter any RahiTech Workshop or Internship Certificate ID (e.g., <code>RT-2026-001</code>) to verify authenticity.
+        </p>
+        <form id="certVerifyForm" class="contact-form" style="padding:0; border:none; background:transparent;">
+          <input type="text" id="certIdInput" placeholder="Enter Certificate ID (e.g. RT-2026-001)" required />
+          <button type="submit" class="btn btn-outline btn-full">Verify Certificate ✓</button>
+        </form>
+        <div id="certResult" style="margin-top: 16px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Logged-in User Dashboard View -->
+  <section id="dashboardSection" class="section" style="display:none;">
+    <div class="container">
+      <div class="ownership-card" style="text-align:left; margin-bottom: 32px; padding: 26px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <span class="own-badge" id="userRoleBadge">VERIFIED MEMBER</span>
+            <h2 id="welcomeUser" style="margin-bottom:4px;">Welcome back!</h2>
+            <p id="userEmailDisplay" style="margin:0;"></p>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <a href="workshops.html#register" class="btn btn-primary btn-sm">+ Join Workshop</a>
+            <a href="itsupport.html#ticket" class="btn btn-outline btn-sm">+ New Ticket</a>
+            <a id="adminPanelLink" href="admin.html" class="btn btn-primary btn-sm" style="display:none; background: var(--accent);">Admin Panel ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="info-panel">
+          <span class="section-kicker">MY LEARNING</span>
+          <h3>Registered Workshops</h3>
+          <div id="myWorkshopsList" class="clean-list">Loading...</div>
+        </div>
+
+        <div class="info-panel">
+          <span class="section-kicker">MY SUPPORT &amp; PROJECTS</span>
+          <h3>Service Requests &amp; Tickets</h3>
+          <div id="myTicketsList" class="clean-list">Loading...</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-bottom">
+      <p>© <span class="year-copy"></span> <strong>RahiTech.in</strong> — Owned by <strong>Prince Kumar (Prince Rahi)</strong>.</p>
+      <a href="index.html" class="dir-link">← Back to Main Hub</a>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="backend-config.js"></script>
+  <script src="script.js"></script>
+  <script>
+    let authMode = 'login';
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
+      const nameInput = document.getElementById('authName');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      nameInput.style.display = mode === 'signup' ? 'block' : 'none';
+      nameInput.required = mode === 'signup';
+      submitBtn.textContent = mode === 'signup' ? 'Create Student / Client Account →' : 'Login to Portal →';
+    }
+
+    document.getElementById('portalAuthForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const feedback = document.getElementById('authFeedback');
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const fullName = document.getElementById('authName').value.trim();
+
+      try {
+        feedback.textContent = 'Processing...';
+        if (authMode === 'signup') {
+          await RahiBackend.signUp(fullName, email, password);
+          feedback.textContent = '✓ Account created! Please check your email to confirm (or login directly if email confirm is off).';
+        } else {
+          await RahiBackend.signIn(email, password);
+          window.location.reload();
+        }
+      } catch (err) {
+        feedback.textContent = '⚠ ' + err.message;
+      }
+    });
+
+    document.getElementById('certVerifyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const resultBox = document.getElementById('certResult');
+      const certId = document.getElementById('certIdInput').value;
+      resultBox.innerHTML = '<p style="color:var(--text-muted);">Checking database...</p>';
+
+      try {
+        const cert = await RahiBackend.verifyCertificate(certId);
+        if (!cert) {
+          resultBox.innerHTML = '<p style="color:#ef4444; font-weight:600;">✖ Invalid or unverified Certificate ID.</p>';
+        } else {
+          resultBox.innerHTML = `
+            <div class="own-item" style="border-color: var(--accent);">
+              <strong style="color: var(--accent);">✓ VERIFIED CERTIFICATE (${cert.cert_id})</strong>
+              <span>Issued to: ${cert.student_name}</span><br/>
+              <small style="color:var(--text-muted);">Program: ${cert.course_name} • Date: ${cert.issue_date}</small>
+            </div>`;
+        }
+      } catch (err) {
+        resultBox.innerHTML = `<p style="color:#f59e0b;">⚠ ${err.message}</p>`;
+      }
+    });
+
+    // Load Dashboard if User is Logged In
+    (async function initPortal() {
+      const user = await RahiBackend.getCurrentUser();
+      if (!user) return;
+
+      document.getElementById('authSection').style.display = 'none';
+      document.getElementById('dashboardSection').style.display = 'block';
+      document.getElementById('logoutBtn').style.display = 'inline-flex';
+      document.getElementById('welcomeUser').textContent = `Welcome, ${user.profile.full_name || user.email}`;
+      document.getElementById('userEmailDisplay').textContent = user.email;
+
+      if (user.profile.role === 'admin') {
+        document.getElementById('userRoleBadge').textContent = 'ADMINISTRATOR';
+        document.getElementById('adminPanelLink').style.display = 'inline-flex';
+      }
+
+      const { data: workshops } = await supabaseClient
+        .from('workshop_registrations')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      const wList = document.getElementById('myWorkshopsList');
+      wList.innerHTML = workshops && workshops.length
+        ? workshops.map(w => `<div><strong>${w.workshop_name}</strong> — <span style="color:var(--accent);">${w.status}</span></div>`).join('')
+        : '<p style="color:var(--text-muted);">No workshops registered yet.</p>';
+
+      const { data: tickets } = await supabaseClient
+        .from('service_requests')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      const tList = document.getElementById('myTicketsList');
+      tList.innerHTML = tickets && tickets.length
+        ? tickets.map(t => `<div><strong>[${t.category}]</strong> ${t.message.slice(0, 60)}... — <span style="color:var(--primary);">${t.status}</span></div>`).join('')
+        : '<p style="color:var(--text-muted);">No service requests submitted yet.</p>';
+    })();
+  </script>
+</body>
+</html>
