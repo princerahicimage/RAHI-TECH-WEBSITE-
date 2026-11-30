@@ -1,0 +1,25 @@
+{
+  "name": "RahiTech.in — Student & Admin Portal",
+  "short_name": "RahiTech",
+  "description": "RahiTech.in Student Workspace, QR Attendance Passes, Certificates & AI Agent",
+  "start_url": "/portal.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b14",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "https://rahitech.in/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://rahitech.in/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
