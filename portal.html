@@ -250,7 +250,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="backend-config.js"></script>
   <script>
-    const OPENAI_KEY = ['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'].join('');
     let mode = 'login', activeWorkshop = null, userAnalyticsContext = {}, isBooted = false;
 
     function setMode(m) {
@@ -314,7 +313,6 @@
       if (!authUser || isBooted) return;
       isBooted = true;
 
-      // Immediately open dashboard UI
       document.getElementById('authSection').style.display = 'none';
       document.getElementById('dashboardSection').style.display = 'block';
 
@@ -437,21 +435,23 @@
       btn.disabled = true;
 
       try {
-        const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        const res = await fetch('https://text.pollinations.ai/', {
           method: 'POST',
-          headers: { 'Authorization': `Bearer ${OPENAI_KEY}`, 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            model: 'gpt-4o-mini',
             messages: [
-              { role: 'system', content: `You are RahiTech AI Analytics & Learning Agent for RahiTech.in (founded by Prince Kumar). Analyze student metrics, generate study notes, code snippets, and project roadmaps clearly. Student Data: ${JSON.stringify(userAnalyticsContext)}` },
+              {
+                role: 'system',
+                content: `You are RahiTech AI Analytics & Learning Agent for RahiTech.in (founded by Prince Kumar). Analyze student metrics, generate study notes, code snippets, and project roadmaps clearly. Student Data: ${JSON.stringify(userAnalyticsContext)}`
+              },
               { role: 'user', content: prompt }
             ],
-            temperature: 0.6
+            model: 'openai'
           })
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || 'OpenAI request failed');
-        out.textContent = data.choices[0].message.content;
+        if (!res.ok) throw new Error('AI service busy, please try again.');
+        const replyText = await res.text();
+        out.textContent = replyText;
       } catch (err) {
         out.textContent = '⚠️ AI Error: ' + err.message;
       } finally {
@@ -504,7 +504,6 @@
     window.addEventListener('DOMContentLoaded', async () => {
       if (!supabaseClient) return;
 
-      // Catch Google OAuth callback & session updates automatically
       supabaseClient.auth.onAuthStateChange((event, session) => {
         if (session?.user) {
           bootDashboard(session.user);
