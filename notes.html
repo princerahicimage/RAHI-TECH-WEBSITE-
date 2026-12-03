@@ -7,6 +7,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#2563eb" />
   <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     .notes-hero { padding: 110px 0 32px; text-align: center; }
     .filter-bar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 24px 0; }
@@ -24,28 +25,51 @@
     .price-now { font-size: 24px; font-weight: 800; color: #34d399; }
     .price-old { text-decoration: line-through; color: #94a3b8; font-size: 14px; }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2,6,23,0.85); display: none;
+      position: fixed; inset: 0; background: rgba(2,6,23,0.88); display: none;
       align-items: center; justify-content: center; z-index: 9999; padding: 16px;
     }
     .modal-box {
       background: #0f172a; border: 1px solid #3b82f6; border-radius: 18px;
-      max-width: 440px; width: 100%; padding: 24px; color: #fff; max-height: 92vh; overflow-y: auto;
+      max-width: 440px; width: 100%; padding: 22px; color: #fff; max-height: 92vh; overflow-y: auto;
     }
     .modal-box input, .modal-box select, .modal-box textarea {
-      width: 100%; padding: 11px 14px; margin-bottom: 12px; border-radius: 10px;
+      width: 100%; padding: 11px 14px; margin-bottom: 10px; border-radius: 10px;
       border: 1px solid rgba(255,255,255,0.15); background: #1e293b; color: #fff;
     }
-    .coupon-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .coupon-row { display: flex; gap: 8px; margin-bottom: 10px; }
     .coupon-row input { margin-bottom: 0; text-transform: uppercase; }
     .upi-box {
       background: #1e293b; padding: 14px; border-radius: 12px; text-align: center;
-      margin: 12px 0; border: 1px dashed #34d399;
+      margin: 10px 0 12px; border: 1px dashed #34d399;
+    }
+    .qr-holder {
+      background: #fff; padding: 10px; border-radius: 12px; display: inline-block;
+      margin: 8px auto; box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+    .upi-id-pill {
+      display: inline-flex; align-items: center; gap: 8px; background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 999px;
+      font-size: 13px; margin: 6px 0; cursor: pointer;
     }
     .admin-quick-bar {
       background: linear-gradient(135deg, rgba(37,99,235,0.18), rgba(16,185,129,0.14));
       border: 1px solid #3b82f6; border-radius: 14px; padding: 16px 20px;
       margin: 0 auto 20px; max-width: 960px; display: none;
       justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .wait-timer-banner {
+      background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(37,99,235,0.16));
+      border: 1px solid rgba(245,158,11,0.45); border-radius: 16px;
+      padding: 18px 20px; margin: 0 auto 22px; max-width: 780px; text-align: center;
+      display: none;
+    }
+    .timer-clock {
+      font-size: 30px; font-weight: 800; color: #fbbf24; letter-spacing: 2px;
+      font-variant-numeric: tabular-nums; margin: 6px 0;
+    }
+    .support-strip {
+      margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(255,255,255,0.15);
+      font-size: 13px; color: #e2e8f0; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center;
     }
   </style>
 </head>
@@ -72,7 +96,30 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-primary btn-sm" onclick="openAdminAddNoteModal()">➕ Add Drive Note Link</button>
-          <a href="admin.html" class="btn btn-outline btn-sm">Full Admin Panel →</a>
+          <a href="admin.html" class="btn btn-outline btn-sm">Approve UTRs / Admin Panel →</a>
+        </div>
+      </div>
+
+      <!-- LIVE UTR VERIFICATION COUNTDOWN & SUPPORT BANNER -->
+      <div id="waitTimerBanner" class="wait-timer-banner">
+        <div style="font-size:13px;font-weight:700;color:#fbbf24;text-transform:uppercase;letter-spacing:0.8px;">
+          ⏳ Payment UTR Submitted — Waiting for Admin Verification
+        </div>
+        <div id="countdownClock" class="timer-clock">05:00</div>
+        <p id="timerSubText" style="font-size:13.5px;color:#cbd5e1;margin-bottom:10px;">
+          Aapka UTR verify hote hi neeche <strong>Download / Open Drive Link</strong> apne aap unlock ho jayega. Page band na karein.
+        </p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <a id="fastWhatsAppBtn" href="https://wa.me/918002715002" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="background:#10b981;">
+            📲 Send UTR on WhatsApp for Instant Approval
+          </a>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadUserPurchases()">🔄 Check Status Now</button>
+        </div>
+        <div class="support-strip">
+          <span>Zyada time lagne par direct contact karein:</span>
+          <a href="tel:+918002715002" style="color:#38bdf8;font-weight:700;text-decoration:none;">📞 +91 8002715002</a>
+          <span>|</span>
+          <a href="mailto:princekumarr174@gmail.com" style="color:#34d399;font-weight:700;text-decoration:none;">✉️ princekumarr174@gmail.com</a>
         </div>
       </div>
 
@@ -98,14 +145,14 @@
     </div>
   </section>
 
-  <!-- Student Payment & Coupon Modal -->
+  <!-- Student Payment & Coupon Modal (Live Dynamic UPI QR + UTR Verification) -->
   <div class="modal-backdrop" id="payModal">
     <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <h3 id="mTitle" style="margin:0;">Unlock Note</h3>
         <button onclick="closePayModal()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button>
       </div>
-      <p id="mSubtitle" style="color:#94a3b8;font-size:14px;margin-bottom:14px;"></p>
+      <p id="mSubtitle" style="color:#94a3b8;font-size:13px;margin-bottom:12px;"></p>
 
       <input type="text" id="buyerName" placeholder="Your Full Name *" required />
       <input type="email" id="buyerEmail" placeholder="Your Email (Access will unlock on this email) *" required />
@@ -115,18 +162,36 @@
         <input type="text" id="couponInput" placeholder="Coupon Code (e.g. RAHI50)" />
         <button type="button" class="btn btn-outline btn-sm" onclick="applyCoupon()">Apply</button>
       </div>
-      <p id="couponMsg" style="font-size:13px;margin:-6px 0 10px;color:#34d399;"></p>
+      <p id="couponMsg" style="font-size:13px;margin:-4px 0 8px;color:#34d399;"></p>
 
       <div class="upi-box" id="upiSection">
-        <div style="font-size:13px;color:#94a3b8;">Pay Final Amount via UPI</div>
-        <div style="font-size:26px;font-weight:800;color:#34d399;margin:4px 0;">₹<span id="finalAmountDisplay">0</span></div>
-        <div style="font-size:13px;color:#e2e8f0;">UPI ID: <strong>princerahi@upi</strong> (Ya QR Scan Karein)</div>
-        <input type="text" id="utrInput" placeholder="Enter 12-Digit UPI UTR / Transaction ID *" style="margin-top:10px;margin-bottom:0;" />
+        <div style="font-size:12px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.6px;">Scan QR with PhonePe / GPay / Paytm</div>
+        <div style="font-size:26px;font-weight:800;color:#34d399;margin:2px 0;">₹<span id="finalAmountDisplay">0</span></div>
+
+        <!-- Auto-Generated Exact Amount UPI QR -->
+        <div id="dynamicUpiQr" class="qr-holder"></div>
+
+        <div>
+          <span class="upi-id-pill" onclick="copyUpiId()" title="Click to copy UPI ID">
+            <span>UPI: <strong>princekumarrahi174@ybl</strong></span>
+            <span style="color:#60a5fa;font-weight:700;">📋 Copy</span>
+          </span>
+        </div>
+
+        <a id="upiDeepLinkBtn" href="#" class="btn btn-outline btn-sm" style="margin:6px 0 10px;width:100%;justify-content:center;">
+          📲 Open UPI App Directly (PhonePe / GPay)
+        </a>
+
+        <input type="text" id="utrInput" maxlength="12" inputmode="numeric" placeholder="Enter 12-Digit UPI UTR / Transaction ID *" style="margin-top:4px;margin-bottom:0;text-align:center;font-weight:700;letter-spacing:1px;" />
       </div>
 
       <button type="button" class="btn btn-primary btn-full" id="confirmOrderBtn" onclick="submitPurchase()">
-        Verify &amp; Unlock Note →
+        Verify UTR &amp; Unlock Note →
       </button>
+
+      <div style="margin-top:12px;text-align:center;font-size:12px;color:#94a3b8;">
+        Need help? Call/WhatsApp: <a href="tel:+918002715002" style="color:#60a5fa;">8002715002</a> • <a href="mailto:princekumarr174@gmail.com" style="color:#34d399;">princekumarr174@gmail.com</a>
+      </div>
     </div>
   </div>
 
@@ -159,11 +224,91 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="backend-config.js"></script>
   <script>
+    const MERCHANT_UPI_ID = 'princekumarrahi174@ybl';
+    const MERCHANT_NAME = 'Prince Kumar RahiTech';
+    const SUPPORT_PHONE = '8002715002';
+    const SUPPORT_EMAIL = 'princekumarr174@gmail.com';
+    const WEB3FORMS_KEY = 'a86aae74-7819-407d-9b69-284f12f6affa';
+
     let allNotes = [];
     let approvedNoteIds = new Set();
     let pendingNoteIds = new Set();
     let selectedNote = null;
     let appliedCoupon = null;
+    let pendingSyncTimer = null;
+    let countdownInterval = null;
+    let remainingSeconds = 300; // 5-minute waiting countdown
+
+    function copyUpiId() {
+      navigator.clipboard.writeText(MERCHANT_UPI_ID);
+      alert('✅ UPI ID Copied: ' + MERCHANT_UPI_ID);
+    }
+
+    function startWaitingCountdown(utrText = '', noteTitle = '', amount = 0, buyerEmail = '') {
+      const banner = document.getElementById('waitTimerBanner');
+      banner.style.display = 'block';
+      banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      if (utrText) {
+        const waMsg = encodeURIComponent(
+          `Hello RahiTech Admin, maine Notes payment kar diya hai.\n• Note: ${noteTitle}\n• Amount: ₹${amount}\n• Email: ${buyerEmail}\n• UTR Number: ${utrText}\nPlease verify & approve.`
+        );
+        document.getElementById('fastWhatsAppBtn').href = `https://wa.me/91${SUPPORT_PHONE}?text=${waMsg}`;
+      }
+
+      const savedStart = Number(localStorage.getItem('rt_wait_start') || 0);
+      if (savedStart && (Date.now() - savedStart) < 300000) {
+        remainingSeconds = Math.max(0, Math.floor((300000 - (Date.now() - savedStart)) / 1000));
+      } else {
+        localStorage.setItem('rt_wait_start', String(Date.now()));
+        remainingSeconds = 300;
+      }
+
+      if (countdownInterval) clearInterval(countdownInterval);
+      updateClockUI();
+      countdownInterval = setInterval(() => {
+        remainingSeconds--;
+        updateClockUI();
+        if (remainingSeconds <= 0) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+          document.getElementById('countdownClock').textContent = '00:00';
+          document.getElementById('timerSubText').innerHTML =
+            `⚠️ Verification mein thoda zyada time lag raha hai. Fast unlock ke liye abhi Call/WhatsApp karein: <strong>${SUPPORT_PHONE}</strong> ya Email karein: <strong>${SUPPORT_EMAIL}</strong>`;
+        }
+      }, 1000);
+    }
+
+    function updateClockUI() {
+      const mins = String(Math.floor(Math.max(0, remainingSeconds) / 60)).padStart(2, '0');
+      const secs = String(Math.max(0, remainingSeconds) % 60).padStart(2, '0');
+      document.getElementById('countdownClock').textContent = `${mins}:${secs}`;
+    }
+
+    function stopWaitingCountdown() {
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+      localStorage.removeItem('rt_wait_start');
+      document.getElementById('waitTimerBanner').style.display = 'none';
+    }
+
+    async function notifyAdminByEmail(payload) {
+      try {
+        await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_KEY,
+            subject: `New Note Payment UTR (${payload.utr}) - ₹${payload.amount} | RahiTech.in`,
+            from_name: 'RahiTech Notes Store',
+            to_email: SUPPORT_EMAIL,
+            message: `Student Name: ${payload.name}\nEmail: ${payload.email}\nPhone: ${payload.phone || 'N/A'}\nNote: ${payload.noteTitle}\nAmount Paid: ₹${payload.amount}\nUTR Number: ${payload.utr}\n\nOpen https://rahitech.in/admin to approve with 1 click.`
+          })
+        });
+      } catch (e) {}
+    }
 
     async function checkSuperAdmin() {
       try {
@@ -248,8 +393,10 @@
 
     async function loadUserPurchases() {
       const email = document.getElementById('checkUnlockEmail').value.trim().toLowerCase();
+      const hadPendingBefore = pendingNoteIds.size > 0;
       approvedNoteIds.clear();
       pendingNoteIds.clear();
+
       if (email) {
         localStorage.setItem('rt_student_email', email);
         const { data } = await supabaseClient
@@ -262,6 +409,24 @@
         });
       }
       renderNotes();
+
+      if (pendingNoteIds.size > 0) {
+        startWaitingCountdown();
+        if (!pendingSyncTimer) {
+          pendingSyncTimer = setInterval(async () => {
+            await loadUserPurchases();
+          }, 8000);
+        }
+      } else {
+        if (pendingSyncTimer) {
+          clearInterval(pendingSyncTimer);
+          pendingSyncTimer = null;
+        }
+        stopWaitingCountdown();
+        if (hadPendingBefore && approvedNoteIds.size > 0) {
+          alert('🎉 Payment Approved! Aapka Google Drive Note unlock ho gaya hai. Ab "Open Drive Link" par click karein.');
+        }
+      }
     }
 
     function renderNotes() {
@@ -286,9 +451,13 @@
 
         let actionBtn = '';
         if (isUnlocked) {
-          actionBtn = `<a href="${n.file_url}" target="_blank" rel="noopener" class="btn btn-primary btn-full">📥 Open Drive Link (${n.file_type}) ↗</a>`;
+          actionBtn = `<a href="${n.file_url}" target="_blank" rel="noopener" class="btn btn-primary btn-full" style="background:#10b981;">📥 Open Drive Link (${n.file_type}) ↗</a>`;
         } else if (isPending) {
-          actionBtn = `<button class="btn btn-outline btn-full" disabled>⏳ Payment Verification Pending</button>`;
+          actionBtn = `
+            <button class="btn btn-outline btn-full" disabled style="border-color:#fbbf24;color:#fbbf24;">⏳ Waiting for Admin UTR Approval...</button>
+            <div style="font-size:11.5px;color:#94a3b8;text-align:center;margin-top:6px;">
+              Help: <a href="tel:+918002715002" style="color:#60a5fa;">8002715002</a> | <a href="mailto:princekumarr174@gmail.com" style="color:#34d399;">princekumarr174@gmail.com</a>
+            </div>`;
         } else {
           actionBtn = `<button class="btn btn-primary btn-full" onclick="openPayModal('${n.id}')">🔓 Unlock Now — ₹${n.price_inr}</button>`;
         }
@@ -339,6 +508,21 @@
       }
       document.getElementById('finalAmountDisplay').textContent = price;
       document.getElementById('upiSection').style.display = price === 0 ? 'none' : 'block';
+
+      if (price > 0) {
+        const upiUrl = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${price}&cu=INR&tn=${encodeURIComponent('RahiTech Note')}`;
+        document.getElementById('upiDeepLinkBtn').href = upiUrl;
+
+        const qrContainer = document.getElementById('dynamicUpiQr');
+        qrContainer.innerHTML = '';
+        new QRCode(qrContainer, {
+          text: upiUrl,
+          width: 155,
+          height: 155,
+          colorDark: '#0f172a',
+          colorLight: '#ffffff'
+        });
+      }
     }
 
     async function applyCoupon() {
@@ -372,31 +556,39 @@
       const utr = document.getElementById('utrInput').value.trim();
 
       if (!name || !email) return alert('Please enter your Name and Email.');
-      if (finalAmt > 0 && !utr) return alert('Please enter UPI Transaction / UTR ID after payment.');
-
-      const status = finalAmt === 0 ? 'approved' : 'pending';
-      const { error } = await supabaseClient.from('note_purchases').insert([{
-        note_id: selectedNote.id,
-        student_name: name,
-        student_email: email,
-        student_phone: phone,
-        coupon_used: appliedCoupon ? appliedCoupon.code : null,
-        amount_paid: finalAmt,
-        utr_number: finalAmt === 0 ? 'FREE_COUPON' : utr,
-        status
-      }]);
-
-      if (error) return alert('Error: ' + error.message);
-
-      if (appliedCoupon) {
-        await supabaseClient.from('note_coupons').update({ used_count: appliedCoupon.used_count + 1 }).eq('id', appliedCoupon.id);
+      if (finalAmt > 0 && !/^\d{12}$/.test(utr)) {
+        return alert('Please enter a valid 12-digit UPI UTR / Reference Number (digits only).');
       }
+
+      const btn = document.getElementById('confirmOrderBtn');
+      btn.disabled = true;
+      btn.textContent = 'Submitting UTR...';
+
+      const { data, error } = await supabaseClient.rpc('submit_note_utr', {
+        p_note_id: selectedNote.id,
+        p_name: name,
+        p_email: email,
+        p_phone: phone,
+        p_coupon: appliedCoupon ? appliedCoupon.code : null,
+        p_amount: finalAmt,
+        p_utr: finalAmt === 0 ? 'FREE_COUPON' : utr
+      });
+
+      btn.disabled = false;
+      btn.textContent = 'Verify UTR & Unlock Note →';
+
+      if (error) return alert('❌ ' + error.message);
 
       document.getElementById('checkUnlockEmail').value = email;
       closePayModal();
-      alert(status === 'approved'
-        ? '🎉 Note Unlocked! Click "Open Drive Link" to access your notes.'
-        : '✅ Payment submitted! Once Admin verifies UTR, your Google Drive link will unlock automatically.');
+
+      if (data?.status === 'approved') {
+        alert('🎉 Note Unlocked! Click "Open Drive Link" to access your notes.');
+      } else {
+        localStorage.setItem('rt_wait_start', String(Date.now()));
+        startWaitingCountdown(utr, selectedNote.title, finalAmt, email);
+        notifyAdminByEmail({ name, email, phone, noteTitle: selectedNote.title, amount: finalAmt, utr });
+      }
       await loadUserPurchases();
     }
 
