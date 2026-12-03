@@ -95,7 +95,6 @@
           </div>
           <p id="scanFeedback" style="margin-top:0.65rem; font-size:0.85rem; font-weight:600;"></p>
 
-          <!-- SCANNER KE NEECHE LIVE ATTENDANCE RECORD -->
           <div class="feed-box">
             <div style="font-size:0.76rem; font-weight:700; color:#60a5fa; text-transform:uppercase; margin-bottom:0.45rem;">⏱️ Recent Attendance Marking Record (Live Timestamps)</div>
             <div id="scannerRecentFeed"><span style="color:var(--muted); font-size:0.8rem;">Loading recent scans...</span></div>
@@ -154,13 +153,13 @@
         </h2>
 
         <div class="grid-2" style="margin-bottom:0.5rem;">
-          <!-- A. UPLOAD / PUBLISH NEW NOTE (PDF / IMAGE / DOCX) -->
+          <!-- A. PUBLISH NEW NOTE (GOOGLE DRIVE LINK ONLY = ZERO SUPABASE STORAGE) -->
           <div class="sub-box" style="margin-bottom:0;">
-            <h3>1️⃣ Upload New Note (PDF / Image / DOCX)</h3>
+            <h3>1️⃣ Publish New Note (Google Drive Link)</h3>
             <div style="display:flex; flex-direction:column; gap:0.55rem;">
-              <input type="text" id="admNoteTitle" class="input" placeholder="Note Title (e.g. AKU BCA 3rd Sem DBMS Complete Notes)" />
+              <input type="text" id="admNoteTitle" class="input" placeholder="Note Title (e.g. Ethical Hacking HD Notes 387 Pages)" />
               <div class="form-row-2">
-                <input type="text" id="admNoteSubject" class="input" placeholder="Subject / Category (e.g. BCA / Python)" />
+                <input type="text" id="admNoteSubject" class="input" placeholder="Subject / Category (e.g. BCA / B.Tech / MCA)" />
                 <select id="admNoteType">
                   <option value="PDF">PDF Document</option>
                   <option value="IMAGE">Image / Handwritten Scan</option>
@@ -170,11 +169,9 @@
               <textarea id="admNoteDesc" placeholder="Short description of what's inside these notes..."></textarea>
               <div class="form-row-2">
                 <input type="number" id="admNotePrice" class="input" placeholder="Selling Price ₹ (0 for Free)" min="0" />
-                <input type="number" id="admNoteOrigPrice" class="input" placeholder="Original MRP ₹ (e.g. 299)" min="0" />
+                <input type="number" id="admNoteOrigPrice" class="input" placeholder="Original MRP ₹ (e.g. 799)" min="0" />
               </div>
-              <label style="font-size:0.76rem; color:var(--muted);">Upload File directly (PDF, PNG/JPG, DOC/DOCX):</label>
-              <input type="file" id="admNoteFile" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" class="input" style="padding:0.45rem;" />
-              <input type="url" id="admNoteUrl" class="input" placeholder="OR paste Google Drive / External File URL" />
+              <input type="url" id="admNoteUrl" class="input" placeholder="Paste Google Drive Shareable Link (Anyone with link) *" />
               <button type="button" class="btn btn-green" onclick="adminSaveNote()">➕ Publish Note Live</button>
               <p id="admNoteFeedback" style="font-size:0.82rem;"></p>
             </div>
@@ -202,7 +199,7 @@
           <div id="admNotesList"><span style="color:var(--muted); font-size:0.82rem;">Loading notes...</span></div>
         </div>
 
-        <!-- D. STUDENT PAYMENT REQUESTS (APPROVE TO UNLOCK) -->
+        <!-- D. STUDENT PAYMENT REQUESTS (1-CLICK APPROVE TO UNLOCK) -->
         <div class="sub-box">
           <h3>4️⃣ Student UPI Payment Requests (1-Click Approve to Unlock Access)</h3>
           <div id="admPurchasesList"><span style="color:var(--muted); font-size:0.82rem;">Loading payment requests...</span></div>
@@ -228,9 +225,8 @@
       <!-- 3. SLIDING NOTIFICATION & COMING SOON TICKER MANAGER -->
       <div class="card">
         <h2>📢 Sliding Notification & "Coming Soon" Ticker Control</h2>
-        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.75rem;">Yahan se jo bhi update publish karenge, woh website ke top sliding bar mein bina code badle turant chalne lagega.</p>
         <form id="noticeForm" style="display:flex; gap:0.55rem; flex-wrap:wrap; margin-bottom:0.9rem;">
-          <input type="text" id="nText" class="input" placeholder="e.g. 🚀 Coming Soon: Full-Stack AI & Cyber Security Bootcamp (Limited Free Passes!)" style="flex:2; min-width:220px;" required />
+          <input type="text" id="nText" class="input" placeholder="e.g. 🚀 Coming Soon: Full-Stack AI & Cyber Security Bootcamp" style="flex:2; min-width:220px;" required />
           <input type="text" id="nCtaText" class="input" value="Register Now →" placeholder="Button Text" style="flex:1; min-width:120px;" />
           <button type="submit" class="btn btn-green">Publish to Ticker</button>
         </form>
@@ -250,7 +246,7 @@
         </div>
       </div>
 
-      <!-- 5. MASTER STUDENT ATTENDANCE RECORD (WITH SEARCH & SORT) -->
+      <!-- 5. MASTER STUDENT ATTENDANCE RECORD -->
       <div class="card">
         <h2>
           <span>📋 Master Student Attendance & Multi-Session Logs</span>
@@ -282,7 +278,7 @@
         </div>
       </div>
 
-      <!-- 6. MANAGE EXISTING WORKSHOPS, MENTORS, AGENDA & PARTNER LOGOS -->
+      <!-- 6. MANAGE EXISTING WORKSHOPS -->
       <div class="card">
         <h2>⚙️ Edit Active Workshops, Mentors, Session Agenda & Partner Logos</h2>
         <div id="catalogTable"></div>
@@ -336,7 +332,6 @@
         document.getElementById('sCerts').textContent = stats.total_certificates;
       }
 
-      // Load Platform Logo
       const { data: brand } = await supabaseClient.from('brand_settings').select('*').eq('id', 'default').single();
       if (brand?.platform_logo_url) {
         document.getElementById('platformLogoUrlInput').value = brand.platform_logo_url;
@@ -345,7 +340,6 @@
         document.getElementById('platformLogoPreviewBox').innerHTML = `<span style="font-size:0.8rem; color:#94a3b8;">Default Text Logo (RahiTech.in)</span>`;
       }
 
-      // Load Sliding Notices
       const { data: notices } = await supabaseClient.from('site_notices').select('*').order('created_at', { ascending: false });
       document.getElementById('activeNoticesList').innerHTML = (notices || []).map(n => `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.55rem 0; border-bottom:1px solid var(--border); flex-wrap:wrap;">
@@ -357,7 +351,6 @@
         </div>
       `).join('') || '<span style="color:var(--muted); font-size:0.82rem;">No sliding notices yet.</span>';
 
-      // Load Registrations
       const { data: regs } = await supabaseClient
         .from('workshop_registrations')
         .select('id, full_name, email, phone, workshop_name, pass_code, attendance_status, attended_at, session_logs, certificate_id')
@@ -373,7 +366,6 @@
       renderScannerFeed();
       renderRegistrationsTable();
 
-      // Load Workshops Catalog with Mentors & Agenda
       const { data: cat } = await supabaseClient.from('workshops_catalog').select('*').order('created_at', { ascending: false });
       document.getElementById('catalogTable').innerHTML = (cat || []).map(w => `
         <div style="border:1px solid var(--border); border-radius:10px; padding:0.95rem; margin-bottom:0.85rem; background:var(--bg);">
@@ -388,26 +380,25 @@
             </div>
           </div>
           <div class="form-row-2" style="margin-bottom:0.5rem;">
-            <input type="text" id="sched_${w.id}" class="input" value="${w.event_schedule || ''}" placeholder="Schedule (e.g. 5 Dec, 6 PM)" />
-            <input type="text" id="ment_${w.id}" class="input" value="${w.mentors || ''}" placeholder="Mentors (e.g. Prince Kumar)" />
+            <input type="text" id="sched_${w.id}" class="input" value="${w.event_schedule || ''}" placeholder="Schedule" />
+            <input type="text" id="ment_${w.id}" class="input" value="${w.mentors || ''}" placeholder="Mentors" />
           </div>
-          <textarea id="agnd_${w.id}" placeholder="Session Agenda / Kya Hoga..." style="margin-bottom:0.5rem;">${w.session_agenda || ''}</textarea>
+          <textarea id="agnd_${w.id}" placeholder="Session Agenda..." style="margin-bottom:0.5rem;">${w.session_agenda || ''}</textarea>
           <div class="form-row-2" style="margin-bottom:0.5rem;">
             <select id="tpl_${w.id}">
               <option value="solo" ${w.cert_template === 'solo' ? 'selected' : ''}>Template: Solo RahiTech</option>
               <option value="partner" ${w.cert_template === 'partner' ? 'selected' : ''}>Template: Partner Co-Brand</option>
               <option value="gold" ${w.cert_template === 'gold' ? 'selected' : ''}>Template: Gold Executive</option>
             </select>
-            <input type="text" id="pName_${w.id}" class="input" value="${w.partner_name || ''}" placeholder="Partner / Sponsor Name" />
+            <input type="text" id="pName_${w.id}" class="input" value="${w.partner_name || ''}" placeholder="Partner Name" />
           </div>
           <div class="form-row-2">
             <input type="url" id="pLogo_${w.id}" class="input" value="${w.partner_logo_url || ''}" placeholder="Partner Logo URL" />
-            <input type="url" id="lnk_${w.id}" class="input" value="${w.meeting_link || ''}" placeholder="Google Meet / Live Class Link" />
+            <input type="url" id="lnk_${w.id}" class="input" value="${w.meeting_link || ''}" placeholder="Google Meet Link" />
           </div>
         </div>
       `).join('');
 
-      // Load Paid Notes Store, Coupons, Purchases & Dynamic Sections (Single RPC = 75% less Supabase logs)
       await loadNotesAndCms();
     }
 
@@ -422,7 +413,6 @@
 
       document.getElementById('sNotesCount').textContent = notes.length;
 
-      // 1. Notes List
       document.getElementById('admNotesList').innerHTML = notes.map(n => `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.6rem 0; border-bottom:1px solid var(--border); flex-wrap:wrap;">
           <div>
@@ -431,15 +421,14 @@
             <span style="color:#34d399; font-weight:700; margin-left:4px;">${Number(n.price_inr) <= 0 ? 'FREE' : '₹' + n.price_inr}</span>
           </div>
           <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-            <a href="${n.file_url}" target="_blank" class="btn btn-sm" style="background:#1e293b; text-decoration:none;">View File</a>
+            <a href="${n.file_url}" target="_blank" class="btn btn-sm" style="background:#1e293b; text-decoration:none;">Open Drive</a>
             <button class="btn btn-amber btn-sm" onclick="adminUpdateNotePrice('${n.id}', ${n.price_inr})">✏️ Modify ₹</button>
             <button class="btn btn-sm" onclick="adminToggleNoteActive('${n.id}', ${!n.is_active})">${n.is_active ? 'Hide' : 'Show'}</button>
             <button class="btn btn-red btn-sm" onclick="adminDeleteNote('${n.id}')">Delete</button>
           </div>
         </div>
-      `).join('') || '<span style="color:var(--muted); font-size:0.82rem;">Abhi tak koi note upload nahi hua hai.</span>';
+      `).join('') || '<span style="color:var(--muted); font-size:0.82rem;">Abhi tak koi note publish nahi hua hai.</span>';
 
-      // 2. Coupons List
       document.getElementById('admCouponsList').innerHTML = coupons.map(c => `
         <div class="feed-item" style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
           <div>
@@ -453,7 +442,6 @@
         </div>
       `).join('') || '<span style="color:var(--muted); font-size:0.8rem;">No discount coupons created yet.</span>';
 
-      // 3. Payment Orders List
       document.getElementById('admPurchasesList').innerHTML = orders.map(o => `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.65rem 0; border-bottom:1px solid var(--border); flex-wrap:wrap;">
           <div>
@@ -473,7 +461,6 @@
         </div>
       `).join('') || '<span style="color:var(--muted); font-size:0.82rem;">No student note purchase requests yet.</span>';
 
-      // 4. Dynamic Website Sections
       document.getElementById('admSectionsList').innerHTML = secs.map(s => `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.5rem 0; border-bottom:1px solid var(--border); flex-wrap:wrap;">
           <span style="font-size:0.83rem;"><strong>${s.title}</strong> (${s.button_text} → <code>${s.button_link}</code>)</span>
@@ -482,7 +469,6 @@
       `).join('');
     }
 
-    // Notes Store Admin Actions
     async function adminSaveNote() {
       const fb = document.getElementById('admNoteFeedback');
       const title = document.getElementById('admNoteTitle').value.trim();
@@ -491,32 +477,18 @@
       const price_inr = parseFloat(document.getElementById('admNotePrice').value || '0');
       const original_price_inr = parseFloat(document.getElementById('admNoteOrigPrice').value || price_inr);
       const file_type = document.getElementById('admNoteType').value;
-      let file_url = document.getElementById('admNoteUrl').value.trim();
-      const fileObj = document.getElementById('admNoteFile').files[0];
+      const file_url = document.getElementById('admNoteUrl').value.trim();
 
-      if (!title || !subject) {
+      if (!title || !subject || !file_url) {
         fb.style.color = '#f87171';
-        fb.textContent = '❌ Note Title aur Subject bharna zaroori hai.';
+        fb.textContent = '❌ Note Title, Subject aur Google Drive Link bharna zaroori hai.';
         return;
       }
 
       fb.style.color = '#60a5fa';
-      fb.textContent = 'Uploading & publishing note...';
+      fb.textContent = 'Publishing note...';
 
       try {
-        if (fileObj) {
-          const cleanName = `${Date.now()}_${fileObj.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-          const { error: upErr } = await supabaseClient.storage.from('notes-files').upload(cleanName, fileObj, {
-            cacheControl: '31536000',
-            upsert: false
-          });
-          if (upErr) throw upErr;
-          const { data: pubData } = supabaseClient.storage.from('notes-files').getPublicUrl(cleanName);
-          file_url = pubData.publicUrl;
-        }
-
-        if (!file_url) throw new Error('Kripya PDF/Image/DOCX file select karein ya URL paste karein.');
-
         const { error } = await supabaseClient.from('study_notes').insert([{
           title, subject, description, file_url, file_type, price_inr, original_price_inr, is_active: true
         }]);
@@ -526,7 +498,6 @@
         fb.textContent = '✅ Note live ho gaya! Website aur App dono par dikhne laga hai.';
         document.getElementById('admNoteTitle').value = '';
         document.getElementById('admNoteDesc').value = '';
-        document.getElementById('admNoteFile').value = '';
         document.getElementById('admNoteUrl').value = '';
         loadNotesAndCms();
       } catch (err) {
@@ -752,7 +723,6 @@
       document.getElementById('stopScanBtn').style.display = 'none';
     }
 
-    // Add New Workshop / Bootcamp with Mentors & Agenda
     document.getElementById('addWorkshopForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const msg = document.getElementById('wAddMsg');
@@ -796,7 +766,6 @@
       }
     });
 
-    // Sliding Notice Controls
     document.getElementById('noticeForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       await supabaseClient.from('site_notices').insert([{
