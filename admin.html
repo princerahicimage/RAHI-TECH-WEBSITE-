@@ -153,9 +153,9 @@
         </h2>
 
         <div class="grid-2" style="margin-bottom:0.5rem;">
-          <!-- A. PUBLISH NEW NOTE (GOOGLE DRIVE LINK ONLY = ZERO SUPABASE STORAGE) -->
+          <!-- A. PUBLISH NEW NOTE (GOOGLE DRIVE LINK OR DIRECT FILE UPLOAD) -->
           <div class="sub-box" style="margin-bottom:0;">
-            <h3>1️⃣ Publish New Note (Google Drive Link)</h3>
+            <h3>1️⃣ Publish New Note (Drive Link OR Direct File)</h3>
             <div style="display:flex; flex-direction:column; gap:0.55rem;">
               <input type="text" id="admNoteTitle" class="input" placeholder="Note Title (e.g. Ethical Hacking HD Notes 387 Pages)" />
               <div class="form-row-2">
@@ -171,8 +171,11 @@
                 <input type="number" id="admNotePrice" class="input" placeholder="Selling Price ₹ (0 for Free)" min="0" />
                 <input type="number" id="admNoteOrigPrice" class="input" placeholder="Original MRP ₹ (e.g. 799)" min="0" />
               </div>
-              <input type="url" id="admNoteUrl" class="input" placeholder="Paste Google Drive Shareable Link (Anyone with link) *" />
-              <button type="button" class="btn btn-green" onclick="adminSaveNote()">➕ Publish Note Live</button>
+              <label style="font-size:0.76rem; color:#60a5fa; font-weight:600;">Option A: Paste Google Drive Link (Recommended for large PDFs):</label>
+              <input type="url" id="admNoteUrl" class="input" placeholder="https://drive.google.com/file/d/..." />
+              <label style="font-size:0.76rem; color:#34d399; font-weight:600;">Option B: OR Upload Direct File (PDF, PNG/JPG, DOC/DOCX):</label>
+              <input type="file" id="admNoteFile" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" class="input" style="padding:0.45rem;" />
+              <button type="button" class="btn btn-green" id="admPublishNoteBtn" onclick="adminSaveNote()">➕ Publish Note Live</button>
               <p id="admNoteFeedback" style="font-size:0.82rem;"></p>
             </div>
           </div>
@@ -187,7 +190,7 @@
               <input type="number" id="admCouponMax" class="input" placeholder="Max Uses" value="100" min="1" />
             </div>
             <button type="button" class="btn" style="width:100%; margin-bottom:0.75rem;" onclick="adminCreateCoupon()">🎟️ Create Coupon Code</button>
-            <div class="feed-box" style="max-height:190px; margin-top:0;">
+            <div class="feed-box" style="max-height:220px; margin-top:0;">
               <div id="admCouponsList"><span style="color:var(--muted); font-size:0.8rem;">Loading coupons...</span></div>
             </div>
           </div>
@@ -195,7 +198,7 @@
 
         <!-- C. MANAGE EXISTING NOTES & INSTANT PRICE MODIFICATION -->
         <div class="sub-box">
-          <h3>3️⃣ Published Notes — Instant Price Modification & Status</h3>
+          <h3>3️⃣ Published Notes — Instant Price Modification, Link Update & Status</h3>
           <div id="admNotesList"><span style="color:var(--muted); font-size:0.82rem;">Loading notes...</span></div>
         </div>
 
@@ -413,21 +416,25 @@
 
       document.getElementById('sNotesCount').textContent = notes.length;
 
-      document.getElementById('admNotesList').innerHTML = notes.map(n => `
+      document.getElementById('admNotesList').innerHTML = notes.map(n => {
+        const isDrive = (n.file_url || '').includes('drive.google.com');
+        return `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.6rem 0; border-bottom:1px solid var(--border); flex-wrap:wrap;">
           <div>
             <strong>${n.title}</strong>
-            <span class="session-pill">${n.subject} • ${n.file_type}</span>
+            <span class="session-pill">${n.subject} • ${n.file_type} • ${isDrive ? 'Google Drive' : 'Direct File'}</span>
             <span style="color:#34d399; font-weight:700; margin-left:4px;">${Number(n.price_inr) <= 0 ? 'FREE' : '₹' + n.price_inr}</span>
           </div>
           <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-            <a href="${n.file_url}" target="_blank" class="btn btn-sm" style="background:#1e293b; text-decoration:none;">Open Drive</a>
+            ${n.file_url ? `<a href="${n.file_url}" target="_blank" class="btn btn-sm" style="background:#1e293b; text-decoration:none;">Open File ↗</a>` : ''}
+            <button class="btn btn-sm" style="background:#2563eb;" onclick="adminUpdateNoteLink('${n.id}', '${(n.file_url || '').replace(/'/g, "\\'")}')">🔗 Edit Link</button>
             <button class="btn btn-amber btn-sm" onclick="adminUpdateNotePrice('${n.id}', ${n.price_inr})">✏️ Modify ₹</button>
             <button class="btn btn-sm" onclick="adminToggleNoteActive('${n.id}', ${!n.is_active})">${n.is_active ? 'Hide' : 'Show'}</button>
             <button class="btn btn-red btn-sm" onclick="adminDeleteNote('${n.id}')">Delete</button>
           </div>
         </div>
-      `).join('') || '<span style="color:var(--muted); font-size:0.82rem;">Abhi tak koi note publish nahi hua hai.</span>';
+      `;
+      }).join('') || '<span style="color:var(--muted); font-size:0.82rem;">Abhi tak koi note publish nahi hua hai.</span>';
 
       document.getElementById('admCouponsList').innerHTML = coupons.map(c => `
         <div class="feed-item" style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
@@ -471,24 +478,40 @@
 
     async function adminSaveNote() {
       const fb = document.getElementById('admNoteFeedback');
+      const btn = document.getElementById('admPublishNoteBtn');
       const title = document.getElementById('admNoteTitle').value.trim();
       const subject = document.getElementById('admNoteSubject').value.trim();
       const description = document.getElementById('admNoteDesc').value.trim();
       const price_inr = parseFloat(document.getElementById('admNotePrice').value || '0');
       const original_price_inr = parseFloat(document.getElementById('admNoteOrigPrice').value || price_inr);
       const file_type = document.getElementById('admNoteType').value;
-      const file_url = document.getElementById('admNoteUrl').value.trim();
+      let file_url = document.getElementById('admNoteUrl').value.trim();
+      const fileObj = document.getElementById('admNoteFile')?.files[0];
 
-      if (!title || !subject || !file_url) {
+      if (!title || !subject) {
         fb.style.color = '#f87171';
-        fb.textContent = '❌ Note Title, Subject aur Google Drive Link bharna zaroori hai.';
+        fb.textContent = '❌ Note Title aur Subject bharna zaroori hai.';
         return;
       }
 
+      btn.disabled = true;
       fb.style.color = '#60a5fa';
-      fb.textContent = 'Publishing note...';
+      fb.textContent = fileObj ? 'Uploading file to cloud...' : 'Publishing Google Drive note...';
 
       try {
+        if (fileObj) {
+          const cleanName = `${Date.now()}_${fileObj.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+          const { error: upErr } = await supabaseClient.storage.from('notes-files').upload(cleanName, fileObj, {
+            cacheControl: '31536000',
+            upsert: false
+          });
+          if (upErr) throw upErr;
+          const { data: pubData } = supabaseClient.storage.from('notes-files').getPublicUrl(cleanName);
+          file_url = pubData.publicUrl;
+        }
+
+        if (!file_url) throw new Error('Kripya Google Drive Link paste karein YA direct file upload karein.');
+
         const { error } = await supabaseClient.from('study_notes').insert([{
           title, subject, description, file_url, file_type, price_inr, original_price_inr, is_active: true
         }]);
@@ -499,11 +522,22 @@
         document.getElementById('admNoteTitle').value = '';
         document.getElementById('admNoteDesc').value = '';
         document.getElementById('admNoteUrl').value = '';
+        if (document.getElementById('admNoteFile')) document.getElementById('admNoteFile').value = '';
         loadNotesAndCms();
       } catch (err) {
         fb.style.color = '#f87171';
         fb.textContent = '❌ ' + err.message;
+      } finally {
+        btn.disabled = false;
       }
+    }
+
+    async function adminUpdateNoteLink(id, currentUrl) {
+      const val = prompt('Naya Google Drive Link ya File URL paste karein:', currentUrl);
+      if (val === null || val.trim() === '') return;
+      await supabaseClient.from('study_notes').update({ file_url: val.trim() }).eq('id', id);
+      alert('✅ File Link updated!');
+      loadNotesAndCms();
     }
 
     async function adminUpdateNotePrice(id, currentPrice) {

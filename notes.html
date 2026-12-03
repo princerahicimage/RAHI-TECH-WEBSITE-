@@ -25,12 +25,17 @@
     .price-now { font-size: 24px; font-weight: 800; color: #34d399; }
     .price-old { text-decoration: line-through; color: #94a3b8; font-size: 14px; }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2,6,23,0.88); display: none;
+      position: fixed; inset: 0; background: rgba(2,6,23,0.9); display: none;
       align-items: center; justify-content: center; z-index: 9999; padding: 16px;
     }
     .modal-box {
       background: #0f172a; border: 1px solid #3b82f6; border-radius: 18px;
-      max-width: 440px; width: 100%; padding: 22px; color: #fff; max-height: 92vh; overflow-y: auto;
+      max-width: 450px; width: 100%; padding: 22px; color: #fff; max-height: 92vh; overflow-y: auto;
+    }
+    .viewer-modal-box {
+      background: #0f172a; border: 2px solid #10b981; border-radius: 20px;
+      max-width: 760px; width: 100%; padding: 22px; color: #fff; max-height: 94vh; overflow-y: auto;
+      box-shadow: 0 25px 60px rgba(16, 185, 129, 0.25);
     }
     .modal-box input, .modal-box select, .modal-box textarea {
       width: 100%; padding: 11px 14px; margin-bottom: 10px; border-radius: 10px;
@@ -71,6 +76,10 @@
       margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(255,255,255,0.15);
       font-size: 13px; color: #e2e8f0; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center;
     }
+    .preview-frame {
+      width: 100%; height: 390px; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px; background: #070b14; margin: 12px 0;
+    }
   </style>
 </head>
 <body>
@@ -92,10 +101,10 @@
       <div id="adminQuickBar" class="admin-quick-bar">
         <div style="text-align:left;">
           <strong style="color:#60a5fa;">⚡ Super Admin Mode Active</strong>
-          <div style="font-size:13px;color:#cbd5e1;">Yahan se seedha Google Drive link paste karke naya Note live karein.</div>
+          <div style="font-size:13px;color:#cbd5e1;">Google Drive Link ya Direct File (PDF/Image/DOCX) yahan se publish karein.</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary btn-sm" onclick="openAdminAddNoteModal()">➕ Add Drive Note Link</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openAdminAddNoteModal()">➕ Add Note (Drive / File)</button>
           <a href="admin.html" class="btn btn-outline btn-sm">Approve UTRs / Admin Panel →</a>
         </div>
       </div>
@@ -107,7 +116,7 @@
         </div>
         <div id="countdownClock" class="timer-clock">05:00</div>
         <p id="timerSubText" style="font-size:13.5px;color:#cbd5e1;margin-bottom:10px;">
-          Aapka UTR verify hote hi neeche <strong>Download / Open Drive Link</strong> apne aap unlock ho jayega. Page band na karein.
+          Aapka UTR verify hote hi <strong>Download &amp; Viewer Pop-up</strong> apne aap khul jayega.
         </p>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
           <a id="fastWhatsAppBtn" href="https://wa.me/918002715002" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="background:#10b981;">
@@ -145,7 +154,7 @@
     </div>
   </section>
 
-  <!-- Student Payment & Coupon Modal (Live Dynamic UPI QR + UTR Verification) -->
+  <!-- 1. Student Payment & Coupon Modal -->
   <div class="modal-backdrop" id="payModal">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -168,7 +177,6 @@
         <div style="font-size:12px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.6px;">Scan QR with PhonePe / GPay / Paytm</div>
         <div style="font-size:26px;font-weight:800;color:#34d399;margin:2px 0;">₹<span id="finalAmountDisplay">0</span></div>
 
-        <!-- Auto-Generated Exact Amount UPI QR -->
         <div id="dynamicUpiQr" class="qr-holder"></div>
 
         <div>
@@ -195,11 +203,36 @@
     </div>
   </div>
 
-  <!-- Super Admin Quick Publish Google Drive Note Modal -->
+  <!-- 2. PROFESSIONAL UNLOCKED RESOURCE VIEWER & DOWNLOAD POP-UP (DRIVE LINK + UPLOADED FILES) -->
+  <div class="modal-backdrop" id="resourceViewerModal">
+    <div class="viewer-modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;">
+        <div>
+          <span id="vBadge" class="note-badge" style="background:rgba(16,185,129,0.2);color:#34d399;">✅ VERIFIED &amp; UNLOCKED</span>
+          <h3 id="vTitle" style="margin:8px 0 4px;font-size:1.22rem;">Note Title</h3>
+          <p id="vMeta" style="color:#94a3b8;font-size:13px;margin:0;"></p>
+        </div>
+        <button onclick="closeResourceViewer()" style="background:rgba(255,255,255,0.08);border:none;color:#fff;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;">✕</button>
+      </div>
+
+      <!-- Dynamic Preview Area (Adapts to Google Drive Link vs Direct PDF/Image/DOCX File) -->
+      <div id="vPreviewContainer"></div>
+
+      <!-- Action Buttons -->
+      <div id="vActionButtons" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;"></div>
+
+      <div style="margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);font-size:12px;color:#94a3b8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <span>© RahiTech.in — Licensed for Personal Study Only</span>
+        <span>Support: <a href="tel:+918002715002" style="color:#60a5fa;">8002715002</a></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Super Admin Quick Publish Modal (Supports BOTH Google Drive Link & Direct File Upload) -->
   <div class="modal-backdrop" id="adminNoteModal">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h3 style="margin:0;">➕ Publish Google Drive Note</h3>
+        <h3 style="margin:0;">➕ Publish Note (Drive Link or File)</h3>
         <button onclick="closeAdminAddNoteModal()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button>
       </div>
       <input type="text" id="qNoteTitle" placeholder="Note Title (e.g. Ethical Hacking HD Notes 387 Pages) *" />
@@ -214,8 +247,11 @@
         <input type="number" id="qNotePrice" placeholder="Selling Price ₹ (0 = Free)" min="0" />
         <input type="number" id="qNoteOrigPrice" placeholder="Original MRP ₹" min="0" />
       </div>
-      <input type="url" id="qNoteUrl" placeholder="Paste Google Drive Shareable Link *" />
-      <button type="button" class="btn btn-primary btn-full" id="qPublishBtn" onclick="quickPublishDriveNote()">
+      <label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:4px;">Option A: Paste Google Drive Shareable Link (Recommended for large PDFs):</label>
+      <input type="url" id="qNoteUrl" placeholder="https://drive.google.com/file/d/..." />
+      <label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:4px;">Option B: OR Upload Direct File (PDF, Image, DOCX):</label>
+      <input type="file" id="qNoteFile" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" style="padding:8px;" />
+      <button type="button" class="btn btn-primary btn-full" id="qPublishBtn" onclick="quickPublishNote()">
         🚀 Publish Note Live
       </button>
     </div>
@@ -239,9 +275,95 @@
     let countdownInterval = null;
     let remainingSeconds = 300;
 
+    // Clear old stale cache so file_url is NEVER undefined
+    sessionStorage.removeItem('rt_notes_cache');
+
     function copyUpiId() {
       navigator.clipboard.writeText(MERCHANT_UPI_ID);
       alert('✅ UPI ID Copied: ' + MERCHANT_UPI_ID);
+    }
+
+    // Smart Resource Popup (Handles Google Drive Links AND Direct Uploaded Files cleanly without /undefined)
+    function openUnlockedResource(noteId) {
+      const note = allNotes.find(n => n.id === noteId);
+      if (!note || !note.file_url || note.file_url === 'undefined') {
+        return alert('⚠️ Is note ka file link abhi update ho raha hai. Kripya Admin se contact karein: ' + SUPPORT_PHONE);
+      }
+
+      const rawUrl = note.file_url.trim();
+      const isDrive = rawUrl.includes('drive.google.com') || rawUrl.includes('docs.google.com');
+      const isImage = /\.(png|jpg|jpeg|webp|gif)(\?.*)?$/i.test(rawUrl) || note.file_type === 'IMAGE';
+      const isPdf = /\.pdf(\?.*)?$/i.test(rawUrl) || note.file_type === 'PDF';
+
+      document.getElementById('vTitle').textContent = note.title;
+      document.getElementById('vMeta').textContent = `${note.subject} • Format: ${note.file_type} • Source: ${isDrive ? 'Google Drive Cloud Vault' : 'RahiTech Direct File'}`;
+
+      const previewBox = document.getElementById('vPreviewContainer');
+      const actionBox = document.getElementById('vActionButtons');
+
+      if (isDrive) {
+        // Convert Google Drive /view link into clean /preview embed URL + direct download link
+        const driveMatch = rawUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        const fileId = driveMatch ? driveMatch[1] : null;
+        const embedUrl = fileId ? `https://drive.google.com/file/d/${fileId}/preview` : rawUrl;
+        const directDownloadUrl = fileId ? `https://drive.google.com/uc?export=download&id=${fileId}` : rawUrl;
+
+        previewBox.innerHTML = `
+          <iframe src="${embedUrl}" class="preview-frame" allow="autoplay" loading="lazy"></iframe>
+          <p style="font-size:12px;color:#94a3b8;margin:4px 0 0;">
+            💡 Agar file size badi hai (jaise 387+ pages HD PDF), toh neeche <strong>Open in Google Drive</strong> ya <strong>Direct Download</strong> button dabayein.
+          </p>
+        `;
+        actionBox.innerHTML = `
+          <a href="${rawUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex:1;min-width:190px;background:#2563eb;">
+            📂 Open in Google Drive App / Tab ↗
+          </a>
+          <a href="${directDownloadUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex:1;min-width:190px;background:#10b981;">
+            ⬇️ Direct Download PDF
+          </a>
+        `;
+      } else if (isImage) {
+        previewBox.innerHTML = `
+          <div style="text-align:center;background:#070b14;padding:12px;border-radius:12px;margin:12px 0;border:1px solid rgba(255,255,255,0.1);">
+            <img src="${rawUrl}" alt="${note.title}" style="max-width:100%;max-height:380px;border-radius:8px;object-fit:contain;" />
+          </div>
+        `;
+        actionBox.innerHTML = `
+          <a href="${rawUrl}" download target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full" style="background:#10b981;">
+            ⬇️ Download HD Image File
+          </a>
+        `;
+      } else if (isPdf) {
+        previewBox.innerHTML = `
+          <iframe src="${rawUrl}" class="preview-frame" loading="lazy"></iframe>
+        `;
+        actionBox.innerHTML = `
+          <a href="${rawUrl}" download target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full" style="background:#10b981;">
+            ⬇️ Download PDF Document
+          </a>
+        `;
+      } else {
+        // DOCX or other direct downloadable files
+        previewBox.innerHTML = `
+          <div style="background:#1e293b;padding:24px;border-radius:12px;text-align:center;margin:12px 0;border:1px dashed #60a5fa;">
+            <div style="font-size:40px;margin-bottom:8px;">📄</div>
+            <div style="font-weight:700;font-size:16px;">${note.title} (${note.file_type})</div>
+            <p style="color:#94a3b8;font-size:13px;margin:6px 0 0;">Aapki file download ke liye bilkul taiyaar hai.</p>
+          </div>
+        `;
+        actionBox.innerHTML = `
+          <a href="${rawUrl}" download target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full" style="background:#10b981;">
+            ⬇️ Download ${note.file_type} File Now
+          </a>
+        `;
+      }
+
+      document.getElementById('resourceViewerModal').style.display = 'flex';
+    }
+
+    function closeResourceViewer() {
+      document.getElementById('resourceViewerModal').style.display = 'none';
+      document.getElementById('vPreviewContainer').innerHTML = '';
     }
 
     function startWaitingCountdown(utrText = '', noteTitle = '', amount = 0, buyerEmail = '') {
@@ -327,57 +449,69 @@
       document.getElementById('adminNoteModal').style.display = 'none';
     }
 
-    async function quickPublishDriveNote() {
+    async function quickPublishNote() {
       const title = document.getElementById('qNoteTitle').value.trim();
       const subject = document.getElementById('qNoteSubject').value.trim();
       const file_type = document.getElementById('qNoteType').value;
       const description = document.getElementById('qNoteDesc').value.trim();
       const price_inr = parseFloat(document.getElementById('qNotePrice').value || '0');
       const original_price_inr = parseFloat(document.getElementById('qNoteOrigPrice').value || price_inr);
-      const file_url = document.getElementById('qNoteUrl').value.trim();
+      let file_url = document.getElementById('qNoteUrl').value.trim();
+      const fileObj = document.getElementById('qNoteFile').files[0];
 
-      if (!title || !subject || !file_url) {
-        return alert('Please enter Note Title, Subject, and Google Drive Link.');
+      if (!title || !subject) {
+        return alert('Please enter Note Title and Subject.');
       }
 
       const btn = document.getElementById('qPublishBtn');
       btn.disabled = true;
       btn.textContent = 'Publishing...';
 
-      const { error } = await supabaseClient.from('study_notes').insert([{
-        title, subject, description, file_url, file_type, price_inr, original_price_inr, is_active: true
-      }]);
+      try {
+        if (fileObj) {
+          const cleanName = `${Date.now()}_${fileObj.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+          const { error: upErr } = await supabaseClient.storage.from('notes-files').upload(cleanName, fileObj, {
+            cacheControl: '31536000',
+            upsert: false
+          });
+          if (upErr) throw upErr;
+          const { data: pubData } = supabaseClient.storage.from('notes-files').getPublicUrl(cleanName);
+          file_url = pubData.publicUrl;
+        }
 
-      btn.disabled = false;
-      btn.textContent = '🚀 Publish Note Live';
+        if (!file_url) throw new Error('Please paste a Google Drive link OR choose a file to upload.');
 
-      if (error) return alert('Error: ' + error.message);
+        const { error } = await supabaseClient.from('study_notes').insert([{
+          title, subject, description, file_url, file_type, price_inr, original_price_inr, is_active: true
+        }]);
+        if (error) throw error;
 
-      sessionStorage.removeItem('rt_notes_cache');
-      closeAdminAddNoteModal();
-      document.getElementById('qNoteTitle').value = '';
-      document.getElementById('qNoteDesc').value = '';
-      document.getElementById('qNoteUrl').value = '';
-      alert('✅ Note Published Live! Students can now unlock & access your Google Drive link.');
-      await initNotes(true);
+        closeAdminAddNoteModal();
+        document.getElementById('qNoteTitle').value = '';
+        document.getElementById('qNoteDesc').value = '';
+        document.getElementById('qNoteUrl').value = '';
+        document.getElementById('qNoteFile').value = '';
+        alert('✅ Note Published Live!');
+        await initNotes();
+      } catch (err) {
+        alert('❌ ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🚀 Publish Note Live';
+      }
     }
 
-    async function initNotes(forceRefresh = false) {
+    async function initNotes() {
       const savedEmail = localStorage.getItem('rt_student_email') || '';
       if (savedEmail) document.getElementById('checkUnlockEmail').value = savedEmail;
 
-      const cached = !forceRefresh && sessionStorage.getItem('rt_notes_cache');
-      if (cached) {
-        allNotes = JSON.parse(cached);
-      } else {
-        const { data } = await supabaseClient
-          .from('study_notes')
-          .select('id, title, subject, description, file_url, file_type, price_inr, original_price_inr')
-          .eq('is_active', true)
-          .order('created_at', { ascending: false });
-        allNotes = data || [];
-        sessionStorage.setItem('rt_notes_cache', JSON.stringify(allNotes));
-      }
+      const { data } = await supabaseClient
+        .from('study_notes')
+        .select('id, title, subject, description, file_url, file_type, price_inr, original_price_inr')
+        .eq('is_active', true)
+        .order('created_at', { ascending: false });
+
+      allNotes = data || [];
 
       const subjects = [...new Set(allNotes.map(n => n.subject))];
       const sel = document.getElementById('filterSubject');
@@ -393,7 +527,7 @@
 
     async function loadUserPurchases() {
       const email = document.getElementById('checkUnlockEmail').value.trim().toLowerCase();
-      const hadPendingBefore = pendingNoteIds.size > 0;
+      const prevPendingIds = new Set(pendingNoteIds);
       approvedNoteIds.clear();
       pendingNoteIds.clear();
 
@@ -415,7 +549,7 @@
         if (!pendingSyncTimer) {
           pendingSyncTimer = setInterval(async () => {
             await loadUserPurchases();
-          }, 8000);
+          }, 7000);
         }
       } else {
         if (pendingSyncTimer) {
@@ -423,8 +557,11 @@
           pendingSyncTimer = null;
         }
         stopWaitingCountdown();
-        if (hadPendingBefore && approvedNoteIds.size > 0) {
-          alert('🎉 Payment Approved! Aapka Google Drive Note unlock ho gaya hai. Ab "Open Drive Link" par click karein.');
+
+        // Auto-open the professional Viewer/Download Pop-up as soon as Admin approves!
+        const newlyApprovedId = [...prevPendingIds].find(id => approvedNoteIds.has(id));
+        if (newlyApprovedId) {
+          openUnlockedResource(newlyApprovedId);
         }
       }
     }
@@ -451,7 +588,7 @@
 
         let actionBtn = '';
         if (isUnlocked) {
-          actionBtn = `<a href="${n.file_url}" target="_blank" rel="noopener" class="btn btn-primary btn-full" style="background:#10b981;">📥 Open Drive Link (${n.file_type}) ↗</a>`;
+          actionBtn = `<button type="button" onclick="openUnlockedResource('${n.id}')" class="btn btn-primary btn-full" style="background:#10b981;">📥 View &amp; Download (${n.file_type})</button>`;
         } else if (isPending) {
           actionBtn = `
             <button class="btn btn-outline btn-full" disabled style="border-color:#fbbf24;color:#fbbf24;">⏳ Waiting for Admin UTR Approval...</button>
@@ -459,7 +596,7 @@
               Help: <a href="tel:+918002715002" style="color:#60a5fa;">8002715002</a> | <a href="mailto:princekumarr174@gmail.com" style="color:#34d399;">princekumarr174@gmail.com</a>
             </div>`;
         } else {
-          actionBtn = `<button class="btn btn-primary btn-full" onclick="openPayModal('${n.id}')">🔓 Unlock Now — ₹${n.price_inr}</button>`;
+          actionBtn = `<button type="button" class="btn btn-primary btn-full" onclick="openPayModal('${n.id}')">🔓 Unlock Now — ₹${n.price_inr}</button>`;
         }
 
         return `
@@ -564,8 +701,9 @@
       btn.disabled = true;
       btn.textContent = 'Submitting UTR...';
 
+      const unlockedNoteId = selectedNote.id;
       const { data, error } = await supabaseClient.rpc('submit_note_utr', {
-        p_note_id: selectedNote.id,
+        p_note_id: unlockedNoteId,
         p_name: name,
         p_email: email,
         p_phone: phone,
@@ -583,13 +721,14 @@
       closePayModal();
 
       if (data?.status === 'approved') {
-        alert('🎉 Note Unlocked! Click "Open Drive Link" to access your notes.');
+        await loadUserPurchases();
+        openUnlockedResource(unlockedNoteId);
       } else {
         localStorage.setItem('rt_wait_start', String(Date.now()));
         startWaitingCountdown(utr, selectedNote.title, finalAmt, email);
         notifyAdminByEmail({ name, email, phone, noteTitle: selectedNote.title, amount: finalAmt, utr });
+        await loadUserPurchases();
       }
-      await loadUserPurchases();
     }
 
     checkSuperAdmin();
