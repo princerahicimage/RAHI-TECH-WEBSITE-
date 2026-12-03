@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#2563eb" />
   <link rel="stylesheet" href="style.css" />
   <style>
-    .notes-hero { padding: 110px 0 40px; text-align: center; }
+    .notes-hero { padding: 110px 0 32px; text-align: center; }
     .filter-bar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 24px 0; }
     .filter-bar input, .filter-bar select {
       padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12);
@@ -31,7 +31,7 @@
       background: #0f172a; border: 1px solid #3b82f6; border-radius: 18px;
       max-width: 440px; width: 100%; padding: 24px; color: #fff; max-height: 92vh; overflow-y: auto;
     }
-    .modal-box input {
+    .modal-box input, .modal-box select, .modal-box textarea {
       width: 100%; padding: 11px 14px; margin-bottom: 12px; border-radius: 10px;
       border: 1px solid rgba(255,255,255,0.15); background: #1e293b; color: #fff;
     }
@@ -40,6 +40,12 @@
     .upi-box {
       background: #1e293b; padding: 14px; border-radius: 12px; text-align: center;
       margin: 12px 0; border: 1px dashed #34d399;
+    }
+    .admin-quick-bar {
+      background: linear-gradient(135deg, rgba(37,99,235,0.18), rgba(16,185,129,0.14));
+      border: 1px solid #3b82f6; border-radius: 14px; padding: 16px 20px;
+      margin: 0 auto 20px; max-width: 960px; display: none;
+      justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
     }
   </style>
 </head>
@@ -58,6 +64,18 @@
 
   <section class="notes-hero">
     <div class="container">
+      <!-- SUPER ADMIN ONLY QUICK UPLOAD BAR -->
+      <div id="adminQuickBar" class="admin-quick-bar">
+        <div style="text-align:left;">
+          <strong style="color:#60a5fa;">⚡ Super Admin Mode Active</strong>
+          <div style="font-size:13px;color:#cbd5e1;">Yahan se seedha Google Drive link paste karke naya Note live karein.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="openAdminAddNoteModal()">➕ Add Drive Note Link</button>
+          <a href="admin.html" class="btn btn-outline btn-sm">Full Admin Panel →</a>
+        </div>
+      </div>
+
       <span class="pill-badge">📚 CURATED STUDY VAULT — PDF • IMAGES • DOCX</span>
       <h1>RahiTech <span class="gradient-text">Premium Notes &amp; Guides</span></h1>
       <p>BCA, Coding, Cybersecurity, AI &amp; AKU Exam Notes by Prince Kumar (Prince Rahi)</p>
@@ -80,7 +98,7 @@
     </div>
   </section>
 
-  <!-- Payment & Coupon Modal -->
+  <!-- Student Payment & Coupon Modal -->
   <div class="modal-backdrop" id="payModal">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -112,6 +130,32 @@
     </div>
   </div>
 
+  <!-- Super Admin Quick Publish Google Drive Note Modal -->
+  <div class="modal-backdrop" id="adminNoteModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;">➕ Publish Google Drive Note</h3>
+        <button onclick="closeAdminAddNoteModal()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button>
+      </div>
+      <input type="text" id="qNoteTitle" placeholder="Note Title (e.g. Ethical Hacking HD Notes 387 Pages) *" />
+      <input type="text" id="qNoteSubject" placeholder="Subject / Course (e.g. Cybersecurity / BCA) *" />
+      <select id="qNoteType">
+        <option value="PDF">PDF Document</option>
+        <option value="IMAGE">Image / Handwritten Notes</option>
+        <option value="DOCX">Word File (DOCX)</option>
+      </select>
+      <textarea id="qNoteDesc" rows="2" placeholder="Short description..."></textarea>
+      <div style="display:flex;gap:8px;">
+        <input type="number" id="qNotePrice" placeholder="Selling Price ₹ (0 = Free)" min="0" />
+        <input type="number" id="qNoteOrigPrice" placeholder="Original MRP ₹" min="0" />
+      </div>
+      <input type="url" id="qNoteUrl" placeholder="Paste Google Drive Shareable Link *" />
+      <button type="button" class="btn btn-primary btn-full" id="qPublishBtn" onclick="quickPublishDriveNote()">
+        🚀 Publish Note Live
+      </button>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="backend-config.js"></script>
   <script>
@@ -121,11 +165,63 @@
     let selectedNote = null;
     let appliedCoupon = null;
 
-    async function initNotes() {
+    async function checkSuperAdmin() {
+      try {
+        const user = await RahiBackend.getCurrentUser();
+        if (user && user.profile?.role === 'admin') {
+          document.getElementById('adminQuickBar').style.display = 'flex';
+        }
+      } catch (e) {}
+    }
+
+    function openAdminAddNoteModal() {
+      document.getElementById('adminNoteModal').style.display = 'flex';
+    }
+
+    function closeAdminAddNoteModal() {
+      document.getElementById('adminNoteModal').style.display = 'none';
+    }
+
+    async function quickPublishDriveNote() {
+      const title = document.getElementById('qNoteTitle').value.trim();
+      const subject = document.getElementById('qNoteSubject').value.trim();
+      const file_type = document.getElementById('qNoteType').value;
+      const description = document.getElementById('qNoteDesc').value.trim();
+      const price_inr = parseFloat(document.getElementById('qNotePrice').value || '0');
+      const original_price_inr = parseFloat(document.getElementById('qNoteOrigPrice').value || price_inr);
+      const file_url = document.getElementById('qNoteUrl').value.trim();
+
+      if (!title || !subject || !file_url) {
+        return alert('Please enter Note Title, Subject, and Google Drive Link.');
+      }
+
+      const btn = document.getElementById('qPublishBtn');
+      btn.disabled = true;
+      btn.textContent = 'Publishing...';
+
+      const { error } = await supabaseClient.from('study_notes').insert([{
+        title, subject, description, file_url, file_type, price_inr, original_price_inr, is_active: true
+      }]);
+
+      btn.disabled = false;
+      btn.textContent = '🚀 Publish Note Live';
+
+      if (error) return alert('Error: ' + error.message);
+
+      sessionStorage.removeItem('rt_notes_cache');
+      closeAdminAddNoteModal();
+      document.getElementById('qNoteTitle').value = '';
+      document.getElementById('qNoteDesc').value = '';
+      document.getElementById('qNoteUrl').value = '';
+      alert('✅ Note Published Live! Students can now unlock & access your Google Drive link.');
+      await initNotes(true);
+    }
+
+    async function initNotes(forceRefresh = false) {
       const savedEmail = localStorage.getItem('rt_student_email') || '';
       if (savedEmail) document.getElementById('checkUnlockEmail').value = savedEmail;
 
-      const cached = sessionStorage.getItem('rt_notes_cache');
+      const cached = !forceRefresh && sessionStorage.getItem('rt_notes_cache');
       if (cached) {
         allNotes = JSON.parse(cached);
       } else {
@@ -140,6 +236,7 @@
 
       const subjects = [...new Set(allNotes.map(n => n.subject))];
       const sel = document.getElementById('filterSubject');
+      sel.innerHTML = '<option value="ALL">All Subjects</option>';
       subjects.forEach(s => {
         const opt = document.createElement('option');
         opt.value = s; opt.textContent = s;
@@ -189,7 +286,7 @@
 
         let actionBtn = '';
         if (isUnlocked) {
-          actionBtn = `<a href="${n.file_url}" target="_blank" rel="noopener" class="btn btn-primary btn-full">📥 Open / Download (${n.file_type})</a>`;
+          actionBtn = `<a href="${n.file_url}" target="_blank" rel="noopener" class="btn btn-primary btn-full">📥 Open Drive Link (${n.file_type}) ↗</a>`;
         } else if (isPending) {
           actionBtn = `<button class="btn btn-outline btn-full" disabled>⏳ Payment Verification Pending</button>`;
         } else {
@@ -298,11 +395,12 @@
       document.getElementById('checkUnlockEmail').value = email;
       closePayModal();
       alert(status === 'approved'
-        ? '🎉 Note Unlocked! You can download it now.'
-        : '✅ Payment submitted! Once Admin verifies UTR, your note will unlock automatically.');
+        ? '🎉 Note Unlocked! Click "Open Drive Link" to access your notes.'
+        : '✅ Payment submitted! Once Admin verifies UTR, your Google Drive link will unlock automatically.');
       await loadUserPurchases();
     }
 
+    checkSuperAdmin();
     initNotes();
   </script>
 </body>
