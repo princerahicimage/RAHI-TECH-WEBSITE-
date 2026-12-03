@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Premium Study Notes &amp; Resources | RahiTech.in</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .notes-hero { padding: 110px 0 40px; text-align: center; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 24px 0; }
+    .filter-bar input, .filter-bar select {
+      padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(15,23,42,0.8); color: #fff; min-width: 220px;
+    }
+    .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; margin-top: 20px; }
+    .note-card {
+      background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(59, 130, 246, 0.25);
+      border-radius: 16px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .note-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(37,99,235,0.2); color: #60a5fa; }
+    .price-row { display: flex; align-items: baseline; gap: 10px; margin: 14px 0; }
+    .price-now { font-size: 24px; font-weight: 800; color: #34d399; }
+    .price-old { text-decoration: line-through; color: #94a3b8; font-size: 14px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.85); display: none;
+      align-items: center; justify-content: center; z-index: 9999; padding: 16px;
+    }
+    .modal-box {
+      background: #0f172a; border: 1px solid #3b82f6; border-radius: 18px;
+      max-width: 440px; width: 100%; padding: 24px; color: #fff; max-height: 92vh; overflow-y: auto;
+    }
+    .modal-box input {
+      width: 100%; padding: 11px 14px; margin-bottom: 12px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.15); background: #1e293b; color: #fff;
+    }
+    .coupon-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .coupon-row input { margin-bottom: 0; text-transform: uppercase; }
+    .upi-box {
+      background: #1e293b; padding: 14px; border-radius: 12px; text-align: center;
+      margin: 12px 0; border: 1px dashed #34d399;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand"><span class="brand-icon">RT</span><span class="brand-text">Rahi<span>Tech</span><small>.in</small></span></a>
+      <nav class="nav-menu" id="navMenu">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="notes.html" class="nav-link active">📚 Notes Store</a>
+        <a href="workshops.html" class="nav-link">Workshops</a>
+        <a href="portal.html" class="nav-link nav-login-pill">🔐 Portal</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="notes-hero">
+    <div class="container">
+      <span class="pill-badge">📚 CURATED STUDY VAULT — PDF • IMAGES • DOCX</span>
+      <h1>RahiTech <span class="gradient-text">Premium Notes &amp; Guides</span></h1>
+      <p>BCA, Coding, Cybersecurity, AI &amp; AKU Exam Notes by Prince Kumar (Prince Rahi)</p>
+
+      <div class="filter-bar">
+        <input type="text" id="searchNotes" placeholder="Search notes by title or topic..." oninput="renderNotes()" />
+        <select id="filterSubject" onchange="renderNotes()">
+          <option value="ALL">All Subjects</option>
+        </select>
+        <input type="email" id="checkUnlockEmail" placeholder="Enter your email to unlock purchased notes" onchange="loadUserPurchases()" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 10px;">
+    <div class="container">
+      <div id="notesGrid" class="notes-grid">
+        <p style="text-align:center;grid-column:1/-1;">Loading notes vault...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Payment & Coupon Modal -->
+  <div class="modal-backdrop" id="payModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 id="mTitle" style="margin:0;">Unlock Note</h3>
+        <button onclick="closePayModal()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button>
+      </div>
+      <p id="mSubtitle" style="color:#94a3b8;font-size:14px;margin-bottom:14px;"></p>
+
+      <input type="text" id="buyerName" placeholder="Your Full Name *" required />
+      <input type="email" id="buyerEmail" placeholder="Your Email (Access will unlock on this email) *" required />
+      <input type="tel" id="buyerPhone" placeholder="WhatsApp / Mobile Number" />
+
+      <div class="coupon-row">
+        <input type="text" id="couponInput" placeholder="Coupon Code (e.g. RAHI50)" />
+        <button type="button" class="btn btn-outline btn-sm" onclick="applyCoupon()">Apply</button>
+      </div>
+      <p id="couponMsg" style="font-size:13px;margin:-6px 0 10px;color:#34d399;"></p>
+
+      <div class="upi-box" id="upiSection">
+        <div style="font-size:13px;color:#94a3b8;">Pay Final Amount via UPI</div>
+        <div style="font-size:26px;font-weight:800;color:#34d399;margin:4px 0;">₹<span id="finalAmountDisplay">0</span></div>
+        <div style="font-size:13px;color:#e2e8f0;">UPI ID: <strong>princerahi@upi</strong> (Ya QR Scan Karein)</div>
+        <input type="text" id="utrInput" placeholder="Enter 12-Digit UPI UTR / Transaction ID *" style="margin-top:10px;margin-bottom:0;" />
+      </div>
+
+      <button type="button" class="btn btn-primary btn-full" id="confirmOrderBtn" onclick="submitPurchase()">
+        Verify &amp; Unlock Note →
+      </button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="backend-config.js"></script>
+  <script>
+    let allNotes = [];
+    let approvedNoteIds = new Set();
+    let pendingNoteIds = new Set();
+    let selectedNote = null;
+    let appliedCoupon = null;
+
+    async function initNotes() {
+      const savedEmail = localStorage.getItem('rt_student_email') || '';
+      if (savedEmail) document.getElementById('checkUnlockEmail').value = savedEmail;
+
+      const cached = sessionStorage.getItem('rt_notes_cache');
+      if (cached) {
+        allNotes = JSON.parse(cached);
+      } else {
+        const { data } = await supabaseClient
+          .from('study_notes')
+          .select('id, title, subject, description, file_url, file_type, price_inr, original_price_inr')
+          .eq('is_active', true)
+          .order('created_at', { ascending: false });
+        allNotes = data || [];
+        sessionStorage.setItem('rt_notes_cache', JSON.stringify(allNotes));
+      }
+
+      const subjects = [...new Set(allNotes.map(n => n.subject))];
+      const sel = document.getElementById('filterSubject');
+      subjects.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s; opt.textContent = s;
+        sel.appendChild(opt);
+      });
+
+      await loadUserPurchases();
+    }
+
+    async function loadUserPurchases() {
+      const email = document.getElementById('checkUnlockEmail').value.trim().toLowerCase();
+      approvedNoteIds.clear();
+      pendingNoteIds.clear();
+      if (email) {
+        localStorage.setItem('rt_student_email', email);
+        const { data } = await supabaseClient
+          .from('note_purchases')
+          .select('note_id, status')
+          .ilike('student_email', email);
+        (data || []).forEach(p => {
+          if (p.status === 'approved') approvedNoteIds.add(p.note_id);
+          if (p.status === 'pending') pendingNoteIds.add(p.note_id);
+        });
+      }
+      renderNotes();
+    }
+
+    function renderNotes() {
+      const q = document.getElementById('searchNotes').value.toLowerCase();
+      const sub = document.getElementById('filterSubject').value;
+      const grid = document.getElementById('notesGrid');
+
+      const filtered = allNotes.filter(n =>
+        (sub === 'ALL' || n.subject === sub) &&
+        (n.title.toLowerCase().includes(q) || (n.description || '').toLowerCase().includes(q))
+      );
+
+      if (!filtered.length) {
+        grid.innerHTML = '<p style="text-align:center;grid-column:1/-1;color:#94a3b8;">No notes found matching your filter.</p>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(n => {
+        const isFree = Number(n.price_inr) <= 0;
+        const isUnlocked = isFree || approvedNoteIds.has(n.id);
+        const isPending = pendingNoteIds.has(n.id);
+
+        let actionBtn = '';
+        if (isUnlocked) {
+          actionBtn = `<a href="${n.file_url}" target="_blank" rel="noopener" class="btn btn-primary btn-full">📥 Open / Download (${n.file_type})</a>`;
+        } else if (isPending) {
+          actionBtn = `<button class="btn btn-outline btn-full" disabled>⏳ Payment Verification Pending</button>`;
+        } else {
+          actionBtn = `<button class="btn btn-primary btn-full" onclick="openPayModal('${n.id}')">🔓 Unlock Now — ₹${n.price_inr}</button>`;
+        }
+
+        return `
+          <div class="note-card">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <span class="note-badge">${n.subject}</span>
+                <span class="note-badge" style="background:rgba(16,185,129,0.15);color:#34d399;">${n.file_type}</span>
+              </div>
+              <h3 style="margin:6px 0;">${n.title}</h3>
+              <p style="color:#94a3b8;font-size:14px;">${n.description || ''}</p>
+            </div>
+            <div>
+              <div class="price-row">
+                <span class="price-now">${isFree ? 'FREE' : '₹' + n.price_inr}</span>
+                ${Number(n.original_price_inr) > Number(n.price_inr) ? `<span class="price-old">₹${n.original_price_inr}</span>` : ''}
+              </div>
+              ${actionBtn}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPayModal(noteId) {
+      selectedNote = allNotes.find(n => n.id === noteId);
+      appliedCoupon = null;
+      document.getElementById('mTitle').textContent = selectedNote.title;
+      document.getElementById('mSubtitle').textContent = `${selectedNote.subject} • Format: ${selectedNote.file_type}`;
+      document.getElementById('buyerEmail').value = document.getElementById('checkUnlockEmail').value;
+      document.getElementById('couponInput').value = '';
+      document.getElementById('couponMsg').textContent = '';
+      document.getElementById('utrInput').value = '';
+      updateFinalPrice();
+      document.getElementById('payModal').style.display = 'flex';
+    }
+
+    function closePayModal() {
+      document.getElementById('payModal').style.display = 'none';
+    }
+
+    function updateFinalPrice() {
+      let price = Number(selectedNote.price_inr);
+      if (appliedCoupon) {
+        price = Math.max(0, Math.round(price - (price * appliedCoupon.discount_percent / 100)));
+      }
+      document.getElementById('finalAmountDisplay').textContent = price;
+      document.getElementById('upiSection').style.display = price === 0 ? 'none' : 'block';
+    }
+
+    async function applyCoupon() {
+      const code = document.getElementById('couponInput').value.trim().toUpperCase();
+      const msg = document.getElementById('couponMsg');
+      if (!code) return;
+
+      const { data, error } = await supabaseClient.from('note_coupons')
+        .select('id, code, discount_percent, max_uses, used_count')
+        .eq('code', code)
+        .eq('is_active', true)
+        .single();
+
+      if (error || !data || data.used_count >= data.max_uses) {
+        appliedCoupon = null;
+        msg.style.color = '#f87171';
+        msg.textContent = 'Invalid or expired coupon code.';
+      } else {
+        appliedCoupon = data;
+        msg.style.color = '#34d399';
+        msg.textContent = `Coupon Applied! ${data.discount_percent}% OFF`;
+      }
+      updateFinalPrice();
+    }
+
+    async function submitPurchase() {
+      const name = document.getElementById('buyerName').value.trim();
+      const email = document.getElementById('buyerEmail').value.trim().toLowerCase();
+      const phone = document.getElementById('buyerPhone').value.trim();
+      const finalAmt = Number(document.getElementById('finalAmountDisplay').textContent);
+      const utr = document.getElementById('utrInput').value.trim();
+
+      if (!name || !email) return alert('Please enter your Name and Email.');
+      if (finalAmt > 0 && !utr) return alert('Please enter UPI Transaction / UTR ID after payment.');
+
+      const status = finalAmt === 0 ? 'approved' : 'pending';
+      const { error } = await supabaseClient.from('note_purchases').insert([{
+        note_id: selectedNote.id,
+        student_name: name,
+        student_email: email,
+        student_phone: phone,
+        coupon_used: appliedCoupon ? appliedCoupon.code : null,
+        amount_paid: finalAmt,
+        utr_number: finalAmt === 0 ? 'FREE_COUPON' : utr,
+        status
+      }]);
+
+      if (error) return alert('Error: ' + error.message);
+
+      if (appliedCoupon) {
+        await supabaseClient.from('note_coupons').update({ used_count: appliedCoupon.used_count + 1 }).eq('id', appliedCoupon.id);
+      }
+
+      document.getElementById('checkUnlockEmail').value = email;
+      closePayModal();
+      alert(status === 'approved'
+        ? '🎉 Note Unlocked! You can download it now.'
+        : '✅ Payment submitted! Once Admin verifies UTR, your note will unlock automatically.');
+      await loadUserPurchases();
+    }
+
+    initNotes();
+  </script>
+</body>
+</html>

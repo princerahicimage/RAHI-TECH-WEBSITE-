@@ -25,6 +25,7 @@
     .btn { padding:0.65rem 1rem; border-radius:8px; border:none; font-weight:700; font-size:0.84rem; cursor:pointer; background:var(--primary); color:#fff; display:inline-flex; align-items:center; justify-content:center; gap:0.4rem; }
     .btn-green { background:var(--accent); }
     .btn-red { background:#ef4444; }
+    .btn-amber { background:#d97706; }
     .btn-sm { padding:0.42rem 0.75rem; font-size:0.78rem; }
     .table-wrap { overflow-x:auto; width:100%; -webkit-overflow-scrolling:touch; }
     table { width:100%; min-width:680px; border-collapse:collapse; font-size:0.84rem; }
@@ -39,8 +40,11 @@
     .feed-item:last-child { border-bottom:none; }
     .logo-preview { height:38px; max-width:130px; object-fit:contain; background:#fff; padding:4px 8px; border-radius:6px; }
     .form-row-2 { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; }
+    .form-row-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.5rem; }
+    .sub-box { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:0.95rem; margin-bottom:0.95rem; }
+    .sub-box h3 { font-size:0.92rem; color:#60a5fa; margin-bottom:0.65rem; }
     @media (max-width: 600px) {
-      .form-row-2 { grid-template-columns:1fr; }
+      .form-row-2, .form-row-3 { grid-template-columns:1fr; }
       .topbar { padding:0.75rem 0.85rem; }
       .card { padding:1rem; }
     }
@@ -50,6 +54,7 @@
   <header class="topbar">
     <div style="font-weight:800; font-size:1.12rem;">RahiTech<span style="color:#3b82f6;">.in</span> Admin</div>
     <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+      <a href="notes.html" class="btn btn-sm" style="background:#1e293b; text-decoration:none;">📚 Notes Store</a>
       <a href="portal.html" class="btn btn-sm" style="background:#1e293b; text-decoration:none;">🔐 Student Portal</a>
       <button class="btn btn-red btn-sm" onclick="RahiBackend.signOut()">Logout</button>
     </div>
@@ -67,6 +72,7 @@
         <div class="stat"><span>Present Students</span><strong id="sPresent" style="color:#34d399;">0</strong></div>
         <div class="stat"><span>Total Session Scans</span><strong id="sTotalScans" style="color:#a78bfa;">0</strong></div>
         <div class="stat"><span>Issued Certificates</span><strong id="sCerts" style="color:#fbbf24;">0</strong></div>
+        <div class="stat"><span>Published Notes</span><strong id="sNotesCount" style="color:#38bdf8;">0</strong></div>
       </div>
 
       <div class="grid-2">
@@ -137,6 +143,85 @@
             <button type="submit" class="btn btn-green">Publish Workshop / Bootcamp →</button>
             <p id="wAddMsg" style="font-size:0.83rem;"></p>
           </form>
+        </div>
+      </div>
+
+      <!-- SUPER ADMIN: PAID NOTES VAULT, DYNAMIC PRICING, COUPONS & LIVE CMS -->
+      <div class="card" style="border-color:rgba(59,130,246,0.35);">
+        <h2>
+          <span>📚 Super Admin: Paid Notes Vault, Dynamic Pricing & Coupons</span>
+          <a href="notes.html" target="_blank" class="btn btn-sm">Open Live Notes Store ↗</a>
+        </h2>
+
+        <div class="grid-2" style="margin-bottom:0.5rem;">
+          <!-- A. UPLOAD / PUBLISH NEW NOTE (PDF / IMAGE / DOCX) -->
+          <div class="sub-box" style="margin-bottom:0;">
+            <h3>1️⃣ Upload New Note (PDF / Image / DOCX)</h3>
+            <div style="display:flex; flex-direction:column; gap:0.55rem;">
+              <input type="text" id="admNoteTitle" class="input" placeholder="Note Title (e.g. AKU BCA 3rd Sem DBMS Complete Notes)" />
+              <div class="form-row-2">
+                <input type="text" id="admNoteSubject" class="input" placeholder="Subject / Category (e.g. BCA / Python)" />
+                <select id="admNoteType">
+                  <option value="PDF">PDF Document</option>
+                  <option value="IMAGE">Image / Handwritten Scan</option>
+                  <option value="DOCX">Word File (DOCX)</option>
+                </select>
+              </div>
+              <textarea id="admNoteDesc" placeholder="Short description of what's inside these notes..."></textarea>
+              <div class="form-row-2">
+                <input type="number" id="admNotePrice" class="input" placeholder="Selling Price ₹ (0 for Free)" min="0" />
+                <input type="number" id="admNoteOrigPrice" class="input" placeholder="Original MRP ₹ (e.g. 299)" min="0" />
+              </div>
+              <label style="font-size:0.76rem; color:var(--muted);">Upload File directly (PDF, PNG/JPG, DOC/DOCX):</label>
+              <input type="file" id="admNoteFile" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" class="input" style="padding:0.45rem;" />
+              <input type="url" id="admNoteUrl" class="input" placeholder="OR paste Google Drive / External File URL" />
+              <button type="button" class="btn btn-green" onclick="adminSaveNote()">➕ Publish Note Live</button>
+              <p id="admNoteFeedback" style="font-size:0.82rem;"></p>
+            </div>
+          </div>
+
+          <!-- B. CREATE & MANAGE DISCOUNT COUPON CODES -->
+          <div class="sub-box" style="margin-bottom:0;">
+            <h3>2️⃣ Discount Coupon Code Manager</h3>
+            <p style="font-size:0.78rem; color:var(--muted); margin-bottom:0.6rem;">Students checkout ke waqt coupon code lagakar 1% se 100% tak discount le sakte hain.</p>
+            <div class="form-row-3" style="margin-bottom:0.55rem;">
+              <input type="text" id="admCouponCode" class="input" placeholder="Code (RAHI50)" style="text-transform:uppercase;" />
+              <input type="number" id="admCouponPct" class="input" placeholder="Discount % (1-100)" min="1" max="100" />
+              <input type="number" id="admCouponMax" class="input" placeholder="Max Uses" value="100" min="1" />
+            </div>
+            <button type="button" class="btn" style="width:100%; margin-bottom:0.75rem;" onclick="adminCreateCoupon()">🎟️ Create Coupon Code</button>
+            <div class="feed-box" style="max-height:190px; margin-top:0;">
+              <div id="admCouponsList"><span style="color:var(--muted); font-size:0.8rem;">Loading coupons...</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- C. MANAGE EXISTING NOTES & INSTANT PRICE MODIFICATION -->
+        <div class="sub-box">
+          <h3>3️⃣ Published Notes — Instant Price Modification & Status</h3>
+          <div id="admNotesList"><span style="color:var(--muted); font-size:0.82rem;">Loading notes...</span></div>
+        </div>
+
+        <!-- D. STUDENT PAYMENT REQUESTS (APPROVE TO UNLOCK) -->
+        <div class="sub-box">
+          <h3>4️⃣ Student UPI Payment Requests (1-Click Approve to Unlock Access)</h3>
+          <div id="admPurchasesList"><span style="color:var(--muted); font-size:0.82rem;">Loading payment requests...</span></div>
+        </div>
+
+        <!-- E. ADD NEW DYNAMIC SECTIONS TO WEBSITE & APP WITHOUT CODING -->
+        <div class="sub-box" style="margin-bottom:0;">
+          <h3>5️⃣ Dynamic Website & App Sections (Bina Code Likhe Naya Section Jodein)</h3>
+          <div class="form-row-2" style="margin-bottom:0.5rem;">
+            <input type="text" id="admSecBadge" class="input" placeholder="Badge (e.g. NEW MODULE / AKU VAULT)" />
+            <input type="text" id="admSecTitle" class="input" placeholder="Section Title (e.g. 3rd Sem Exam Notes)" />
+          </div>
+          <textarea id="admSecDesc" placeholder="Section description..." style="margin-bottom:0.5rem;"></textarea>
+          <div class="form-row-2" style="margin-bottom:0.55rem;">
+            <input type="text" id="admSecBtnText" class="input" value="Open Notes →" placeholder="Button Text" />
+            <input type="text" id="admSecBtnLink" class="input" value="notes.html" placeholder="Target Page/URL (e.g. notes.html)" />
+          </div>
+          <button type="button" class="btn btn-green" onclick="adminAddSection()">🚀 Publish Section Live on Website & App</button>
+          <div id="admSectionsList" style="margin-top:0.75rem;"></div>
         </div>
       </div>
 
@@ -321,6 +406,203 @@
           </div>
         </div>
       `).join('');
+
+      // Load Paid Notes Store, Coupons, Purchases & Dynamic Sections (Single RPC = 75% less Supabase logs)
+      await loadNotesAndCms();
+    }
+
+    async function loadNotesAndCms() {
+      const { data: bundle, error } = await supabaseClient.rpc('get_admin_cms_bundle');
+      if (error || !bundle) return;
+
+      const notes = bundle.notes || [];
+      const coupons = bundle.coupons || [];
+      const orders = bundle.orders || [];
+      const secs = bundle.sections || [];
+
+      document.getElementById('sNotesCount').textContent = notes.length;
+
+      // 1. Notes List
+      document.getElementById('admNotesList').innerHTML = notes.map(n => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.6rem 0; border-bottom:1px solid var(--border); flex-wrap:wrap;">
+          <div>
+            <strong>${n.title}</strong>
+            <span class="session-pill">${n.subject} • ${n.file_type}</span>
+            <span style="color:#34d399; font-weight:700; margin-left:4px;">${Number(n.price_inr) <= 0 ? 'FREE' : '₹' + n.price_inr}</span>
+          </div>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <a href="${n.file_url}" target="_blank" class="btn btn-sm" style="background:#1e293b; text-decoration:none;">View File</a>
+            <button class="btn btn-amber btn-sm" onclick="adminUpdateNotePrice('${n.id}', ${n.price_inr})">✏️ Modify ₹</button>
+            <button class="btn btn-sm" onclick="adminToggleNoteActive('${n.id}', ${!n.is_active})">${n.is_active ? 'Hide' : 'Show'}</button>
+            <button class="btn btn-red btn-sm" onclick="adminDeleteNote('${n.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('') || '<span style="color:var(--muted); font-size:0.82rem;">Abhi tak koi note upload nahi hua hai.</span>';
+
+      // 2. Coupons List
+      document.getElementById('admCouponsList').innerHTML = coupons.map(c => `
+        <div class="feed-item" style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+          <div>
+            <strong style="color:#fbbf24;">${c.code}</strong> — <span>${c.discount_percent}% OFF</span>
+            <span style="color:var(--muted); font-size:0.75rem;">(Used: ${c.used_count}/${c.max_uses})</span>
+          </div>
+          <div style="display:flex; gap:0.35rem;">
+            <button class="btn btn-sm" onclick="adminToggleCoupon('${c.id}', ${!c.is_active})">${c.is_active ? 'Pause' : 'Activate'}</button>
+            <button class="btn btn-red btn-sm" onclick="adminDeleteCoupon('${c.id}')">✕</button>
+          </div>
+        </div>
+      `).join('') || '<span style="color:var(--muted); font-size:0.8rem;">No discount coupons created yet.</span>';
+
+      // 3. Payment Orders List
+      document.getElementById('admPurchasesList').innerHTML = orders.map(o => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.65rem 0; border-bottom:1px solid var(--border); flex-wrap:wrap;">
+          <div>
+            <strong>${o.student_name}</strong> <span style="color:#60a5fa; font-size:0.8rem;">(${o.student_email} ${o.student_phone ? '• ' + o.student_phone : ''})</span>
+            <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">
+              Note: <strong style="color:#fff;">${o.study_notes?.title || 'Deleted Note'}</strong> | Paid: <strong style="color:#34d399;">₹${o.amount_paid}</strong>
+              ${o.coupon_used ? `| Coupon: <code>${o.coupon_used}</code>` : ''} | UTR: <code style="color:#fbbf24;">${o.utr_number || '-'}</code>
+            </div>
+          </div>
+          <div style="display:flex; gap:0.4rem; align-items:center;">
+            <span class="badge ${o.status === 'approved' ? 'present' : 'pending'}">${o.status.toUpperCase()}</span>
+            ${o.status === 'pending' ? `
+              <button class="btn btn-green btn-sm" onclick="adminApprovePurchase('${o.id}', 'approved')">✅ Approve & Unlock</button>
+              <button class="btn btn-red btn-sm" onclick="adminApprovePurchase('${o.id}', 'rejected')">Reject</button>
+            ` : ''}
+          </div>
+        </div>
+      `).join('') || '<span style="color:var(--muted); font-size:0.82rem;">No student note purchase requests yet.</span>';
+
+      // 4. Dynamic Website Sections
+      document.getElementById('admSectionsList').innerHTML = secs.map(s => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.5rem 0; border-bottom:1px solid var(--border); flex-wrap:wrap;">
+          <span style="font-size:0.83rem;"><strong>${s.title}</strong> (${s.button_text} → <code>${s.button_link}</code>)</span>
+          <button class="btn btn-red btn-sm" onclick="adminDeleteSection('${s.id}')">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    // Notes Store Admin Actions
+    async function adminSaveNote() {
+      const fb = document.getElementById('admNoteFeedback');
+      const title = document.getElementById('admNoteTitle').value.trim();
+      const subject = document.getElementById('admNoteSubject').value.trim();
+      const description = document.getElementById('admNoteDesc').value.trim();
+      const price_inr = parseFloat(document.getElementById('admNotePrice').value || '0');
+      const original_price_inr = parseFloat(document.getElementById('admNoteOrigPrice').value || price_inr);
+      const file_type = document.getElementById('admNoteType').value;
+      let file_url = document.getElementById('admNoteUrl').value.trim();
+      const fileObj = document.getElementById('admNoteFile').files[0];
+
+      if (!title || !subject) {
+        fb.style.color = '#f87171';
+        fb.textContent = '❌ Note Title aur Subject bharna zaroori hai.';
+        return;
+      }
+
+      fb.style.color = '#60a5fa';
+      fb.textContent = 'Uploading & publishing note...';
+
+      try {
+        if (fileObj) {
+          const cleanName = `${Date.now()}_${fileObj.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+          const { error: upErr } = await supabaseClient.storage.from('notes-files').upload(cleanName, fileObj, {
+            cacheControl: '31536000',
+            upsert: false
+          });
+          if (upErr) throw upErr;
+          const { data: pubData } = supabaseClient.storage.from('notes-files').getPublicUrl(cleanName);
+          file_url = pubData.publicUrl;
+        }
+
+        if (!file_url) throw new Error('Kripya PDF/Image/DOCX file select karein ya URL paste karein.');
+
+        const { error } = await supabaseClient.from('study_notes').insert([{
+          title, subject, description, file_url, file_type, price_inr, original_price_inr, is_active: true
+        }]);
+        if (error) throw error;
+
+        fb.style.color = '#34d399';
+        fb.textContent = '✅ Note live ho gaya! Website aur App dono par dikhne laga hai.';
+        document.getElementById('admNoteTitle').value = '';
+        document.getElementById('admNoteDesc').value = '';
+        document.getElementById('admNoteFile').value = '';
+        document.getElementById('admNoteUrl').value = '';
+        loadNotesAndCms();
+      } catch (err) {
+        fb.style.color = '#f87171';
+        fb.textContent = '❌ ' + err.message;
+      }
+    }
+
+    async function adminUpdateNotePrice(id, currentPrice) {
+      const val = prompt(`Naya Selling Price ₹ daalein (Free karne ke liye 0 likhein):`, currentPrice);
+      if (val === null || val.trim() === '') return;
+      const newPrice = Math.max(0, parseFloat(val) || 0);
+      await supabaseClient.from('study_notes').update({ price_inr: newPrice }).eq('id', id);
+      loadNotesAndCms();
+    }
+
+    async function adminToggleNoteActive(id, state) {
+      await supabaseClient.from('study_notes').update({ is_active: state }).eq('id', id);
+      loadNotesAndCms();
+    }
+
+    async function adminDeleteNote(id) {
+      if (!confirm('Kya aap is note ko permanently delete karna chahte hain?')) return;
+      await supabaseClient.from('study_notes').delete().eq('id', id);
+      loadNotesAndCms();
+    }
+
+    async function adminCreateCoupon() {
+      const code = document.getElementById('admCouponCode').value.trim().toUpperCase();
+      const discount_percent = parseInt(document.getElementById('admCouponPct').value, 10);
+      const max_uses = parseInt(document.getElementById('admCouponMax').value, 10) || 100;
+      if (!code || !discount_percent || discount_percent < 1 || discount_percent > 100) {
+        return alert('Sahi Coupon Code aur 1 se 100 ke beech Discount % daalein.');
+      }
+      const { error } = await supabaseClient.from('note_coupons').insert([{ code, discount_percent, max_uses, is_active: true }]);
+      if (error) return alert('❌ ' + error.message);
+      document.getElementById('admCouponCode').value = '';
+      document.getElementById('admCouponPct').value = '';
+      loadNotesAndCms();
+    }
+
+    async function adminToggleCoupon(id, state) {
+      await supabaseClient.from('note_coupons').update({ is_active: state }).eq('id', id);
+      loadNotesAndCms();
+    }
+
+    async function adminDeleteCoupon(id) {
+      await supabaseClient.from('note_coupons').delete().eq('id', id);
+      loadNotesAndCms();
+    }
+
+    async function adminApprovePurchase(id, status) {
+      await supabaseClient.from('note_purchases').update({ status }).eq('id', id);
+      loadNotesAndCms();
+    }
+
+    async function adminAddSection() {
+      const title = document.getElementById('admSecTitle').value.trim();
+      if (!title) return alert('Section title required!');
+      await supabaseClient.from('dynamic_sections').insert([{
+        badge_text: document.getElementById('admSecBadge').value.trim(),
+        title,
+        description: document.getElementById('admSecDesc').value.trim(),
+        button_text: document.getElementById('admSecBtnText').value.trim() || 'Explore →',
+        button_link: document.getElementById('admSecBtnLink').value.trim() || 'notes.html',
+        is_active: true
+      }]);
+      document.getElementById('admSecBadge').value = '';
+      document.getElementById('admSecTitle').value = '';
+      document.getElementById('admSecDesc').value = '';
+      loadNotesAndCms();
+    }
+
+    async function adminDeleteSection(id) {
+      await supabaseClient.from('dynamic_sections').delete().eq('id', id);
+      loadNotesAndCms();
     }
 
     function renderScannerFeed() {
