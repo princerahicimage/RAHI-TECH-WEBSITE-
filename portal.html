@@ -629,7 +629,27 @@
           `;
         }).join('');
 
-        const verifyParam = new URLSearchParams(window.location.search).get('verify');
+        // Auto-open Checkout Modal if user clicked Enroll from Banner or Workshops page
+        const params = new URLSearchParams(window.location.search);
+        const enrollSlug = params.get('enroll_slug');
+        const enrollTitle = params.get('enroll_title');
+        if (enrollSlug || enrollTitle) {
+          const matched = catalog.find(c =>
+            (enrollSlug && c.slug === enrollSlug) ||
+            (enrollTitle && c.title.toLowerCase() === enrollTitle.toLowerCase()) ||
+            (enrollTitle && c.title.toLowerCase().includes(enrollTitle.toLowerCase()))
+          );
+          if (matched && !enrolledNames.has(matched.title.toLowerCase())) {
+            openCheckout({ slug: matched.slug, title: matched.title, origPrice: matched.original_price || 499 });
+          } else if (!matched && catalog.length > 0) {
+            const firstOpen = catalog.find(c => !enrolledNames.has(c.title.toLowerCase()));
+            if (firstOpen) {
+              openCheckout({ slug: firstOpen.slug, title: firstOpen.title, origPrice: firstOpen.original_price || 499 });
+            }
+          }
+        }
+
+        const verifyParam = params.get('verify');
         if (verifyParam) {
           document.getElementById('certInput').value = verifyParam;
           document.getElementById('certForm').dispatchEvent(new Event('submit'));
@@ -745,7 +765,7 @@
         });
         if (error) throw error;
         alert(`✅ Verified Enrollment! Your QR Pass Code: ${res.pass_code}`);
-        location.reload();
+        window.location.href = 'portal.html';
       } catch (err) {
         document.getElementById('checkoutErr').textContent = '⛔ ' + err.message;
         btn.disabled = false;
