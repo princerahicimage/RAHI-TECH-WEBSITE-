@@ -163,7 +163,7 @@
       <a href="index.html" class="btn btn-slate btn-sm" style="text-decoration:none;">🏠 Home</a>
       <a href="notes.html" class="btn btn-slate btn-sm" style="text-decoration:none;">📚 Notes Store</a>
       <a href="portal.html" class="btn btn-slate btn-sm" style="text-decoration:none;">🔐 Student Portal</a>
-      <button class="btn btn-red btn-sm" onclick="RahiBackend.signOut()">Logout</button>
+      <button type="button" id="adminLogoutBtn" class="btn btn-red btn-sm" onclick="handlePanelLogout()">Logout</button>
     </div>
   </header>
 
@@ -407,6 +407,36 @@
         return client;
       }
       throw new Error('Supabase SDK not loaded. Check internet connection and refresh.');
+    }
+
+    async function handlePanelLogout() {
+      const btn = document.getElementById('adminLogoutBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Logging out...';
+      }
+
+      try {
+        await stopAdminScanner();
+      } catch (e) {}
+
+      try {
+        const client = getClientSafe();
+        if (client && client.auth) {
+          await client.auth.signOut({ scope: 'local' }).catch(() => {});
+        }
+      } catch (e) {}
+
+      try {
+        Object.keys(localStorage).forEach((k) => {
+          if (k.startsWith('sb-') && k.includes('auth-token')) {
+            localStorage.removeItem(k);
+          }
+        });
+        sessionStorage.clear();
+      } catch (e) {}
+
+      window.location.replace('portal.html');
     }
 
     let html5QrScanner = null;
