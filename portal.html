@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Load Supabase SDK early in <head> with automatic backup CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2';document.head.appendChild(s);"></script>
   <style>
     :root {
       --bg: #070b14; --surface: #0f172a; --surface-2: #1e293b; --border: rgba(255,255,255,0.08);
@@ -134,7 +136,6 @@
       #printableCert { position: fixed; inset: 0; margin: auto; box-shadow: none; }
       .no-print { display: none !important; }
     }
-    
   </style>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1721967783904006"
      crossorigin="anonymous"></script>
@@ -236,7 +237,7 @@
           <div id="enrolledList">Loading QR passes...</div>
         </div>
 
-        <!-- UPCOMING & LIVE WORKSHOPS (WITH MENTORS & SESSION AGENDA) -->
+        <!-- UPCOMING & LIVE WORKSHOPS -->
         <div class="card" style="margin-bottom:0;">
           <h2>📅 Upcoming Workshops, Mentors & Session Agenda</h2>
           <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.9rem;">Check session topics, mentors, and enroll with ₹0 waiver to get your QR Pass.</p>
@@ -351,9 +352,25 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="backend-config.js"></script>
   <script>
+    // Self-healing Supabase client guarantee (never throws "supabaseClient is not defined")
+    function getClientSafe() {
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient;
+      if (window.supabaseClient) return window.supabaseClient;
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        const url = (typeof RAHITECH_CONFIG !== 'undefined') ? RAHITECH_CONFIG.SUPABASE_URL : 'https://ejofuabjfdvgwwsuarcm.supabase.co';
+        const key = (typeof RAHITECH_CONFIG !== 'undefined') ? RAHITECH_CONFIG.SUPABASE_ANON_KEY : 'sb_publishable_YZpm_YxBT-bJB_STBws20A_xAd9pbHR';
+        const client = window.supabase.createClient(url, key, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        });
+        window.supabaseClient = client;
+        if (typeof supabaseClient !== 'undefined') supabaseClient = client;
+        return client;
+      }
+      throw new Error('Supabase SDK is blocked or still loading. Check internet / disable ad-blocker and refresh.');
+    }
+
     let mode = 'login', activeWorkshop = null, userAnalyticsContext = {}, isBooted = false, platformLogoUrl = '';
 
     function setMode(m) {
@@ -371,9 +388,10 @@
       msg.style.color = '#60a5fa';
       msg.textContent = 'Redirecting to Google...';
       try {
-        const { error } = await supabaseClient.auth.signInWithOAuth({
+        const client = getClientSafe();
+        const { error } = await client.auth.signInWithOAuth({
           provider: 'google',
-          options: { redirectTo: 'https://rahitech.in/portal' }
+          options: { redirectTo: window.location.origin + '/portal.html' }
         });
         if (error) throw error;
       } catch (err) {
@@ -388,12 +406,18 @@
       msg.style.color = '#60a5fa';
       msg.textContent = 'Verifying...';
       try {
+        const client = getClientSafe();
         const email = document.getElementById('emailInput').value.trim();
         const pass = document.getElementById('passwordInput').value;
         if (mode === 'signup') {
           const fullName = document.getElementById('fullName').value.trim();
           const phone = document.getElementById('phoneInput').value.trim();
-          const data = await RahiBackend.signUp(fullName, email, phone, pass);
+          const { data, error } = await client.auth.signUp({
+            email,
+            password: pass,
+            options: { data: { full_name: fullName, phone } }
+          });
+          if (error) throw error;
           if (data?.session?.user) {
             await bootDashboard(data.session.user);
           } else {
@@ -402,7 +426,8 @@
             setMode('login');
           }
         } else {
-          const data = await RahiBackend.signIn(email, pass);
+          const { data, error } = await client.auth.signInWithPassword({ email, password: pass });
+          if (error) throw error;
           if (data?.user) {
             await bootDashboard(data.user);
           }
@@ -414,9 +439,9 @@
     });
 
     async function loadPublicTickerAndCatalog() {
-      if (!supabaseClient) return;
       try {
-        const { data: notices } = await supabaseClient.from('site_notices').select('*').eq('is_active', true).order('created_at', { ascending: false });
+        const client = getClientSafe();
+        const { data: notices } = await client.from('site_notices').select('*').eq('is_active', true).order('created_at', { ascending: false });
         if (notices && notices.length) {
           document.getElementById('slidingTickerTrack').innerHTML = notices.map(n =>
             `<span class="ticker-item">${n.message} <a href="${n.cta_link || 'portal.html'}">${n.cta_text || 'Explore →'}</a></span>`
@@ -438,7 +463,9 @@
       document.getElementById('userMeta').textContent = authUser.email;
 
       try {
-        const bundle = await RahiBackend.getPortalBundle();
+        const client = getClientSafe();
+        const { data: bundle, error: bErr } = await client.rpc('get_portal_bundle');
+        if (bErr) throw bErr;
         if (!bundle) return;
 
         platformLogoUrl = bundle.brand?.platform_logo_url || '';
@@ -475,7 +502,6 @@
           certificates_earned: certs.length
         };
 
-        // Render Multi-Session Attendance Record Table
         document.getElementById('attendanceRecordBody').innerHTML = enrolled.length
           ? enrolled.map(w => {
               const isPresent = w.attendance_status === 'Present';
@@ -496,7 +522,6 @@
             }).join('')
           : '<tr><td colspan="5" style="color:var(--muted);">No workshop attendance records yet.</td></tr>';
 
-        // Render Earned Certificates
         document.getElementById('myCertsList').innerHTML = certs.length
           ? certs.map(c => `
               <div class="catalog-item">
@@ -509,7 +534,6 @@
             `).join('')
           : '<p style="color:var(--muted); font-size:0.86rem;">No certificates issued yet. Attend a workshop & get QR scanned to unlock!</p>';
 
-        // Render QR Passes
         const meetMap = {};
         catalog.forEach(c => { if (c.meeting_link) meetMap[c.title.toLowerCase()] = c.meeting_link; });
 
@@ -539,7 +563,6 @@
           if (w.pass_code) new QRCode(document.getElementById('qr_pass_' + idx), { text: w.pass_code, width: 82, height: 82 });
         });
 
-        // Render Checkout Catalog WITH Mentors, Schedule & Session Agenda
         const enrolledNames = new Set(enrolled.map(e => e.workshop_name.toLowerCase()));
         document.getElementById('checkoutCatalog').innerHTML = catalog.map(c => {
           const already = enrolledNames.has(c.title.toLowerCase());
@@ -640,7 +663,8 @@
       btn.disabled = true;
 
       try {
-        const { data, error } = await supabaseClient.functions.invoke('ai-agent', {
+        const client = getClientSafe();
+        const { data, error } = await client.functions.invoke('ai-agent', {
           body: { prompt, userContext: userAnalyticsContext }
         });
         if (error) throw error;
@@ -676,7 +700,12 @@
       btn.disabled = true;
       btn.textContent = 'Verifying on Server...';
       try {
-        const res = await RahiBackend.secureCheckout(activeWorkshop.slug, document.getElementById('promoCodeInput').value.trim());
+        const client = getClientSafe();
+        const { data: res, error } = await client.rpc('secure_workshop_checkout', {
+          p_workshop_slug: activeWorkshop.slug,
+          p_promo_code: document.getElementById('promoCodeInput').value.trim()
+        });
+        if (error) throw error;
         alert(`✅ Verified Enrollment! Your QR Pass Code: ${res.pass_code}`);
         location.reload();
       } catch (err) {
@@ -688,20 +717,35 @@
 
     document.getElementById('certForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const cert = await RahiBackend.verifyCertificate(document.getElementById('certInput').value);
-      document.getElementById('certResult').innerHTML = cert
-        ? `<p style="color:#34d399; font-size:0.86rem;">✅ Verified Authentic Credential: <strong>${cert.student_name}</strong> — ${cert.course_name} (${cert.issue_date})</p>`
-        : `<p style="color:#f87171; font-size:0.86rem;">❌ Invalid Certificate ID.</p>`;
+      try {
+        const client = getClientSafe();
+        const certId = document.getElementById('certInput').value.trim().toUpperCase();
+        const { data: cert } = await client
+          .from('certificates')
+          .select('cert_id, student_name, course_name, issue_date')
+          .eq('cert_id', certId)
+          .single();
+
+        document.getElementById('certResult').innerHTML = cert
+          ? `<p style="color:#34d399; font-size:0.86rem;">✅ Verified Authentic Credential: <strong>${cert.student_name}</strong> — ${cert.course_name} (${cert.issue_date})</p>`
+          : `<p style="color:#f87171; font-size:0.86rem;">❌ Invalid Certificate ID.</p>`;
+      } catch (err) {
+        document.getElementById('certResult').innerHTML = `<p style="color:#f87171; font-size:0.86rem;">❌ ${err.message}</p>`;
+      }
     });
 
     window.addEventListener('DOMContentLoaded', async () => {
       loadPublicTickerAndCatalog();
-      if (!supabaseClient) return;
-      supabaseClient.auth.onAuthStateChange((event, session) => {
+      try {
+        const client = getClientSafe();
+        client.auth.onAuthStateChange((event, session) => {
+          if (session?.user) bootDashboard(session.user);
+        });
+        const { data: { session } } = await client.auth.getSession();
         if (session?.user) bootDashboard(session.user);
-      });
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      if (session?.user) bootDashboard(session.user);
+      } catch (e) {
+        console.warn(e.message);
+      }
     });
   </script>
 </body>
