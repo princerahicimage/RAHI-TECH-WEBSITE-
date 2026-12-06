@@ -7,7 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <!-- Load Supabase SDK early in <head> with automatic backup CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2';document.head.appendChild(s);"></script>
   <style>
     :root {
@@ -198,7 +197,7 @@
         </div>
         <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
           <a id="adminBtn" href="admin.html" class="btn btn-green" style="display:none;">⚡ Admin Control Panel</a>
-          <button onclick="RahiBackend.signOut()" class="btn btn-red">Logout</button>
+          <button type="button" id="portalLogoutBtn" onclick="handlePanelLogout()" class="btn btn-red">Logout</button>
         </div>
       </div>
 
@@ -354,7 +353,6 @@
 
   <script src="backend-config.js"></script>
   <script>
-    // Self-healing Supabase client guarantee (never throws "supabaseClient is not defined")
     function getClientSafe() {
       if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient;
       if (window.supabaseClient) return window.supabaseClient;
@@ -369,6 +367,45 @@
         return client;
       }
       throw new Error('Supabase SDK is blocked or still loading. Check internet / disable ad-blocker and refresh.');
+    }
+
+    async function handlePanelLogout() {
+      const btn = document.getElementById('portalLogoutBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Logging out...';
+      }
+
+      try {
+        const client = getClientSafe();
+        if (client && client.auth) {
+          await client.auth.signOut({ scope: 'local' }).catch(() => {});
+        }
+      } catch (e) {}
+
+      try {
+        Object.keys(localStorage).forEach((k) => {
+          if (k.startsWith('sb-') && k.includes('auth-token')) {
+            localStorage.removeItem(k);
+          }
+        });
+        sessionStorage.clear();
+      } catch (e) {}
+
+      isBooted = false;
+      document.getElementById('dashboardSection').style.display = 'none';
+      document.getElementById('authSection').style.display = 'block';
+      document.getElementById('navPortalBtn').textContent = '🔐 Login / Portal';
+      document.getElementById('adminBtn').style.display = 'none';
+      document.getElementById('authMsg').style.color = '#34d399';
+      document.getElementById('authMsg').textContent = '✅ Logged out successfully.';
+
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Logout';
+      }
+
+      window.location.replace('portal.html');
     }
 
     let mode = 'login', activeWorkshop = null, userAnalyticsContext = {}, isBooted = false, platformLogoUrl = '';
@@ -739,6 +776,13 @@
       try {
         const client = getClientSafe();
         client.auth.onAuthStateChange((event, session) => {
+          if (event === 'SIGNED_OUT') {
+            isBooted = false;
+            document.getElementById('dashboardSection').style.display = 'none';
+            document.getElementById('authSection').style.display = 'block';
+            document.getElementById('navPortalBtn').textContent = '🔐 Login / Portal';
+            return;
+          }
           if (session?.user) bootDashboard(session.user);
         });
         const { data: { session } } = await client.auth.getSession();
