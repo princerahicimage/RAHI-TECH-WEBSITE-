@@ -6,8 +6,8 @@ document.querySelectorAll('.year-copy').forEach(el => {
 
 // 2. Global Sliding Notification Ticker & Bold Login/Portal Button Upgrade
 (function initGlobalTickerAndNav() {
-  const navbar = document.querySelector('.navbar');
-  if (navbar && !document.getElementById('rtGlobalTicker')) {
+  const navbar = document.querySelector('.navbar') || document.querySelector('.topbar');
+  if (navbar && !document.getElementById('rtGlobalTicker') && !document.getElementById('slidingTickerWrap')) {
     const ticker = document.createElement('div');
     ticker.id = 'rtGlobalTicker';
     ticker.className = 'rt-ticker-wrap';
@@ -32,7 +32,7 @@ document.querySelectorAll('.year-copy').forEach(el => {
 // 3. Dark / Light Theme Switcher
 const themeToggle = document.getElementById('themeToggle');
 const rootEl = document.documentElement;
-const savedTheme = localStorage.getItem('rahitech-theme') || 'dark';
+const savedTheme = localStorage.getItem('rahitech-theme') || rootEl.getAttribute('data-theme') || 'dark';
 rootEl.setAttribute('data-theme', savedTheme);
 if (themeToggle) {
   themeToggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
@@ -149,35 +149,140 @@ if (revealElements.length > 0) {
   revealElements.forEach(el => observer.observe(el));
 }
 
-// 8. Load Live Sliding Notices & Dynamic Workshops from Supabase (Zero-Code Admin Sync)
-window.addEventListener('DOMContentLoaded', async () => {
-  if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
+// Safe Supabase Client Helper for Live Sync
+function getLiveSupabaseClient() {
+  if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient;
+  if (window.supabaseClient) return window.supabaseClient;
+  if (window.supabase && typeof window.supabase.createClient === 'function') {
+    const url = (typeof RAHITECH_CONFIG !== 'undefined')
+      ? RAHITECH_CONFIG.SUPABASE_URL
+      : 'https://ejofuabjfdvgwwsuarcm.supabase.co';
+    const key = (typeof RAHITECH_CONFIG !== 'undefined')
+      ? RAHITECH_CONFIG.SUPABASE_ANON_KEY
+      : 'sb_publishable_YZpm_YxBT-bJB_STBws20A_xAd9pbHR';
+    const client = window.supabase.createClient(url, key);
+    window.supabaseClient = client;
+    return client;
+  }
+  return null;
+}
 
+function ensureBannerStyles() {
+  if (document.getElementById('rtLiveBannerStyles')) return;
+  const st = document.createElement('style');
+  st.id = 'rtLiveBannerStyles';
+  st.textContent = `
+    .rt-live-banner-wrap { max-width: 1180px; margin: 18px auto 10px; padding: 0 20px; display: flex; flex-direction: column; gap: 14px; }
+    .rt-live-banner-card {
+      border-radius: 18px; padding: 22px 24px; color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22);
+    }
+    .rt-live-banner-card.theme-blue-emerald { background: linear-gradient(125deg, #1d4ed8 0%, #0284c7 55%, #059669 100%); }
+    .rt-live-banner-card.theme-amber-rose { background: linear-gradient(125deg, #b45309 0%, #d97706 55%, #e11d48 100%); }
+    .rt-live-banner-card.theme-indigo-cyan { background: linear-gradient(125deg, #4338ca 0%, #2563eb 55%, #0891b2 100%); }
+    .rt-live-banner-card.theme-slate-mint { background: linear-gradient(125deg, #0f172a 0%, #1e293b 55%, #059669 100%); }
+    .rt-b-people { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+    .rt-b-avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid #ffffff; background: #fff; }
+    .rt-b-sponsor { height: 34px; max-width: 120px; object-fit: contain; background: #ffffff; padding: 3px 8px; border-radius: 6px; }
+    .rt-b-poster { width: 130px; height: 82px; object-fit: cover; border-radius: 10px; border: 2px solid rgba(255,255,255,0.45); }
+    .rt-b-cta {
+      background: #ffffff; color: #0f172a !important; font-weight: 800; font-size: 0.9rem;
+      padding: 11px 20px; border-radius: 10px; text-decoration: none; display: inline-flex; align-items: center;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+    }
+  `;
+  document.head.appendChild(st);
+}
+
+// 8. Load Live CSS Banners, Sliding Notices & Dynamic Workshops from Supabase (Zero-Code Admin Sync)
+async function syncLiveContentFromSupabase() {
+  const client = getLiveSupabaseClient();
+  if (!client) return;
+
+  // A. Render Active CSS Workshop/Bootcamp Banners on Home, Workshops & Portal
   try {
-    // Sync Sliding Ticker with Admin Panel
-    const { data: notices } = await supabaseClient
+    const { data: banners } = await client
+      .from('promo_banners')
+      .select('*')
+      .eq('is_active', true)
+      .order('created_at', { ascending: false })
+      .limit(3);
+
+    if (banners && banners.length > 0) {
+      ensureBannerStyles();
+      let slot = document.getElementById('rtLiveBannerSlot');
+      if (!slot) {
+        slot = document.createElement('div');
+        slot.id = 'rtLiveBannerSlot';
+        slot.className = 'rt-live-banner-wrap';
+        const anchor = document.querySelector('.sub-hero') || document.querySelector('.hero') || document.querySelector('main');
+        if (anchor && anchor.parentNode) {
+          anchor.parentNode.insertBefore(slot, anchor.nextSibling);
+        }
+      }
+
+      slot.innerHTML = banners.map(b => {
+        const hasPeople = b.mentor_name || b.mentor_photo_url || b.sponsor_name || b.sponsor_logo_url;
+        return `
+          <div class="rt-live-banner-card ${b.theme_key || 'theme-blue-emerald'}">
+            <div style="flex:1; min-width:230px;">
+              <span style="display:inline-block; background:rgba(255,255,255,0.22); padding:3px 11px; border-radius:999px; font-size:0.74rem; font-weight:800;">
+                ${b.badge_text || 'LIVE BOOTCAMP'}
+              </span>
+              <h2 style="font-size:1.35rem; margin:8px 0 4px; color:#ffffff;">${b.title}</h2>
+              ${b.subtitle ? `<p style="font-size:0.92rem; color:rgba(255,255,255,0.92); margin:0;">${b.subtitle}</p>` : ''}
+              ${b.schedule_text ? `<div style="margin-top:6px; font-size:0.84rem; font-weight:700; color:#fef08a;">🕒 ${b.schedule_text}</div>` : ''}
+              ${hasPeople ? `
+                <div class="rt-b-people">
+                  ${b.mentor_photo_url ? `<img src="${b.mentor_photo_url}" class="rt-b-avatar" alt="Mentor" />` : ''}
+                  ${b.mentor_name ? `<span style="font-size:0.84rem; font-weight:700;">👨‍🏫 ${b.mentor_name}</span>` : ''}
+                  ${b.sponsor_logo_url ? `<img src="${b.sponsor_logo_url}" class="rt-b-sponsor" alt="Sponsor" />` : ''}
+                  ${b.sponsor_name ? `<span style="font-size:0.8rem; font-weight:700; background:rgba(0,0,0,0.22); padding:3px 9px; border-radius:6px;">🤝 ${b.sponsor_name}</span>` : ''}
+                </div>
+              ` : ''}
+            </div>
+            <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+              ${b.poster_url ? `<img src="${b.poster_url}" class="rt-b-poster" alt="Poster" />` : ''}
+              <a href="${b.cta_link || 'portal.html'}" class="rt-b-cta">${b.cta_text || 'Enroll Free →'}</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  } catch (err) {
+    console.warn('Banner sync skipped:', err.message);
+  }
+
+  // B. Sync Sliding Ticker with Admin Panel
+  try {
+    const { data: notices } = await client
       .from('site_notices')
       .select('message, cta_text, cta_link')
       .eq('is_active', true)
       .order('created_at', { ascending: false });
 
-    const track = document.getElementById('rtTickerTrack');
+    const track = document.getElementById('rtTickerTrack') || document.getElementById('slidingTickerTrack');
     if (track && notices && notices.length > 0) {
       track.innerHTML = notices.map(n =>
         `<span class="rt-ticker-item">${n.message} <a href="${n.cta_link || 'portal.html'}">${n.cta_text || 'Explore →'}</a></span>`
       ).join('');
     }
+  } catch (err) {
+    console.warn('Ticker sync skipped:', err.message);
+  }
 
-    // Sync Live Workshops Grid on workshops.html with Mentors & Session Agenda
+  // C. Sync Live Workshops Grid on workshops.html with Mentors & Session Agenda
+  try {
     const dynamicGrid = document.getElementById('liveWorkshopsGrid');
     if (dynamicGrid) {
-      const { data: workshops } = await supabaseClient
+      const { data: workshops, error: wErr } = await client
         .from('workshops_catalog')
         .select('*')
         .eq('is_open', true)
         .order('created_at', { ascending: false });
 
-      if (workshops && workshops.length > 0) {
+      if (!wErr && workshops && workshops.length > 0) {
         dynamicGrid.innerHTML = workshops.map(w => `
           <div class="dir-card featured-dir">
             <div class="dir-head">
@@ -205,6 +310,11 @@ window.addEventListener('DOMContentLoaded', async () => {
   } catch (err) {
     console.warn('Live sync skipped:', err.message);
   }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  syncLiveContentFromSupabase();
+  setTimeout(syncLiveContentFromSupabase, 900);
 });
 
 // 9. Live Web3Forms AJAX Handler
