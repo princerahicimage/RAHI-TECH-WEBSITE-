@@ -1,11 +1,52 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>IT Support &amp; Cloud Infrastructure Desk | RahiTech.in</title>
+  <title>IT Support &amp; Live Ticket Tracker | RahiTech.in</title>
   <link rel="stylesheet" href="style.css" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2';document.head.appendChild(s);"></script>
+  <style>
+    .track-card {
+      background: var(--surface, #ffffff);
+      border: 1px solid var(--border, #e2e8f0);
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 20px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+    }
+    .prog-track {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #059669);
+      transition: width 0.35s ease;
+    }
+    .t-step {
+      padding: 10px 12px;
+      border-left: 3px solid #2563eb;
+      background: #f8fafc;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+    }
+    .ticket-badge-box {
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #047857;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+  </style>
 </head>
 <body>
   <header class="navbar">
@@ -18,15 +59,15 @@
         <a href="index.html" class="nav-link">Home</a>
         <a href="genai.html" class="nav-link">Gen AI</a>
         <a href="workshops.html" class="nav-link">Workshops</a>
+        <a href="notes.html" class="nav-link">Buy Notes</a>
         <a href="cybersecurity.html" class="nav-link">Cybersecurity</a>
         <a href="webdev.html" class="nav-link">Web Dev</a>
         <a href="itsupport.html" class="nav-link active">IT Support</a>
-        <a href="portfolio.html" class="nav-link">Portfolio</a>
         <a href="portal.html" class="nav-link nav-login-pill">🔐 Login / Portal</a>
       </nav>
       <div class="nav-actions">
-        <button class="theme-btn" id="themeToggle" aria-label="Switch Theme">☀️</button>
-        <a href="#ticket" class="btn btn-primary btn-sm">Raise Ticket</a>
+        <button class="theme-btn" id="themeToggle" aria-label="Switch Theme">🌙</button>
+        <a href="#track-ticket" class="btn btn-primary btn-sm">Track Ticket</a>
         <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
       </div>
     </div>
@@ -35,43 +76,49 @@
   <section class="sub-hero">
     <div class="container">
       <div class="breadcrumb"><a href="index.html">rahitech.in</a> / it-support</div>
-      <h1>IT Support &amp; <span class="gradient-text">Infrastructure Desk</span></h1>
-      <p>Technical assistance for custom domain configuration, DNS/SSL troubleshooting, Linux setup, and data-safe system diagnostics.</p>
+      <h1>IT Support &amp; <span class="gradient-text">Live Query Tracking</span></h1>
+      <p>Raise a technical, workshop, notes, or domain/server ticket and track its exact processing stage transparently in real time.</p>
     </div>
   </section>
 
   <section class="section">
     <div class="container two-col">
+      <!-- RAISE NEW TICKET -->
       <div class="info-panel">
-        <span class="section-kicker">TECHNICAL SERVICES</span>
-        <h3>How We Help</h3>
-        <ul class="clean-list">
-          <li>Custom Domain Registration, KYC &amp; Nameserver Migration</li>
-          <li>Cloudflare, Netlify, Vercel &amp; GitHub Pages Deployment</li>
-          <li>Windows 11 &amp; Linux System Optimization &amp; Diagnostics</li>
-          <li>Data-Safe Software Troubleshooting &amp; Backup Workflows</li>
-        </ul>
+        <span class="section-kicker">NEW REQUEST</span>
+        <h3>Raise a Support Ticket</h3>
+        <form id="raiseTicketForm" style="display:flex; flex-direction:column; gap:12px; margin-top:12px;">
+          <input type="text" id="tName" placeholder="Your Full Name *" required />
+          <input type="email" id="tEmail" placeholder="Your Email Address *" required />
+          <input type="tel" id="tPhone" placeholder="Phone / WhatsApp (Optional)" />
+          <select id="tCategory" required>
+            <option value="" disabled selected>Select Issue Category</option>
+            <option value="Workshop / QR Pass">Workshop / QR Pass / Certificate</option>
+            <option value="Notes / Payment">Notes Store / UPI UTR Approval</option>
+            <option value="Web / Domain / DNS">Website, Domain, DNS or SSL</option>
+            <option value="AI / Project Query">Gen AI / Project / General Query</option>
+          </select>
+          <input type="text" id="tSubject" placeholder="Short Subject (e.g. QR Pass not showing) *" required />
+          <textarea id="tDesc" rows="4" placeholder="Describe your issue clearly..." required></textarea>
+          <button type="submit" id="raiseTicketBtn" class="btn btn-primary btn-full">Generate Ticket &amp; Submit →</button>
+        </form>
+        <div id="ticketCreatedBox"></div>
       </div>
 
-      <div id="ticket" class="info-panel">
-        <span class="section-kicker">RAISE SUPPORT TICKET</span>
-        <h3>Submit Technical Issue</h3>
-        <form class="contact-form live-web3-form" action="https://api.web3forms.com/submit" method="POST" style="padding: 0; border: none; background: transparent;">
-          <input type="hidden" name="access_key" value="a86aae74-7819-407d-9b69-284f12f6affa" />
-          <input type="hidden" name="subject" value="IT Support Ticket - RahiTech.in" />
-          <input type="text" name="name" placeholder="Your Name" required />
-          <input type="email" name="email" placeholder="Your Email" required />
-          <select name="issue_type" required>
-            <option value="" disabled selected>Select Issue Category</option>
-            <option value="Domain / DNS / SSL">Domain, DNS or SSL Issue</option>
-            <option value="Website Deployment">Website / Hosting Deployment</option>
-            <option value="System / OS Troubleshooting">Windows / Linux Troubleshooting</option>
-            <option value="Other Technical Query">Other Technical Query</option>
-          </select>
-          <textarea name="message" rows="3" placeholder="Describe the issue..." required></textarea>
-          <button type="submit" class="btn btn-primary btn-full">Create Support Ticket →</button>
-          <p class="form-feedback"></p>
+      <!-- LIVE TRANSPARENT TRACKER -->
+      <div class="info-panel" id="track-ticket">
+        <span class="section-kicker">REAL-TIME TRANSPARENCY</span>
+        <h3>Live Ticket Progress Tracker</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:12px;">
+          Enter your Ticket ID (e.g. <code>RT-TKT-123456</code>) to view live progress percentage, engineer remarks, and stage timestamps.
+        </p>
+
+        <form id="trackTicketForm" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="trackCodeInput" placeholder="Enter Ticket ID (RT-TKT-...)" style="flex:1; min-width:190px; text-transform:uppercase;" required />
+          <button type="submit" class="btn btn-primary">Track Live</button>
         </form>
+
+        <div id="ticketTrackerResult" style="margin-top:16px;"></div>
       </div>
     </div>
   </section>
@@ -82,8 +129,141 @@
       <a href="index.html" class="dir-link">← Back to Main Hub</a>
     </div>
   </footer>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script src="backend-config.js"></script>
   <script src="script.js"></script>
+  <script>
+    function getClientSafe() {
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient;
+      if (window.supabaseClient) return window.supabaseClient;
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        const url = (typeof RAHITECH_CONFIG !== 'undefined') ? RAHITECH_CONFIG.SUPABASE_URL : 'https://ejofuabjfdvgwwsuarcm.supabase.co';
+        const key = (typeof RAHITECH_CONFIG !== 'undefined') ? RAHITECH_CONFIG.SUPABASE_ANON_KEY : 'sb_publishable_YZpm_YxBT-bJB_STBws20A_xAd9pbHR';
+        const client = window.supabase.createClient(url, key, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        });
+        window.supabaseClient = client;
+        if (typeof supabaseClient !== 'undefined') supabaseClient = client;
+        return client;
+      }
+      throw new Error('Supabase client not initialized.');
+    }
+
+    document.getElementById('raiseTicketForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('raiseTicketBtn');
+      const box = document.getElementById('ticketCreatedBox');
+      btn.disabled = true;
+      btn.textContent = 'Creating Ticket...';
+
+      const code = 'RT-TKT-' + Math.floor(100000 + Math.random() * 900000);
+      const nowIso = new Date().toISOString();
+
+      try {
+        const client = getClientSafe();
+        const payload = {
+          ticket_code: code,
+          full_name: document.getElementById('tName').value.trim(),
+          email: document.getElementById('tEmail').value.trim().toLowerCase(),
+          phone: document.getElementById('tPhone').value.trim(),
+          category: document.getElementById('tCategory').value,
+          subject: document.getElementById('tSubject').value.trim(),
+          description: document.getElementById('tDesc').value.trim(),
+          status: 'Submitted',
+          progress_percent: 25,
+          admin_note: 'Ticket logged. Waiting for engineer review.',
+          timeline: [{ stage: 'Submitted', progress: 25, note: 'Ticket raised by user.', at: nowIso }]
+        };
+
+        const { error } = await client.from('support_tickets').insert([payload]);
+        if (error) throw error;
+
+        localStorage.setItem('rt_last_ticket', code);
+        document.getElementById('trackCodeInput').value = code;
+
+        box.innerHTML = `
+          <div class="ticket-badge-box">
+            <strong>✅ Ticket Raised Successfully!</strong><br />
+            Your Ticket ID: <strong style="font-family:monospace;">${code}</strong>
+            <div style="margin-top:8px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="lookupTicket('${code}')">View Live Progress →</button>
+            </div>
+          </div>
+        `;
+        e.target.reset();
+        lookupTicket(code);
+      } catch (err) {
+        box.innerHTML = `<p style="color:#dc2626; font-size:0.88rem; margin-top:10px;">❌ ${err.message}</p>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generate Ticket & Submit →';
+      }
+    });
+
+    document.getElementById('trackTicketForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      lookupTicket(document.getElementById('trackCodeInput').value.trim());
+    });
+
+    async function lookupTicket(code) {
+      const out = document.getElementById('ticketTrackerResult');
+      if (!code) return;
+      out.innerHTML = '<p style="font-size:0.88rem;">Fetching live status...</p>';
+
+      try {
+        const client = getClientSafe();
+        const { data, error } = await client.rpc('track_support_ticket', { p_ticket_code: code });
+        if (error) throw error;
+
+        if (!data || !data.found) {
+          out.innerHTML = `<p style="color:#dc2626; font-size:0.88rem;">❌ No ticket found for ID <strong>${code}</strong>.</p>`;
+          return;
+        }
+
+        const steps = Array.isArray(data.timeline) ? data.timeline : [];
+        const stepsHtml = steps.length
+          ? steps.map(s => `
+              <div class="t-step">
+                <strong>${s.stage}</strong> (${s.progress || 0}%)
+                <div style="color:var(--text-muted); font-size:0.8rem;">${s.note || ''}</div>
+                <div style="font-size:0.74rem; color:var(--text-muted);">${s.at ? new Date(s.at).toLocaleString('en-IN') : ''}</div>
+              </div>
+            `).join('')
+          : '<p style="font-size:0.84rem; color:var(--text-muted);">Initial submission recorded.</p>';
+
+        out.innerHTML = `
+          <div class="track-card" style="margin-top:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong>Ticket: <code>${data.ticket_code}</code></strong>
+              <span class="dir-status live">${data.status} • ${data.progress_percent}%</span>
+            </div>
+            <div style="margin-top:6px; font-weight:700;">${data.subject}</div>
+            <div style="font-size:0.82rem; color:var(--text-muted);">Category: ${data.category} • Raised by: ${data.full_name}</div>
+
+            <div class="prog-track">
+              <div class="prog-fill" style="width:${Number(data.progress_percent) || 0}%;"></div>
+            </div>
+
+            <div style="font-size:0.86rem; margin-bottom:12px;">
+              <strong>Latest Update Note:</strong> ${data.admin_note || 'In queue'}
+            </div>
+
+            <div style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">Processing History:</div>
+            ${stepsHtml}
+          </div>
+        `;
+      } catch (err) {
+        out.innerHTML = `<p style="color:#dc2626; font-size:0.88rem;">❌ ${err.message}</p>`;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('rt_last_ticket');
+      if (saved) {
+        document.getElementById('trackCodeInput').value = saved;
+        lookupTicket(saved);
+      }
+    });
+  </script>
 </body>
 </html>
