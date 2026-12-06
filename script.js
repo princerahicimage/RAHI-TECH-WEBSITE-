@@ -4,7 +4,7 @@ document.querySelectorAll('.year-copy').forEach(el => {
   el.textContent = currentYear;
 });
 
-// 2. Global Sliding Notification Ticker & Bold Login/Portal Button Upgrade
+// 2. Global Sliding Notification Ticker & Smart Portal/Login Nav State
 (function initGlobalTickerAndNav() {
   const navbar = document.querySelector('.navbar') || document.querySelector('.topbar');
   if (navbar && !document.getElementById('rtGlobalTicker') && !document.getElementById('slidingTickerWrap')) {
@@ -20,9 +20,8 @@ document.querySelectorAll('.year-copy').forEach(el => {
     navbar.parentNode.insertBefore(ticker, navbar);
   }
 
-  // Make Portal/Login nav link bold & highlighted across all pages
   document.querySelectorAll('a[href="portal.html"]').forEach(link => {
-    if (link.closest('.nav-menu')) {
+    if (link.closest('.nav-menu') && !link.id) {
       link.classList.add('nav-login-pill');
       link.innerHTML = '🔐 Login / Portal';
     }
@@ -149,7 +148,6 @@ if (revealElements.length > 0) {
   revealElements.forEach(el => observer.observe(el));
 }
 
-// Safe Supabase Client Helper for Live Sync
 function getLiveSupabaseClient() {
   if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient;
   if (window.supabaseClient) return window.supabaseClient;
@@ -195,12 +193,31 @@ function ensureBannerStyles() {
   document.head.appendChild(st);
 }
 
-// 8. Load Live CSS Banners, Sliding Notices & Dynamic Workshops from Supabase (Zero-Code Admin Sync)
+// Update nav links when user is already logged in so "Login / Portal" doesn't repeat
+async function applySessionNavState(client) {
+  try {
+    if (!client || !client.auth) return;
+    const { data: { session } } = await client.auth.getSession();
+    if (session && session.user) {
+      const displayName = (session.user.user_metadata?.full_name || '').trim().split(' ')[0];
+      const label = displayName ? `🟢 ${displayName}'s Portal` : '🟢 Workspace';
+
+      document.querySelectorAll('a[href="portal.html"], a[href="/portal"], a[href="/portal.html"]').forEach(link => {
+        if (link.id === 'navPortalBtn') return;
+        link.textContent = label;
+      });
+    }
+  } catch (e) {}
+}
+
+// 8. Load Live CSS Banners, Sliding Notices & Dynamic Workshops from Supabase
 async function syncLiveContentFromSupabase() {
   const client = getLiveSupabaseClient();
   if (!client) return;
 
-  // A. Render Active CSS Workshop/Bootcamp Banners on Home, Workshops & Portal
+  await applySessionNavState(client);
+
+  // A. Render Active CSS Workshop/Bootcamp Banners across pages
   try {
     const { data: banners } = await client
       .from('promo_banners')
@@ -224,6 +241,11 @@ async function syncLiveContentFromSupabase() {
 
       slot.innerHTML = banners.map(b => {
         const hasPeople = b.mentor_name || b.mentor_photo_url || b.sponsor_name || b.sponsor_logo_url;
+        const rawLink = (b.cta_link || 'portal.html').trim();
+        const targetHref = rawLink.includes('portal')
+          ? `${rawLink}${rawLink.includes('?') ? '&' : '?'}enroll_title=${encodeURIComponent(b.title || '')}`
+          : `portal.html?enroll_title=${encodeURIComponent(b.title || '')}`;
+
         return `
           <div class="rt-live-banner-card ${b.theme_key || 'theme-blue-emerald'}">
             <div style="flex:1; min-width:230px;">
@@ -244,7 +266,7 @@ async function syncLiveContentFromSupabase() {
             </div>
             <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
               ${b.poster_url ? `<img src="${b.poster_url}" class="rt-b-poster" alt="Poster" />` : ''}
-              <a href="${b.cta_link || 'portal.html'}" class="rt-b-cta">${b.cta_text || 'Enroll Free →'}</a>
+              <a href="${targetHref}" class="rt-b-cta">${b.cta_text || 'Enroll Free Now →'}</a>
             </div>
           </div>
         `;
@@ -301,7 +323,7 @@ async function syncLiveContentFromSupabase() {
               <div>📌 <strong>Session Agenda:</strong> ${w.session_agenda || 'Hands-on live training, practical implementation & verified certification.'}</div>
             </div>
             <div class="dir-actions">
-              <a href="portal.html" class="btn btn-primary btn-sm" style="display:inline-flex;">Enroll Free (₹0) &amp; Get QR Pass →</a>
+              <a href="portal.html?enroll_slug=${encodeURIComponent(w.slug || '')}&enroll_title=${encodeURIComponent(w.title || '')}" class="btn btn-primary btn-sm" style="display:inline-flex;">Enroll Free (₹0) &amp; Get QR Pass →</a>
             </div>
           </div>
         `).join('');
