@@ -6,6 +6,7 @@
   <title>Admin Command Center | RahiTech.in</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2';document.head.appendChild(s);"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -37,7 +38,7 @@
 
     .container { max-width: 1280px; margin: 0 auto; padding: 1.25rem 1rem 4rem; width: 100%; }
 
-    /* KPI Stats - Individual Color Grading */
+    /* KPI Stats */
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem; }
     .stat { background: #ffffff; border: 1px solid var(--border); border-radius: 14px; padding: 1rem; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); }
     .stat span { font-size: 0.78rem; color: var(--muted); display: block; font-weight: 600; }
@@ -390,9 +391,24 @@
     </div>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="backend-config.js"></script>
   <script>
+    function getClientSafe() {
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient;
+      if (window.supabaseClient) return window.supabaseClient;
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        const url = (typeof RAHITECH_CONFIG !== 'undefined') ? RAHITECH_CONFIG.SUPABASE_URL : 'https://ejofuabjfdvgwwsuarcm.supabase.co';
+        const key = (typeof RAHITECH_CONFIG !== 'undefined') ? RAHITECH_CONFIG.SUPABASE_ANON_KEY : 'sb_publishable_YZpm_YxBT-bJB_STBws20A_xAd9pbHR';
+        const client = window.supabase.createClient(url, key, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        });
+        window.supabaseClient = client;
+        if (typeof supabaseClient !== 'undefined') supabaseClient = client;
+        return client;
+      }
+      throw new Error('Supabase SDK not loaded. Check internet connection and refresh.');
+    }
+
     let html5QrScanner = null;
     let allRegistrations = [];
 
@@ -418,25 +434,37 @@
     }
 
     async function init() {
-      const user = await RahiBackend.getCurrentUser();
-      if (!user || user.profile?.role !== 'admin') {
-        document.getElementById('statusText').innerHTML = '⛔ Super Admin access required. <a href="portal.html" style="color:#2563eb;font-weight:700;">Back to Portal</a>';
-        return;
+      try {
+        const client = getClientSafe();
+        const { data: { session } } = await client.auth.getSession();
+        if (!session?.user) {
+          document.getElementById('statusText').innerHTML = '⛔ Super Admin login required. <a href="portal.html" style="color:#2563eb;font-weight:700;">Login at Portal</a>';
+          return;
+        }
+        const { data: profile } = await client.from('profiles').select('role').eq('id', session.user.id).single();
+        if (profile?.role !== 'admin') {
+          document.getElementById('statusText').innerHTML = '⛔ Super Admin access required. <a href="portal.html" style="color:#2563eb;font-weight:700;">Back to Portal</a>';
+          return;
+        }
+        document.getElementById('statusText').textContent = `Authenticated as Super Admin (${session.user.email})`;
+        document.getElementById('adminBody').style.display = 'block';
+        refreshAll();
+      } catch (err) {
+        document.getElementById('statusText').innerHTML = `❌ ${err.message}`;
       }
-      document.getElementById('statusText').textContent = `Authenticated as Super Admin (${user.email})`;
-      document.getElementById('adminBody').style.display = 'block';
-      refreshAll();
     }
 
     async function refreshAll() {
-      const { data: stats } = await supabaseClient.rpc('get_admin_stats');
+      const client = getClientSafe();
+
+      const { data: stats } = await client.rpc('get_admin_stats');
       if (stats) {
         document.getElementById('sUsers').textContent = stats.total_users;
         document.getElementById('sWorkshops').textContent = stats.total_workshops;
         document.getElementById('sCerts').textContent = stats.total_certificates;
       }
 
-      const { data: brand } = await supabaseClient.from('brand_settings').select('*').eq('id', 'default').single();
+      const { data: brand } = await client.from('brand_settings').select('*').eq('id', 'default').single();
       if (brand?.platform_logo_url) {
         document.getElementById('platformLogoUrlInput').value = brand.platform_logo_url;
         document.getElementById('platformLogoPreviewBox').innerHTML = `<img src="${brand.platform_logo_url}" class="logo-preview" alt="Platform Logo" />`;
@@ -444,7 +472,7 @@
         document.getElementById('platformLogoPreviewBox').innerHTML = `<span style="font-size:0.8rem; color:#475569;">Default Text Logo (RahiTech.in)</span>`;
       }
 
-      const { data: notices } = await supabaseClient.from('site_notices').select('*').order('created_at', { ascending: false });
+      const { data: notices } = await client.from('site_notices').select('*').order('created_at', { ascending: false });
       document.getElementById('activeNoticesList').innerHTML = (notices || []).map(n => `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.55rem 0; border-bottom:1px solid var(--border); flex-wrap:wrap;">
           <span style="font-size:0.84rem; color:#0f172a;">${n.is_active ? '🟢' : '⚪'} ${n.message}</span>
@@ -455,7 +483,7 @@
         </div>
       `).join('') || '<span style="color:var(--muted); font-size:0.82rem;">No sliding notices yet.</span>';
 
-      const { data: regs } = await supabaseClient
+      const { data: regs } = await client
         .from('workshop_registrations')
         .select('id, full_name, email, phone, workshop_name, pass_code, attendance_status, attended_at, session_logs, certificate_id')
         .order('created_at', { ascending: false });
@@ -470,7 +498,7 @@
       renderScannerFeed();
       renderRegistrationsTable();
 
-      const { data: cat } = await supabaseClient.from('workshops_catalog').select('*').order('created_at', { ascending: false });
+      const { data: cat } = await client.from('workshops_catalog').select('*').order('created_at', { ascending: false });
       document.getElementById('catalogTable').innerHTML = (cat || []).map(w => `
         <div style="border:1px solid var(--border); border-radius:10px; padding:0.95rem; margin-bottom:0.85rem; background:#f8fafc;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
@@ -507,7 +535,8 @@
     }
 
     async function loadNotesAndCms() {
-      const { data: bundle, error } = await supabaseClient.rpc('get_admin_cms_bundle');
+      const client = getClientSafe();
+      const { data: bundle, error } = await client.rpc('get_admin_cms_bundle');
       if (error || !bundle) return;
 
       const notes = bundle.notes || [];
@@ -578,6 +607,7 @@
     }
 
     async function adminSaveNote() {
+      const client = getClientSafe();
       const fb = document.getElementById('admNoteFeedback');
       const btn = document.getElementById('admPublishNoteBtn');
       const title = document.getElementById('admNoteTitle').value.trim();
@@ -602,18 +632,18 @@
       try {
         if (fileObj) {
           const cleanName = `${Date.now()}_${fileObj.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-          const { error: upErr } = await supabaseClient.storage.from('notes-files').upload(cleanName, fileObj, {
+          const { error: upErr } = await client.storage.from('notes-files').upload(cleanName, fileObj, {
             cacheControl: '31536000',
             upsert: false
           });
           if (upErr) throw upErr;
-          const { data: pubData } = supabaseClient.storage.from('notes-files').getPublicUrl(cleanName);
+          const { data: pubData } = client.storage.from('notes-files').getPublicUrl(cleanName);
           file_url = pubData.publicUrl;
         }
 
         if (!file_url) throw new Error('Kripya Google Drive Link paste karein YA direct file upload karein.');
 
-        const { error } = await supabaseClient.from('study_notes').insert([{
+        const { error } = await client.from('study_notes').insert([{
           title, subject, description, file_url, file_type, price_inr, original_price_inr, is_active: true
         }]);
         if (error) throw error;
@@ -634,40 +664,45 @@
     }
 
     async function adminUpdateNoteLink(id, currentUrl) {
+      const client = getClientSafe();
       const val = prompt('Naya Google Drive Link ya File URL paste karein:', currentUrl);
       if (val === null || val.trim() === '') return;
-      await supabaseClient.from('study_notes').update({ file_url: val.trim() }).eq('id', id);
+      await client.from('study_notes').update({ file_url: val.trim() }).eq('id', id);
       alert('✅ File Link updated!');
       loadNotesAndCms();
     }
 
     async function adminUpdateNotePrice(id, currentPrice) {
+      const client = getClientSafe();
       const val = prompt(`Naya Selling Price ₹ daalein (Free karne ke liye 0 likhein):`, currentPrice);
       if (val === null || val.trim() === '') return;
       const newPrice = Math.max(0, parseFloat(val) || 0);
-      await supabaseClient.from('study_notes').update({ price_inr: newPrice }).eq('id', id);
+      await client.from('study_notes').update({ price_inr: newPrice }).eq('id', id);
       loadNotesAndCms();
     }
 
     async function adminToggleNoteActive(id, state) {
-      await supabaseClient.from('study_notes').update({ is_active: state }).eq('id', id);
+      const client = getClientSafe();
+      await client.from('study_notes').update({ is_active: state }).eq('id', id);
       loadNotesAndCms();
     }
 
     async function adminDeleteNote(id) {
+      const client = getClientSafe();
       if (!confirm('Kya aap is note ko permanently delete karna chahte hain?')) return;
-      await supabaseClient.from('study_notes').delete().eq('id', id);
+      await client.from('study_notes').delete().eq('id', id);
       loadNotesAndCms();
     }
 
     async function adminCreateCoupon() {
+      const client = getClientSafe();
       const code = document.getElementById('admCouponCode').value.trim().toUpperCase();
       const discount_percent = parseInt(document.getElementById('admCouponPct').value, 10);
       const max_uses = parseInt(document.getElementById('admCouponMax').value, 10) || 100;
       if (!code || !discount_percent || discount_percent < 1 || discount_percent > 100) {
         return alert('Sahi Coupon Code aur 1 se 100 ke beech Discount % daalein.');
       }
-      const { error } = await supabaseClient.from('note_coupons').insert([{ code, discount_percent, max_uses, is_active: true }]);
+      const { error } = await client.from('note_coupons').insert([{ code, discount_percent, max_uses, is_active: true }]);
       if (error) return alert('❌ ' + error.message);
       document.getElementById('admCouponCode').value = '';
       document.getElementById('admCouponPct').value = '';
@@ -675,24 +710,28 @@
     }
 
     async function adminToggleCoupon(id, state) {
-      await supabaseClient.from('note_coupons').update({ is_active: state }).eq('id', id);
+      const client = getClientSafe();
+      await client.from('note_coupons').update({ is_active: state }).eq('id', id);
       loadNotesAndCms();
     }
 
     async function adminDeleteCoupon(id) {
-      await supabaseClient.from('note_coupons').delete().eq('id', id);
+      const client = getClientSafe();
+      await client.from('note_coupons').delete().eq('id', id);
       loadNotesAndCms();
     }
 
     async function adminApprovePurchase(id, status) {
-      await supabaseClient.from('note_purchases').update({ status }).eq('id', id);
+      const client = getClientSafe();
+      await client.from('note_purchases').update({ status }).eq('id', id);
       loadNotesAndCms();
     }
 
     async function adminAddSection() {
+      const client = getClientSafe();
       const title = document.getElementById('admSecTitle').value.trim();
       if (!title) return alert('Section title required!');
-      await supabaseClient.from('dynamic_sections').insert([{
+      await client.from('dynamic_sections').insert([{
         badge_text: document.getElementById('admSecBadge').value.trim(),
         title,
         description: document.getElementById('admSecDesc').value.trim(),
@@ -707,7 +746,8 @@
     }
 
     async function adminDeleteSection(id) {
-      await supabaseClient.from('dynamic_sections').delete().eq('id', id);
+      const client = getClientSafe();
+      await client.from('dynamic_sections').delete().eq('id', id);
       loadNotesAndCms();
     }
 
@@ -792,8 +832,9 @@
     }
 
     async function logSessionAttendance(passCode, method) {
+      const client = getClientSafe();
       const sessionLabel = document.getElementById('sessionLabelInput').value.trim();
-      const { data, error } = await supabaseClient.rpc('record_session_attendance', {
+      const { data, error } = await client.rpc('record_session_attendance', {
         p_pass_code: passCode,
         p_session_label: sessionLabel,
         p_method: method
@@ -860,6 +901,7 @@
 
     document.getElementById('addWorkshopForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const client = getClientSafe();
       const msg = document.getElementById('wAddMsg');
       msg.style.color = '#1d4ed8';
       msg.textContent = 'Publishing workshop...';
@@ -873,7 +915,7 @@
           partnerLogo = await fileToDataURL(fileInput.files[0]);
         }
 
-        const { error } = await supabaseClient.from('workshops_catalog').insert([{
+        const { error } = await client.from('workshops_catalog').insert([{
           title,
           slug,
           category: document.getElementById('wCategory').value.trim(),
@@ -903,7 +945,8 @@
 
     document.getElementById('noticeForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      await supabaseClient.from('site_notices').insert([{
+      const client = getClientSafe();
+      await client.from('site_notices').insert([{
         message: document.getElementById('nText').value.trim(),
         cta_text: document.getElementById('nCtaText').value.trim() || 'Explore →',
         cta_link: 'portal.html',
@@ -914,28 +957,32 @@
     });
 
     async function toggleNotice(id, state) {
-      await supabaseClient.from('site_notices').update({ is_active: state }).eq('id', id);
+      const client = getClientSafe();
+      await client.from('site_notices').update({ is_active: state }).eq('id', id);
       refreshAll();
     }
 
     async function deleteNotice(id) {
-      await supabaseClient.from('site_notices').delete().eq('id', id);
+      const client = getClientSafe();
+      await client.from('site_notices').delete().eq('id', id);
       refreshAll();
     }
 
     async function savePlatformLogo() {
+      const client = getClientSafe();
       let url = document.getElementById('platformLogoUrlInput').value.trim();
       const fileInput = document.getElementById('platformLogoFile');
       if (fileInput.files && fileInput.files[0]) {
         url = await fileToDataURL(fileInput.files[0]);
       }
-      await supabaseClient.from('brand_settings').upsert([{ id: 'default', platform_logo_url: url, updated_at: new Date().toISOString() }]);
+      await client.from('brand_settings').upsert([{ id: 'default', platform_logo_url: url, updated_at: new Date().toISOString() }]);
       alert('✅ RahiTech Platform Logo updated!');
       refreshAll();
     }
 
     async function updateWorkshopMeta(id) {
-      await supabaseClient.from('workshops_catalog').update({
+      const client = getClientSafe();
+      await client.from('workshops_catalog').update({
         event_schedule: document.getElementById('sched_' + id).value.trim(),
         mentors: document.getElementById('ment_' + id).value.trim(),
         session_agenda: document.getElementById('agnd_' + id).value.trim(),
@@ -949,596 +996,13 @@
     }
 
     async function deleteWorkshop(id) {
+      const client = getClientSafe();
       if (!confirm('Delete this workshop from catalog?')) return;
-      await supabaseClient.from('workshops_catalog').delete().eq('id', id);
+      await client.from('workshops_catalog').delete().eq('id', id);
       refreshAll();
     }
 
     window.addEventListener('DOMContentLoaded', init);
   </script>
-</body>
-</html>
-```[cite: 16]
-
----
-
-### 2. Updated `app.html` (Mint-Teal Light Grading)
-
-```html
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <meta name="description" content="Download RahiTech.in Official Android App — Live Workshops, QR Passes, Certificates, Study Notes & PrinceSmartAI." />
-  <title>Download RahiTech Official Android App | RahiTech.in</title>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#059669" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
-  <link rel="stylesheet" href="style.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <style>
-    .app-download-hero {
-      background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
-      border: 1px solid #a7f3d0;
-      border-radius: 20px;
-      padding: 36px 28px;
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 28px;
-      align-items: center;
-      margin-top: 10px;
-      box-shadow: 0 12px 28px rgba(5, 150, 105, 0.08);
-    }
-    .apk-spec-box {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 20px;
-    }
-    .apk-spec-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 9px 0;
-      border-bottom: 1px solid #e2e8f0;
-      font-size: 0.9rem;
-    }
-    .apk-spec-row:last-child { border-bottom: none; }
-    .step-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: #059669;
-      color: #fff;
-      font-weight: 800;
-      font-size: 0.85rem;
-      margin-right: 8px;
-    }
-    @media (max-width: 860px) {
-      .app-download-hero { grid-template-columns: 1fr; padding: 24px 18px; }
-    }
-  </style>
-</head>
-<body>
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="index.html" class="brand">
-        <span class="brand-icon">RT</span>
-        <span class="brand-text">Rahi<span>Tech</span><small>.in</small></span>
-      </a>
-
-      <nav class="nav-menu" id="navMenu">
-        <a href="index.html" class="nav-link">Home</a>
-        <a href="genai.html" class="nav-link">Gen AI</a>
-        <a href="workshops.html" class="nav-link">Workshops</a>
-        <a href="notes.html" class="nav-link" style="color:#d97706;font-weight:700;">📚 Buy Notes</a>
-        <a href="app.html" class="nav-link active" style="color:#059669;font-weight:700;">📲 Official App</a>
-        <a href="cybersecurity.html" class="nav-link">Cybersecurity</a>
-        <a href="webdev.html" class="nav-link">Web Dev</a>
-        <a href="portal.html" class="nav-link nav-login-pill">🔐 Login / Portal</a>
-      </nav>
-
-      <div class="nav-actions">
-        <a href="./rahitech-official.apk" download="rahitech-official.apk" class="btn btn-primary btn-sm" style="background:#059669;">
-          ⬇️ Download APK
-        </a>
-        <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
-      </div>
-    </div>
-  </header>
-
-  <section class="sub-hero" style="background:linear-gradient(180deg,#ecfdf5 0%,#f8fafc 100%) !important;">
-    <div class="container">
-      <div class="breadcrumb"><a href="index.html">rahitech.in</a> / official-app</div>
-      <h1>RahiTech <span class="gradient-text">Official Android App</span></h1>
-      <p>Access Live Workshops, Multi-Session QR Entry Passes, Verified Certificates, Study Notes Vault &amp; PrinceSmartAI in one fast mobile app.</p>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <div class="app-download-hero">
-        <div>
-          <span class="pill-badge" style="margin-bottom:12px;background:#d1fae5;border-color:#6ee7b7;color:#047857;">
-            <span class="pulse-dot"></span> VERIFIED OFFICIAL BUILD • ANDROID 8.0+
-          </span>
-          <h2 style="font-size:1.85rem;margin-bottom:10px;color:#0f172a;">Install RahiTech.in on Your Phone</h2>
-          <p style="color:#475569;margin-bottom:22px;">
-            No browser clutter—get one-tap access to your Student Dashboard, instant UPI Study Notes unlock, workshop attendance QR codes, and AI tools.
-          </p>
-
-          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
-            <a href="./rahitech-official.apk" download="rahitech-official.apk" class="btn btn-primary" style="background:linear-gradient(135deg,#059669,#2563eb);padding:14px 26px;font-size:1rem;">
-              ⬇️ Download Official APK Now
-            </a>
-            <a href="portal.html" class="btn btn-outline">
-              🔐 Open Web Portal →
-            </a>
-          </div>
-          <p style="font-size:0.82rem;color:#475569;">
-            🔒 Safe &amp; Signed Package • Direct from <strong>rahitech.in</strong>
-          </p>
-        </div>
-
-        <div class="apk-spec-box">
-          <h3 style="margin-bottom:12px;font-size:1.05rem;color:#047857;">📦 App Specifications</h3>
-          <div class="apk-spec-row"><span style="color:#475569;">App Name</span><strong>RahiTech.in</strong></div>
-          <div class="apk-spec-row"><span style="color:#475569;">Release Version</span><strong>v3.0 (Latest)</strong></div>
-          <div class="apk-spec-row"><span style="color:#475569;">Platform</span><strong>Android (APK)</strong></div>
-          <div class="apk-spec-row"><span style="color:#475569;">Publisher</span><strong>Prince Kumar (Prince Rahi)</strong></div>
-          <div class="apk-spec-row"><span style="color:#475569;">Features</span><strong>QR Pass, Notes, AI, Certs</strong></div>
-        </div>
-      </div>
-
-      <div class="two-col" style="margin-top:36px;">
-        <div class="info-panel" style="border-top:4px solid #059669;">
-          <h3>📲 How to Install APK on Android</h3>
-          <div style="display:flex;flex-direction:column;gap:14px;margin-top:14px;font-size:0.93rem;color:#475569;">
-            <div><span class="step-badge">1</span> Click on <strong>Download Official APK Now</strong> above to save <code>rahitech-official.apk</code>.</div>
-            <div><span class="step-badge">2</span> Open your browser's <strong>Downloads</strong> folder and tap on the APK file.</div>
-            <div><span class="step-badge">3</span> If Android asks for permission, tap <strong>Settings → Allow from this source</strong>.</div>
-            <div><span class="step-badge">4</span> Tap <strong>Install</strong> and log in with your Student or Admin email.</div>
-          </div>
-        </div>
-
-        <div class="info-panel" style="border-top:4px solid #2563eb;">
-          <h3>⚡ What's Inside the Official App</h3>
-          <ul class="clean-list" style="margin-top:14px;">
-            <li><strong>Instant QR Entry Passes:</strong> Show your workshop QR pass directly at check-in.</li>
-            <li><strong>Premium Notes Store:</strong> Unlock 387-page Ethical Hacking &amp; BCA/B.Tech PDFs via UPI.</li>
-            <li><strong>Verified Certificates:</strong> Download &amp; verify RahiTech certificates anytime.</li>
-            <li><strong>PrinceSmartAI Integration:</strong> Quick access to AI study &amp; coding assistants.</li>
-            <li><strong>Live Ticker &amp; Alerts:</strong> Never miss upcoming bootcamps or free waivers.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <footer class="footer">
-    <div class="container footer-bottom">
-      <p>© <span class="year-copy"></span> <strong>RahiTech.in</strong> — Owned by <strong>Prince Kumar (Prince Rahi)</strong>.</p>
-      <a href="index.html" class="dir-link">← Back to Main Hub</a>
-    </div>
-  </footer>
-  <script src="script.js"></script>
-</body>
-</html>
-```[cite: 17]
-
----
-
-### 3. Updated `cybersecurity.html` (Ice-Cyan & Teal Light Grading)
-
-```html
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cybersecurity &amp; Digital Forensics | RahiTech.in</title>
-  <link rel="stylesheet" href="style.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-</head>
-<body>
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="index.html" class="brand">
-        <span class="brand-icon">RT</span>
-        <span class="brand-text">Rahi<span>Tech</span><small>.in</small></span>
-      </a>
-      <nav class="nav-menu" id="navMenu">
-        <a href="index.html" class="nav-link">Home</a>
-        <a href="genai.html" class="nav-link">Gen AI</a>
-        <a href="workshops.html" class="nav-link">Workshops</a>
-        <a href="cybersecurity.html" class="nav-link active">Cybersecurity</a>
-        <a href="webdev.html" class="nav-link">Web Dev</a>
-        <a href="itsupport.html" class="nav-link">IT Support</a>
-        <a href="portfolio.html" class="nav-link">Portfolio</a>
-        <a href="portal.html" class="nav-link">Portal / Login</a>
-      </nav>
-      <div class="nav-actions">
-        <a href="index.html#contact" class="btn btn-primary btn-sm" style="background:#0284c7;">Request Audit</a>
-        <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
-      </div>
-    </div>
-  </header>
-
-  <section class="sub-hero" style="background:linear-gradient(180deg,#f0f9ff 0%,#f8fafc 100%) !important;">
-    <div class="container">
-      <div class="breadcrumb"><a href="index.html">rahitech.in</a> / cybersecurity</div>
-      <h1>Cybersecurity &amp; <span class="gradient-text">Digital Forensics</span></h1>
-      <p>Authorized application resilience testing, network traffic diagnostics, DNS/TLS security hardening, and server log forensics.</p>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container two-col">
-      <div class="info-panel" style="border-top:4px solid #0284c7;background:linear-gradient(180deg,#f0f9ff 0%,#ffffff 35%) !important;">
-        <span class="section-kicker" style="color:#0369a1;">PRACTICAL LABS &amp; RESEARCH</span>
-        <h3>Network &amp; Protocol Diagnostics</h3>
-        <ul class="clean-list">
-          <li>IP Addressing, Subnetting, NAT/CGNAT &amp; Traceroute Path Analysis</li>
-          <li>DNS Record Hardening (SPF, DKIM, DMARC, DNSSEC)</li>
-          <li>TCP/UDP Port Auditing &amp; HTTP/HTTPS Header Security</li>
-          <li>Linux Server Log Forensics &amp; Anomaly Detection</li>
-        </ul>
-      </div>
-
-      <div class="info-panel" style="border-top:4px solid #059669;background:linear-gradient(180deg,#ecfdf5 0%,#ffffff 35%) !important;">
-        <span class="section-kicker" style="color:#047857;">AUTHORIZED QA &amp; RESILIENCE</span>
-        <h3>Application Security Testing</h3>
-        <ul class="clean-list">
-          <li>Authorized QA &amp; Resilience Assessments (NOC-backed workflows)</li>
-          <li>Authentication &amp; API Endpoint Security Validation</li>
-          <li>SSL/TLS Certificate &amp; CDN Protection Setup</li>
-          <li>Data Privacy &amp; Breach Monitoring Best Practices</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <footer class="footer">
-    <div class="container footer-bottom">
-      <p>© <span class="year-copy"></span> <strong>RahiTech.in</strong> — Owned by <strong>Prince Kumar (Prince Rahi)</strong>.</p>
-      <a href="index.html" class="dir-link">← Back to Main Hub</a>
-    </div>
-  </footer>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="backend-config.js"></script>
-  <script src="script.js"></script>
-</body>
-</html>
-```[cite: 18]
-
----
-
-### 4. Updated `workshops.html` (Warm Indigo & Amber Light Grading)
-
-```html
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Live Tech Workshops &amp; Bootcamps | RahiTech.in</title>
-  <link rel="stylesheet" href="style.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <style>
-    @keyframes wsBlink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.45; }
-    }
-    .ws-notes-promo {
-      background: linear-gradient(135deg, #fffbeb 0%, #eff6ff 100%);
-      border: 2px dashed #d97706;
-      border-radius: 18px;
-      padding: 24px;
-      margin: 10px auto 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-      color: #0f172a;
-    }
-  </style>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1721967783904006"
-     crossorigin="anonymous"></script>
-</head>
-<body>
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="index.html" class="brand">
-        <span class="brand-icon">RT</span>
-        <span class="brand-text">Rahi<span>Tech</span><small>.in</small></span>
-      </a>
-      <nav class="nav-menu" id="navMenu">
-        <a href="index.html" class="nav-link">Home</a>
-        <a href="genai.html" class="nav-link">Gen AI</a>
-        <a href="workshops.html" class="nav-link active">Workshops</a>
-        <a href="notes.html" class="nav-link" style="color:#d97706;font-weight:700;">📚 Buy Notes</a>
-        <a href="cybersecurity.html" class="nav-link">Cybersecurity</a>
-        <a href="webdev.html" class="nav-link">Web Dev</a>
-        <a href="itsupport.html" class="nav-link">IT Support</a>
-        <a href="portfolio.html" class="nav-link">Portfolio</a>
-        <a href="portal.html" class="nav-link nav-login-pill">🔐 Login / Portal</a>
-      </nav>
-      <div class="nav-actions">
-        <a href="portal.html" class="btn btn-primary btn-sm">Get Free Pass</a>
-        <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
-      </div>
-    </div>
-  </header>
-
-  <section class="sub-hero" style="background:linear-gradient(180deg,#eef2ff 0%,#f8fafc 100%) !important;">
-    <div class="container">
-      <div class="breadcrumb"><a href="index.html">rahitech.in</a> / live-workshops</div>
-      <h1>Hands-On <span class="gradient-text">Live Tech Workshops</span></h1>
-      <p>Practical, project-driven live training sessions with industry mentors, QR attendance passes, and verified certificates.</p>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-kicker">LIVE &amp; UPCOMING SESSIONS</span>
-        <h2>Active Bootcamps, Mentors &amp; Agenda</h2>
-        <p>Updated directly from RahiTech Admin Control Center. Enroll for ₹0 to generate your QR Attendance Pass.</p>
-      </div>
-
-      <div id="liveWorkshopsGrid" class="directory-grid">
-        <div class="dir-card featured-dir">
-          <div class="dir-head"><span class="dir-icon">🤖</span><span class="dir-status live">OPEN</span></div>
-          <h3>Gen AI &amp; Groq API Bootcamp</h3>
-          <div class="workshop-meta"><span>Mode: Live Online</span><span>•</span><span>Certificate Included</span></div>
-          <p>Build your own AI assistant from scratch using Python, LangChain, Groq API, and deploy it live on the web.</p>
-          <a href="portal.html" class="dir-link">Reserve Free Seat in Portal →</a>
-        </div>
-
-        <div class="dir-card" style="border-top:3px solid #0284c7;">
-          <div class="dir-head"><span class="dir-icon">🛡️</span><span class="dir-status active">UPCOMING</span></div>
-          <h3>Cybersecurity &amp; Network Labs</h3>
-          <div class="workshop-meta"><span>Mode: Live Lab</span><span>•</span><span>Hands-On</span></div>
-          <p>Master IP routing, DNS analysis, HTTP/HTTPS inspection, Linux CLI, and server log forensics.</p>
-          <a href="portal.html" class="dir-link">Reserve Free Seat in Portal →</a>
-        </div>
-
-        <div class="dir-card" style="border-top:3px solid #059669;">
-          <div class="dir-head"><span class="dir-icon">🌐</span><span class="dir-status active">UPCOMING</span></div>
-          <h3>Full-Stack &amp; Cloud Hosting</h3>
-          <div class="workshop-meta"><span>Mode: Live Online</span><span>•</span><span>Beginner Friendly</span></div>
-          <p>Learn HTML/CSS/JS, GitHub workflows, custom domain DNS setup, and zero-cost cloud deployment.</p>
-          <a href="portal.html" class="dir-link">Reserve Free Seat in Portal →</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" style="padding-top:0;">
-    <div class="container">
-      <div class="ws-notes-promo">
-        <div style="flex:1; min-width:240px;">
-          <span style="background:#d97706;color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;animation:wsBlink 1.1s infinite;display:inline-block;">
-            ⚡ WORKSHOP &amp; EXAM SPECIAL VAULT
-          </span>
-          <h3 style="margin:10px 0 6px;color:#0f172a;">Need Complete Workshop Handbooks &amp; 387-Page HD Notes?</h3>
-          <p style="color:#475569; margin:0; font-size:0.92rem;">
-            Cybersecurity, Ethical Hacking, Python, Gen AI &amp; BCA/B.Tech PDFs unlocked instantly via Google Drive after UPI verification.
-          </p>
-        </div>
-        <a href="notes.html" class="btn btn-primary" style="background:linear-gradient(135deg,#d97706,#ea580c); border:none;">
-          🔓 Access Paid Notes Store →
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section id="register" class="section section-alt">
-    <div class="container" style="max-width:640px;">
-      <div class="section-header">
-        <span class="section-kicker">QUICK INQUIRY</span>
-        <h2>Request Custom College / Group Workshop</h2>
-        <p>Want RahiTech to host a live workshop or hackathon at your campus? Send a request below.</p>
-      </div>
-
-      <form class="contact-form live-web3-form" action="https://api.web3forms.com/submit" method="POST">
-        <input type="hidden" name="access_key" value="a86aae74-7819-407d-9b69-284f12f6affa" />
-        <input type="hidden" name="subject" value="New Workshop Inquiry - RahiTech.in" />
-        <input type="text" name="name" placeholder="Student / Coordinator Full Name" required />
-        <input type="email" name="email" placeholder="Email Address" required />
-        <input type="tel" name="phone" placeholder="WhatsApp Number (Optional)" />
-        <select name="workshop" required>
-          <option value="" disabled selected>Choose Workshop Track</option>
-          <option value="Gen AI & Groq API Bootcamp">Gen AI &amp; Groq API Bootcamp</option>
-          <option value="Cybersecurity & Network Labs">Cybersecurity &amp; Network Labs</option>
-          <option value="Full-Stack & Cloud Hosting">Full-Stack &amp; Cloud Hosting</option>
-        </select>
-        <button type="submit" class="btn btn-primary btn-full">Submit Request →</button>
-        <p class="form-feedback"></p>
-      </form>
-    </div>
-  </section>
-
-  <footer class="footer">
-    <div class="container footer-bottom">
-      <p>© <span class="year-copy"></span> <strong>RahiTech.in</strong> — Owned by <strong>Prince Kumar (Prince Rahi)</strong>.</p>
-      <a href="index.html" class="dir-link">← Back to Main Hub</a>
-    </div>
-  </footer>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="backend-config.js"></script>
-  <script src="script.js"></script>
-</body>
-</html>
-```[cite: 19]
-
----
-
-### 5. Updated `webdev.html` (Sky Blue, Indigo & Emerald Light Grading)
-
-```html
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Full-Stack Web Development | RahiTech.in</title>
-  <link rel="stylesheet" href="style.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-</head>
-<body>
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="index.html" class="brand">
-        <span class="brand-icon">RT</span>
-        <span class="brand-text">Rahi<span>Tech</span><small>.in</small></span>
-      </a>
-      <nav class="nav-menu" id="navMenu">
-        <a href="index.html" class="nav-link">Home</a>
-        <a href="genai.html" class="nav-link">Gen AI</a>
-        <a href="workshops.html" class="nav-link">Workshops</a>
-        <a href="cybersecurity.html" class="nav-link">Cybersecurity</a>
-        <a href="webdev.html" class="nav-link active">Web Dev</a>
-        <a href="itsupport.html" class="nav-link">IT Support</a>
-        <a href="portfolio.html" class="nav-link">Portfolio</a>
-        <a href="portal.html" class="nav-link">Portal / Login</a>
-      </nav>
-      <div class="nav-actions">
-        <a href="index.html#contact" class="btn btn-primary btn-sm">Start a Project</a>
-        <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
-      </div>
-    </div>
-  </header>
-
-  <section class="sub-hero" style="background:linear-gradient(180deg,#eff6ff 0%,#f8fafc 100%) !important;">
-    <div class="container">
-      <div class="breadcrumb"><a href="index.html">rahitech.in</a> / web-development</div>
-      <h1>Full-Stack <span class="gradient-text">Web Engineering</span></h1>
-      <p>Fast, responsive, SEO-ready websites and scalable backend APIs built with modern Python, Node.js, and PHP architectures.</p>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container stack-grid">
-      <div class="stack-card" style="border-top:4px solid #2563eb;background:linear-gradient(180deg,#eff6ff 0%,#ffffff 35%) !important;">
-        <div class="stack-lang" style="color:#1d4ed8;">FRONTEND UI/UX</div>
-        <h3>Modern Web Interfaces</h3>
-        <p>Responsive HTML5, CSS3, Modern JavaScript, and React interfaces with clean light UI and fast Core Web Vitals scores.</p>
-      </div>
-      <div class="stack-card" style="border-top:4px solid #0284c7;background:linear-gradient(180deg,#f0f9ff 0%,#ffffff 35%) !important;">
-        <div class="stack-lang" style="color:#0369a1;">BACKEND &amp; APIS</div>
-        <h3>Scalable Server Logic</h3>
-        <p>RESTful &amp; async APIs built with FastAPI, Django, Node.js (Express/NestJS), and PHP (Laravel/Symfony).</p>
-      </div>
-      <div class="stack-card" style="border-top:4px solid #059669;background:linear-gradient(180deg,#ecfdf5 0%,#ffffff 35%) !important;">
-        <div class="stack-lang" style="color:#047857;">CLOUD &amp; DATABASES</div>
-        <h3>Supabase &amp; CI/CD</h3>
-        <p>PostgreSQL databases, GitHub authentication, custom domain DNS routing, and zero-downtime cloud deployments.</p>
-      </div>
-    </div>
-  </section>
-
-  <footer class="footer">
-    <div class="container footer-bottom">
-      <p>© <span class="year-copy"></span> <strong>RahiTech.in</strong> — Owned by <strong>Prince Kumar (Prince Rahi)</strong>.</p>
-      <a href="index.html" class="dir-link">← Back to Main Hub</a>
-    </div>
-  </footer>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="backend-config.js"></script>
-  <script src="script.js"></script>
-</body>
-</html>
-```[cite: 20]
-
----
-
-### 6. Updated `genai.html` (Soft Violet & Teal Light Grading)
-
-```html
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generative AI &amp; PrinceSmartAI | RahiTech.in</title>
-  <link rel="stylesheet" href="style.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-</head>
-<body>
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="index.html" class="brand">
-        <span class="brand-icon">RT</span>
-        <span class="brand-text">Rahi<span>Tech</span><small>.in</small></span>
-      </a>
-      <nav class="nav-menu" id="navMenu">
-        <a href="index.html" class="nav-link">Home</a>
-        <a href="genai.html" class="nav-link active">Gen AI</a>
-        <a href="workshops.html" class="nav-link">Workshops</a>
-        <a href="cybersecurity.html" class="nav-link">Cybersecurity</a>
-        <a href="webdev.html" class="nav-link">Web Dev</a>
-        <a href="itsupport.html" class="nav-link">IT Support</a>
-        <a href="portfolio.html" class="nav-link">Portfolio</a>
-      </nav>
-      <div class="nav-actions">
-        <a href="https://ai.rahitech.in/" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="background:#7c3aed;">Launch AI ↗</a>
-        <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
-      </div>
-    </div>
-  </header>
-
-  <section class="sub-hero" style="background:linear-gradient(180deg,#f5f3ff 0%,#f8fafc 100%) !important;">
-    <div class="container">
-      <div class="breadcrumb"><a href="index.html">rahitech.in</a> / gen-ai</div>
-      <h1>Generative AI &amp; <span class="gradient-text">LLM Engineering</span></h1>
-      <p>Custom AI assistants, ultra-fast Groq &amp; LangChain pipelines, and intelligent automation tools engineered under RahiTech.</p>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container two-col">
-      <div class="info-panel" style="border-top:4px solid #7c3aed;background:linear-gradient(180deg,#f5f3ff 0%,#ffffff 35%) !important;">
-        <span class="section-kicker" style="color:#6d28d9;">FLAGSHIP APPLICATION</span>
-        <h3>PrinceSmartAI Assistant</h3>
-        <p style="color:#475569; margin-bottom:16px;">
-          Our live conversational AI web platform designed for instant coding help, grammar &amp; text refinement, and smart productivity.
-        </p>
-        <ul class="clean-list" style="margin-bottom:22px;">
-          <li>High-speed LLM inference architecture</li>
-          <li>Clean, distraction-free web interface</li>
-          <li>Accessible directly on web &amp; mobile browsers</li>
-        </ul>
-        <a href="https://ai.rahitech.in/" target="_blank" rel="noopener" class="btn btn-primary" style="background:#7c3aed;">
-          Open PrinceSmartAI Live ↗
-        </a>
-      </div>
-
-      <div class="info-panel" style="border-top:4px solid #059669;background:linear-gradient(180deg,#ecfdf5 0%,#ffffff 35%) !important;">
-        <span class="section-kicker" style="color:#047857;">AI CAPABILITIES &amp; STACK</span>
-        <h3>What We Build with Gen AI</h3>
-        <ul class="clean-list">
-          <li>Custom Domain Chatbots using Python, LangChain &amp; Groq API</li>
-          <li>Automated Grammar, Summarization &amp; Educational Lookup Tools</li>
-          <li>FastAPI REST endpoints for real-time AI streaming</li>
-          <li>Prompt Engineering &amp; RAG (Retrieval-Augmented Generation) workflows</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <footer class="footer">
-    <div class="container footer-bottom">
-      <p>© <span class="year-copy"></span> <strong>RahiTech.in</strong> — Owned by <strong>Prince Kumar (Prince Rahi)</strong>.</p>
-      <a href="index.html" class="dir-link">← Back to Main Hub</a>
-    </div>
-  </footer>
-  <script src="script.js"></script>
 </body>
 </html>
