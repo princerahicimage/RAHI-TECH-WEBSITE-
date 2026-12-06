@@ -38,7 +38,6 @@
 
     .container { max-width: 1280px; margin: 0 auto; padding: 1.25rem 1rem 4rem; width: 100%; }
 
-    /* KPI Stats */
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem; }
     .stat { background: #ffffff; border: 1px solid var(--border); border-radius: 14px; padding: 1rem; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); }
     .stat span { font-size: 0.78rem; color: var(--muted); display: block; font-weight: 600; }
@@ -67,7 +66,6 @@
     }
     .card h2 { font-size: 1.04rem; margin-bottom: 0.85rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; color: #0f172a; }
 
-    /* Section-Wise Color Grading */
     .card-scanner { border-left: 4px solid #059669; background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 28%); }
     .card-workshop { border-left: 4px solid #2563eb; background: linear-gradient(180deg, #eff6ff 0%, #ffffff 28%); }
     .card-notes { border-left: 4px solid #d97706; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 20%); }
@@ -149,6 +147,28 @@
     .sub-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.95rem; margin-bottom: 0.95rem; }
     .sub-box h3 { font-size: 0.92rem; color: #1d4ed8; margin-bottom: 0.65rem; }
 
+    /* Live CSS Banner Studio Preview */
+    .rt-banner-card {
+      border-radius: 16px;
+      padding: 18px 20px;
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    }
+    .theme-blue-emerald { background: linear-gradient(125deg, #1d4ed8 0%, #0284c7 55%, #059669 100%); }
+    .theme-amber-rose { background: linear-gradient(125deg, #b45309 0%, #d97706 55%, #e11d48 100%); }
+    .theme-indigo-cyan { background: linear-gradient(125deg, #4338ca 0%, #2563eb 55%, #0891b2 100%); }
+    .theme-slate-mint { background: linear-gradient(125deg, #0f172a 0%, #1e293b 55%, #059669 100%); }
+
+    .banner-people-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+    .banner-avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid #ffffff; background: #fff; }
+    .banner-sponsor-img { height: 32px; max-width: 110px; object-fit: contain; background: #ffffff; padding: 3px 7px; border-radius: 6px; }
+    .banner-poster-thumb { width: 120px; height: 76px; object-fit: cover; border-radius: 10px; border: 2px solid rgba(255,255,255,0.45); }
+
     @media (max-width: 600px) {
       .form-row-2, .form-row-3 { grid-template-columns: 1fr; }
       .topbar { padding: 0.75rem 0.85rem; }
@@ -180,6 +200,85 @@
         <div class="stat stat-violet"><span>Total Session Scans</span><strong id="sTotalScans">0</strong></div>
         <div class="stat stat-amber"><span>Issued Certificates</span><strong id="sCerts">0</strong></div>
         <div class="stat stat-sky"><span>Published Notes</span><strong id="sNotesCount">0</strong></div>
+      </div>
+
+      <!-- NEW: CSS WORKSHOP & BOOTCAMP BANNER STUDIO (ZERO AI, LOW DB STORAGE) -->
+      <div class="card card-brand">
+        <h2>🎨 CSS Workshop &amp; Bootcamp Banner Studio (No AI • Lightweight)</h2>
+        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.85rem;">
+          Sirf text enter karein aur zaroorat ho toh Mentor Photo, Sponsor Logo ya Poster attach karein (images automatically compress hokar kam storage leti hain). Publish karte hi <strong>Home, Workshops &amp; Portal</strong> par live dikhega.
+        </p>
+
+        <div class="grid-2" style="margin-bottom:0.75rem;">
+          <div style="display:flex; flex-direction:column; gap:0.55rem;">
+            <div class="form-row-2">
+              <input type="text" id="bBadge" class="input" value="🔥 LIVE BOOTCAMP" placeholder="Badge (e.g. 🔥 LIVE BOOTCAMP)" oninput="updateBannerPreview()" />
+              <select id="bTheme" onchange="updateBannerPreview()">
+                <option value="theme-blue-emerald">CSS Theme: Royal Blue → Emerald</option>
+                <option value="theme-amber-rose">CSS Theme: Amber → Rose</option>
+                <option value="theme-indigo-cyan">CSS Theme: Indigo → Cyan</option>
+                <option value="theme-slate-mint">CSS Theme: Dark Slate → Mint</option>
+              </select>
+            </div>
+            <input type="text" id="bTitle" class="input" placeholder="Banner Main Heading (e.g. Gen AI & Python Practical Bootcamp)" oninput="updateBannerPreview()" />
+            <input type="text" id="bSubtitle" class="input" placeholder="Short Subtitle (e.g. Build real projects + QR Attendance + Verified Certificate)" oninput="updateBannerPreview()" />
+            <div class="form-row-2">
+              <input type="text" id="bSchedule" class="input" placeholder="Date / Time (e.g. 12 Dec • 7:00 PM IST)" oninput="updateBannerPreview()" />
+              <input type="text" id="bMentorName" class="input" placeholder="Mentor Name (e.g. Prince Kumar)" oninput="updateBannerPreview()" />
+            </div>
+            <div class="form-row-2">
+              <input type="text" id="bCtaText" class="input" value="Enroll Free Now →" placeholder="Button Text" oninput="updateBannerPreview()" />
+              <input type="text" id="bCtaLink" class="input" value="workshops.html" placeholder="Target Page (workshops.html / portal.html)" oninput="updateBannerPreview()" />
+            </div>
+
+            <div class="sub-box" style="margin-bottom:0;">
+              <h3>Reference Media (Optional — Auto-Compressed)</h3>
+              <div class="form-row-2" style="margin-bottom:0.45rem;">
+                <div>
+                  <label style="font-size:0.74rem; color:var(--muted);">Mentor Photo</label>
+                  <input type="file" id="bMentorFile" accept="image/*" class="input" style="padding:0.35rem;" onchange="handleBannerImage(this, 'mentor')" />
+                </div>
+                <div>
+                  <label style="font-size:0.74rem; color:var(--muted);">Sponsor / Partner Logo</label>
+                  <input type="file" id="bSponsorFile" accept="image/*" class="input" style="padding:0.35rem;" onchange="handleBannerImage(this, 'sponsor')" />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <input type="text" id="bSponsorName" class="input" placeholder="Sponsor Name (Optional)" oninput="updateBannerPreview()" />
+                <div>
+                  <label style="font-size:0.74rem; color:var(--muted);">Event Poster Image</label>
+                  <input type="file" id="bPosterFile" accept="image/*" class="input" style="padding:0.35rem;" onchange="handleBannerImage(this, 'poster')" />
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-green" id="publishBannerBtn" onclick="publishPromoBanner()">🚀 Publish Banner Live</button>
+              <button type="button" class="btn btn-slate" onclick="clearBannerForm()">Clear</button>
+            </div>
+            <p id="bannerFeedback" style="font-size:0.82rem; font-weight:600;"></p>
+          </div>
+
+          <div class="sub-box" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <h3>Live CSS Banner Preview</h3>
+              <div id="liveBannerPreviewBox"></div>
+            </div>
+            <div style="margin-top:1rem;">
+              <h3>Active Banners on Website</h3>
+              <div id="activeBannersList"><span style="color:var(--muted); font-size:0.8rem;">Loading banners...</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEW: TRANSPARENT SUPPORT & QUERY TRACKER MANAGER -->
+      <div class="card card-ticker">
+        <h2>🎫 Support &amp; Query Live Tracking Manager</h2>
+        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.75rem;">
+          Users ke tickets yahan dekhein aur status / progress % / public note update karein—user ko turant live timeline dikhegi.
+        </p>
+        <div id="adminTicketsList"><span style="color:var(--muted); font-size:0.82rem;">Loading support tickets...</span></div>
       </div>
 
       <div class="grid-2">
@@ -415,46 +514,37 @@
         btn.disabled = true;
         btn.textContent = 'Logging out...';
       }
-
-      try {
-        await stopAdminScanner();
-      } catch (e) {}
-
+      try { await stopAdminScanner(); } catch (e) {}
       try {
         const client = getClientSafe();
-        if (client && client.auth) {
-          await client.auth.signOut({ scope: 'local' }).catch(() => {});
-        }
+        if (client && client.auth) await client.auth.signOut({ scope: 'local' }).catch(() => {});
       } catch (e) {}
-
       try {
         Object.keys(localStorage).forEach((k) => {
-          if (k.startsWith('sb-') && k.includes('auth-token')) {
-            localStorage.removeItem(k);
-          }
+          if (k.startsWith('sb-') && k.includes('auth-token')) localStorage.removeItem(k);
         });
         sessionStorage.clear();
       } catch (e) {}
-
       window.location.replace('portal.html');
     }
 
     let html5QrScanner = null;
     let allRegistrations = [];
+    let bannerMedia = { mentor: '', sponsor: '', poster: '' };
 
-    function fileToDataURL(file) {
+    // Compress image on client so DB storage stays very small
+    function compressImageToDataURL(file, maxWidth = 360, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
             const canvas = document.createElement('canvas');
-            const maxH = 120;
-            const scale = Math.min(1, maxH / img.height);
-            canvas.width = img.width * scale;
-            canvas.height = img.height * scale;
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
             canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/png'));
+            resolve(canvas.toDataURL('image/jpeg', quality));
           };
           img.src = e.target.result;
         };
@@ -463,7 +553,198 @@
       });
     }
 
+    async function handleBannerImage(input, kind) {
+      const file = input.files && input.files[0];
+      if (!file) {
+        bannerMedia[kind] = '';
+        updateBannerPreview();
+        return;
+      }
+      const dims = kind === 'poster' ? 480 : (kind === 'mentor' ? 160 : 180);
+      bannerMedia[kind] = await compressImageToDataURL(file, dims, 0.7);
+      updateBannerPreview();
+    }
+
+    function getBannerDraft() {
+      return {
+        badge_text: document.getElementById('bBadge').value.trim() || 'LIVE BOOTCAMP',
+        title: document.getElementById('bTitle').value.trim() || 'Upcoming Workshop & Bootcamp',
+        subtitle: document.getElementById('bSubtitle').value.trim() || 'Hands-on session with QR attendance & certificate.',
+        schedule_text: document.getElementById('bSchedule').value.trim(),
+        mentor_name: document.getElementById('bMentorName').value.trim(),
+        mentor_photo_url: bannerMedia.mentor,
+        sponsor_name: document.getElementById('bSponsorName').value.trim(),
+        sponsor_logo_url: bannerMedia.sponsor,
+        poster_url: bannerMedia.poster,
+        cta_text: document.getElementById('bCtaText').value.trim() || 'Enroll Now →',
+        cta_link: document.getElementById('bCtaLink').value.trim() || 'workshops.html',
+        theme_key: document.getElementById('bTheme').value
+      };
+    }
+
+    function buildBannerCardHTML(b, isPreview = false) {
+      const hasPeople = b.mentor_name || b.mentor_photo_url || b.sponsor_name || b.sponsor_logo_url;
+      return `
+        <div class="rt-banner-card ${b.theme_key || 'theme-blue-emerald'}">
+          <div style="flex:1; min-width:220px;">
+            <span style="display:inline-block; background:rgba(255,255,255,0.2); padding:3px 10px; border-radius:999px; font-size:0.72rem; font-weight:800;">
+              ${b.badge_text}
+            </span>
+            <h3 style="font-size:1.2rem; margin:8px 0 4px; color:#fff;">${b.title}</h3>
+            <p style="font-size:0.88rem; color:rgba(255,255,255,0.92); margin:0;">${b.subtitle}</p>
+            ${b.schedule_text ? `<div style="margin-top:6px; font-size:0.8rem; font-weight:700; color:#fef08a;">🕒 ${b.schedule_text}</div>` : ''}
+            ${hasPeople ? `
+              <div class="banner-people-row">
+                ${b.mentor_photo_url ? `<img src="${b.mentor_photo_url}" class="banner-avatar" alt="Mentor" />` : ''}
+                ${b.mentor_name ? `<span style="font-size:0.8rem; font-weight:700;">👨‍🏫 ${b.mentor_name}</span>` : ''}
+                ${b.sponsor_logo_url ? `<img src="${b.sponsor_logo_url}" class="banner-sponsor-img" alt="Sponsor" />` : ''}
+                ${b.sponsor_name ? `<span style="font-size:0.78rem; font-weight:600; background:rgba(0,0,0,0.22); padding:2px 8px; border-radius:6px;">🤝 ${b.sponsor_name}</span>` : ''}
+              </div>
+            ` : ''}
+          </div>
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            ${b.poster_url ? `<img src="${b.poster_url}" class="banner-poster-thumb" alt="Poster" />` : ''}
+            <a href="${isPreview ? 'javascript:void(0)' : (b.cta_link || 'workshops.html')}" class="btn" style="background:#ffffff; color:#0f172a; text-decoration:none;">
+              ${b.cta_text || 'Explore →'}
+            </a>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateBannerPreview() {
+      const box = document.getElementById('liveBannerPreviewBox');
+      if (box) box.innerHTML = buildBannerCardHTML(getBannerDraft(), true);
+    }
+
+    function clearBannerForm() {
+      document.getElementById('bTitle').value = '';
+      document.getElementById('bSubtitle').value = '';
+      document.getElementById('bSchedule').value = '';
+      document.getElementById('bMentorName').value = '';
+      document.getElementById('bSponsorName').value = '';
+      if (document.getElementById('bMentorFile')) document.getElementById('bMentorFile').value = '';
+      if (document.getElementById('bSponsorFile')) document.getElementById('bSponsorFile').value = '';
+      if (document.getElementById('bPosterFile')) document.getElementById('bPosterFile').value = '';
+      bannerMedia = { mentor: '', sponsor: '', poster: '' };
+      updateBannerPreview();
+    }
+
+    async function publishPromoBanner() {
+      const client = getClientSafe();
+      const fb = document.getElementById('bannerFeedback');
+      const btn = document.getElementById('publishBannerBtn');
+      const draft = getBannerDraft();
+
+      if (!document.getElementById('bTitle').value.trim()) {
+        fb.style.color = '#dc2626';
+        fb.textContent = '❌ Kripya Banner Heading likhein.';
+        return;
+      }
+
+      btn.disabled = true;
+      fb.style.color = '#1d4ed8';
+      fb.textContent = 'Publishing banner...';
+
+      try {
+        const { error } = await client.from('promo_banners').insert([{ ...draft, is_active: true }]);
+        if (error) throw error;
+        fb.style.color = '#047857';
+        fb.textContent = '✅ Banner live ho gaya! Home, Workshops & Portal par dikhne laga hai.';
+        clearBannerForm();
+        loadBannersAndTickets();
+      } catch (err) {
+        fb.style.color = '#dc2626';
+        fb.textContent = '❌ ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deletePromoBanner(id) {
+      const client = getClientSafe();
+      if (!confirm('Is banner ko delete karein?')) return;
+      await client.from('promo_banners').delete().eq('id', id);
+      loadBannersAndTickets();
+    }
+
+    async function loadBannersAndTickets() {
+      const client = getClientSafe();
+
+      const { data: banners } = await client.from('promo_banners').select('*').order('created_at', { ascending: false });
+      document.getElementById('activeBannersList').innerHTML = (banners || []).map(b => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.5rem 0; border-bottom:1px solid var(--border); flex-wrap:wrap;">
+          <span style="font-size:0.83rem;"><strong>${b.title}</strong> ${b.schedule_text ? `<span style="color:var(--muted);">(${b.schedule_text})</span>` : ''}</span>
+          <button class="btn btn-red btn-sm" onclick="deletePromoBanner('${b.id}')">Delete</button>
+        </div>
+      `).join('') || '<span style="color:var(--muted); font-size:0.8rem;">Koi active banner nahi hai.</span>';
+
+      const { data: tickets } = await client.from('support_tickets').select('*').order('created_at', { ascending: false }).limit(40);
+      document.getElementById('adminTicketsList').innerHTML = (tickets || []).map(t => `
+        <div class="sub-box" style="margin-bottom:0.75rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.45rem;">
+            <div>
+              <span class="session-pill">${t.ticket_code}</span>
+              <strong>${t.subject}</strong>
+              <span style="font-size:0.78rem; color:var(--muted);">• ${t.full_name} (${t.email}) • ${t.category}</span>
+            </div>
+            <span class="badge ${t.status === 'Resolved' ? 'present' : 'pending'}">${t.status} (${t.progress_percent}%)</span>
+          </div>
+          <p style="font-size:0.83rem; color:#334155; margin-bottom:0.55rem;">${t.description}</p>
+          <div class="form-row-3">
+            <select id="tStatus_${t.id}" onchange="syncProgressPreset('${t.id}')">
+              <option value="Submitted" ${t.status === 'Submitted' ? 'selected' : ''}>Submitted (25%)</option>
+              <option value="Under Review" ${t.status === 'Under Review' ? 'selected' : ''}>Under Review (50%)</option>
+              <option value="In Progress" ${t.status === 'In Progress' ? 'selected' : ''}>In Progress (75%)</option>
+              <option value="Resolved" ${t.status === 'Resolved' ? 'selected' : ''}>Resolved (100%)</option>
+            </select>
+            <input type="number" id="tProg_${t.id}" class="input" min="0" max="100" value="${t.progress_percent}" placeholder="Progress %" />
+            <button type="button" class="btn btn-green btn-sm" onclick="updateSupportTicket('${t.id}')">Update Live Status</button>
+          </div>
+          <input type="text" id="tNote_${t.id}" class="input" style="margin-top:0.45rem;" value="${(t.admin_note || '').replace(/"/g, '&quot;')}" placeholder="Public progress update message for user..." />
+        </div>
+      `).join('') || '<span style="color:var(--muted); font-size:0.82rem;">Abhi koi support ticket nahi aaya hai.</span>';
+    }
+
+    function syncProgressPreset(id) {
+      const st = document.getElementById('tStatus_' + id).value;
+      const inp = document.getElementById('tProg_' + id);
+      if (st === 'Submitted') inp.value = 25;
+      if (st === 'Under Review') inp.value = 50;
+      if (st === 'In Progress') inp.value = 75;
+      if (st === 'Resolved') inp.value = 100;
+    }
+
+    async function updateSupportTicket(id) {
+      const client = getClientSafe();
+      const status = document.getElementById('tStatus_' + id).value;
+      const progress_percent = Math.max(0, Math.min(100, parseInt(document.getElementById('tProg_' + id).value, 10) || 0));
+      const admin_note = document.getElementById('tNote_' + id).value.trim();
+
+      const { data: existing } = await client.from('support_tickets').select('timeline').eq('id', id).single();
+      const timeline = Array.isArray(existing?.timeline) ? existing.timeline : [];
+      timeline.push({
+        stage: status,
+        progress: progress_percent,
+        note: admin_note || `Status updated to ${status}`,
+        at: new Date().toISOString()
+      });
+
+      const { error } = await client.from('support_tickets').update({
+        status,
+        progress_percent,
+        admin_note,
+        timeline,
+        updated_at: new Date().toISOString()
+      }).eq('id', id);
+
+      if (error) return alert('❌ ' + error.message);
+      alert('✅ Ticket live tracking updated!');
+      loadBannersAndTickets();
+    }
+
     async function init() {
+      updateBannerPreview();
       try {
         const client = getClientSafe();
         const { data: { session } } = await client.auth.getSession();
@@ -562,6 +843,7 @@
       `).join('');
 
       await loadNotesAndCms();
+      await loadBannersAndTickets();
     }
 
     async function loadNotesAndCms() {
@@ -942,7 +1224,7 @@
         let partnerLogo = document.getElementById('wPartnerLogoUrl').value.trim();
         const fileInput = document.getElementById('wPartnerLogoFile');
         if (fileInput.files && fileInput.files[0]) {
-          partnerLogo = await fileToDataURL(fileInput.files[0]);
+          partnerLogo = await compressImageToDataURL(fileInput.files[0], 180, 0.72);
         }
 
         const { error } = await client.from('workshops_catalog').insert([{
@@ -1003,7 +1285,7 @@
       let url = document.getElementById('platformLogoUrlInput').value.trim();
       const fileInput = document.getElementById('platformLogoFile');
       if (fileInput.files && fileInput.files[0]) {
-        url = await fileToDataURL(fileInput.files[0]);
+        url = await compressImageToDataURL(fileInput.files[0], 180, 0.72);
       }
       await client.from('brand_settings').upsert([{ id: 'default', platform_logo_url: url, updated_at: new Date().toISOString() }]);
       alert('✅ RahiTech Platform Logo updated!');
