@@ -576,18 +576,25 @@
       }
     });
 
-    (async function loadHomeNotesPreview() {
+    async function loadHomeNotesPreview() {
       const grid = document.getElementById('homeNotesGrid');
-      if (!grid || typeof supabaseClient === 'undefined') return;
+      if (!grid) return;
+
+      const client = (typeof RahiBackend !== 'undefined' && RahiBackend.isConfigured())
+        ? window.supabaseClient
+        : (typeof supabaseClient !== 'undefined' ? supabaseClient : null);
+
+      if (!client) return;
+
       try {
-        const { data } = await supabaseClient
+        const { data, error } = await client
           .from('study_notes')
           .select('id, title, subject, description, file_type, price_inr, original_price_inr')
           .eq('is_active', true)
           .order('created_at', { ascending: false })
           .limit(6);
 
-        if (data && data.length) {
+        if (!error && Array.isArray(data) && data.length > 0) {
           grid.innerHTML = data.map(n => {
             const isFree = Number(n.price_inr) <= 0;
             return `
@@ -611,85 +618,15 @@
             `;
           }).join('');
         }
-      } catch (e) {}
-    })();
+      } catch (e) {
+        console.warn('Notes preview fetch error:', e.message);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadHomeNotesPreview();
+      setTimeout(loadHomeNotesPreview, 800);
+    });
   </script>
-</body>
-</html>
-
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Prince Kumar (Prince Rahi) — Founder Portfolio | RahiTech.in</title>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1721967783904006"
-       crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="style.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-</head>
-<body>
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="index.html" class="brand">
-        <span class="brand-icon">RT</span>
-        <span class="brand-text">Rahi<span>Tech</span><small>.in</small></span>
-      </a>
-      <nav class="nav-menu" id="navMenu">
-        <a href="index.html" class="nav-link">Home</a>
-        <a href="genai.html" class="nav-link">Gen AI</a>
-        <a href="workshops.html" class="nav-link">Workshops</a>
-        <a href="cybersecurity.html" class="nav-link">Cybersecurity</a>
-        <a href="webdev.html" class="nav-link">Web Dev</a>
-        <a href="itsupport.html" class="nav-link">IT Support</a>
-        <a href="portfolio.html" class="nav-link active">Portfolio</a>
-        <a href="portal.html" class="nav-link">Portal / Login</a>
-      </nav>
-      <div class="nav-actions">
-        <button class="theme-btn" id="themeToggle" aria-label="Switch Theme">☀️</button>
-        <a href="https://ai.rahitech.in/" target="_blank" rel="noopener" class="btn btn-primary btn-sm">External Portfolio ↗</a>
-        <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
-      </div>
-    </div>
-  </header>
-
-  <section class="sub-hero">
-    <div class="container">
-      <div class="breadcrumb"><a href="index.html">rahitech.in</a> / founder-portfolio</div>
-      <h1>Prince Kumar <span class="gradient-text">(Prince Rahi)</span></h1>
-      <p>Founder of RahiTech.in — Software Developer, AI Builder, and Cybersecurity &amp; Cloud Enthusiast based in Patna, Bihar.</p>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container two-col">
-      <div class="info-panel">
-        <span class="section-kicker">TECHNICAL PROFILE</span>
-        <h3>Skills &amp; Certifications</h3>
-        <ul class="clean-list" style="margin-bottom: 22px;">
-          <li>Programming: Python, C++ (OOP), HTML5, CSS3, JavaScript</li>
-          <li>AI &amp; Cloud: LangChain, Groq API, Google Cloud Skills Labs, Supabase</li>
-          <li>Operating Systems &amp; Security: Spoken Tutorial Linux Certified, Network &amp; Digital Forensics</li>
-        </ul>
-        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-          <a href="https://ai.rahitech.in/" target="_blank" rel="noopener" class="btn btn-primary">Open Full Portfolio ↗</a>
-          <a href="https://github.com/princerahicimage" target="_blank" rel="noopener" class="btn btn-outline">GitHub Profile ↗</a>
-        </div>
-      </div>
-
-      <div class="info-panel">
-        <span class="section-kicker">ECOSYSTEM OWNERSHIP</span>
-        <h3>Live Ventures</h3>
-        <ul class="clean-list">
-          <li><strong>rahitech.in</strong> — Main Software &amp; AI Solutions Hub</li>
-          <li><strong>PrinceSmartAI</strong> — Conversational AI Web Assistant</li>
-          <li><strong>Workshops &amp; Security Labs</strong> — Practical Developer Training</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="backend-config.js"></script>
-  <script src="script.js"></script>
 </body>
 </html>
