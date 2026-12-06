@@ -8,18 +8,21 @@
   <meta name="theme-color" content="#2563eb" />
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2';document.head.appendChild(s);"></script>
   <style>
     .notes-hero { padding: 110px 0 32px; text-align: center; }
     .filter-bar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 24px 0; }
     .filter-bar input, .filter-bar select {
       padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12);
-      background: rgba(15,23,42,0.8); color: #fff; min-width: 220px;
+      background: rgba(15,23,42,0.85); color: #fff; min-width: 220px;
     }
     .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; margin-top: 20px; }
     .note-card {
-      background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(59, 130, 246, 0.25);
+      background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(59, 130, 246, 0.28);
       border-radius: 16px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
+    .note-card:hover { transform: translateY(-3px); border-color: #34d399; }
     .note-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(37,99,235,0.2); color: #60a5fa; }
     .price-row { display: flex; align-items: baseline; gap: 10px; margin: 14px 0; }
     .price-now { font-size: 24px; font-weight: 800; color: #34d399; }
@@ -203,7 +206,7 @@
     </div>
   </div>
 
-  <!-- 2. PROFESSIONAL UNLOCKED RESOURCE VIEWER & DOWNLOAD POP-UP (DRIVE LINK + UPLOADED FILES) -->
+  <!-- 2. PROFESSIONAL UNLOCKED RESOURCE VIEWER & DOWNLOAD POP-UP -->
   <div class="modal-backdrop" id="resourceViewerModal">
     <div class="viewer-modal-box">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;">
@@ -215,10 +218,7 @@
         <button onclick="closeResourceViewer()" style="background:rgba(255,255,255,0.08);border:none;color:#fff;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;">✕</button>
       </div>
 
-      <!-- Dynamic Preview Area (Adapts to Google Drive Link vs Direct PDF/Image/DOCX File) -->
       <div id="vPreviewContainer"></div>
-
-      <!-- Action Buttons -->
       <div id="vActionButtons" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;"></div>
 
       <div style="margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);font-size:12px;color:#94a3b8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
@@ -228,7 +228,7 @@
     </div>
   </div>
 
-  <!-- 3. Super Admin Quick Publish Modal (Supports BOTH Google Drive Link & Direct File Upload) -->
+  <!-- 3. Super Admin Quick Publish Modal -->
   <div class="modal-backdrop" id="adminNoteModal">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -257,9 +257,24 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="backend-config.js"></script>
   <script>
+    function getClientSafe() {
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient;
+      if (window.supabaseClient) return window.supabaseClient;
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        const url = (typeof RAHITECH_CONFIG !== 'undefined') ? RAHITECH_CONFIG.SUPABASE_URL : 'https://ejofuabjfdvgwwsuarcm.supabase.co';
+        const key = (typeof RAHITECH_CONFIG !== 'undefined') ? RAHITECH_CONFIG.SUPABASE_ANON_KEY : 'sb_publishable_YZpm_YxBT-bJB_STBws20A_xAd9pbHR';
+        const client = window.supabase.createClient(url, key, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        });
+        window.supabaseClient = client;
+        if (typeof supabaseClient !== 'undefined') supabaseClient = client;
+        return client;
+      }
+      return null;
+    }
+
     const MERCHANT_UPI_ID = 'princekumarrahi174@ybl';
     const MERCHANT_NAME = 'Prince Kumar RahiTech';
     const SUPPORT_PHONE = '8002715002';
@@ -275,7 +290,6 @@
     let countdownInterval = null;
     let remainingSeconds = 300;
 
-    // Clear old stale cache so file_url is NEVER undefined
     sessionStorage.removeItem('rt_notes_cache');
 
     function copyUpiId() {
@@ -283,7 +297,6 @@
       alert('✅ UPI ID Copied: ' + MERCHANT_UPI_ID);
     }
 
-    // Smart Resource Popup (Handles Google Drive Links AND Direct Uploaded Files cleanly without /undefined)
     function openUnlockedResource(noteId) {
       const note = allNotes.find(n => n.id === noteId);
       if (!note || !note.file_url || note.file_url === 'undefined') {
@@ -302,7 +315,6 @@
       const actionBox = document.getElementById('vActionButtons');
 
       if (isDrive) {
-        // Convert Google Drive /view link into clean /preview embed URL + direct download link
         const driveMatch = rawUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
         const fileId = driveMatch ? driveMatch[1] : null;
         const embedUrl = fileId ? `https://drive.google.com/file/d/${fileId}/preview` : rawUrl;
@@ -343,7 +355,6 @@
           </a>
         `;
       } else {
-        // DOCX or other direct downloadable files
         previewBox.innerHTML = `
           <div style="background:#1e293b;padding:24px;border-radius:12px;text-align:center;margin:12px 0;border:1px dashed #60a5fa;">
             <div style="font-size:40px;margin-bottom:8px;">📄</div>
@@ -434,8 +445,12 @@
 
     async function checkSuperAdmin() {
       try {
-        const user = await RahiBackend.getCurrentUser();
-        if (user && user.profile?.role === 'admin') {
+        const client = getClientSafe();
+        if (!client) return;
+        const { data: { session } } = await client.auth.getSession();
+        if (!session?.user) return;
+        const { data: profile } = await client.from('profiles').select('role').eq('id', session.user.id).single();
+        if (profile?.role === 'admin') {
           document.getElementById('adminQuickBar').style.display = 'flex';
         }
       } catch (e) {}
@@ -450,6 +465,9 @@
     }
 
     async function quickPublishNote() {
+      const client = getClientSafe();
+      if (!client) return alert('Supabase client not ready. Please refresh.');
+
       const title = document.getElementById('qNoteTitle').value.trim();
       const subject = document.getElementById('qNoteSubject').value.trim();
       const file_type = document.getElementById('qNoteType').value;
@@ -470,18 +488,18 @@
       try {
         if (fileObj) {
           const cleanName = `${Date.now()}_${fileObj.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-          const { error: upErr } = await supabaseClient.storage.from('notes-files').upload(cleanName, fileObj, {
+          const { error: upErr } = await client.storage.from('notes-files').upload(cleanName, fileObj, {
             cacheControl: '31536000',
             upsert: false
           });
           if (upErr) throw upErr;
-          const { data: pubData } = supabaseClient.storage.from('notes-files').getPublicUrl(cleanName);
+          const { data: pubData } = client.storage.from('notes-files').getPublicUrl(cleanName);
           file_url = pubData.publicUrl;
         }
 
         if (!file_url) throw new Error('Please paste a Google Drive link OR choose a file to upload.');
 
-        const { error } = await supabaseClient.from('study_notes').insert([{
+        const { error } = await client.from('study_notes').insert([{
           title, subject, description, file_url, file_type, price_inr, original_price_inr, is_active: true
         }]);
         if (error) throw error;
@@ -505,15 +523,24 @@
       const savedEmail = localStorage.getItem('rt_student_email') || '';
       if (savedEmail) document.getElementById('checkUnlockEmail').value = savedEmail;
 
-      const { data } = await supabaseClient
-        .from('study_notes')
-        .select('id, title, subject, description, file_url, file_type, price_inr, original_price_inr')
-        .eq('is_active', true)
-        .order('created_at', { ascending: false });
+      const client = getClientSafe();
+      if (client) {
+        try {
+          const { data, error } = await client
+            .from('study_notes')
+            .select('id, title, subject, description, file_url, file_type, price_inr, original_price_inr')
+            .eq('is_active', true)
+            .order('created_at', { ascending: false });
 
-      allNotes = data || [];
+          if (!error && Array.isArray(data)) {
+            allNotes = data;
+          }
+        } catch (err) {
+          console.warn('Notes fetch error:', err.message);
+        }
+      }
 
-      const subjects = [...new Set(allNotes.map(n => n.subject))];
+      const subjects = [...new Set(allNotes.map(n => n.subject).filter(Boolean))];
       const sel = document.getElementById('filterSubject');
       sel.innerHTML = '<option value="ALL">All Subjects</option>';
       subjects.forEach(s => {
@@ -531,16 +558,19 @@
       approvedNoteIds.clear();
       pendingNoteIds.clear();
 
-      if (email) {
+      const client = getClientSafe();
+      if (email && client) {
         localStorage.setItem('rt_student_email', email);
-        const { data } = await supabaseClient
-          .from('note_purchases')
-          .select('note_id, status')
-          .ilike('student_email', email);
-        (data || []).forEach(p => {
-          if (p.status === 'approved') approvedNoteIds.add(p.note_id);
-          if (p.status === 'pending') pendingNoteIds.add(p.note_id);
-        });
+        try {
+          const { data } = await client
+            .from('note_purchases')
+            .select('note_id, status')
+            .ilike('student_email', email);
+          (data || []).forEach(p => {
+            if (p.status === 'approved') approvedNoteIds.add(p.note_id);
+            if (p.status === 'pending') pendingNoteIds.add(p.note_id);
+          });
+        } catch (e) {}
       }
       renderNotes();
 
@@ -558,7 +588,6 @@
         }
         stopWaitingCountdown();
 
-        // Auto-open the professional Viewer/Download Pop-up as soon as Admin approves!
         const newlyApprovedId = [...prevPendingIds].find(id => approvedNoteIds.has(id));
         if (newlyApprovedId) {
           openUnlockedResource(newlyApprovedId);
@@ -573,11 +602,20 @@
 
       const filtered = allNotes.filter(n =>
         (sub === 'ALL' || n.subject === sub) &&
-        (n.title.toLowerCase().includes(q) || (n.description || '').toLowerCase().includes(q))
+        ((n.title || '').toLowerCase().includes(q) || (n.description || '').toLowerCase().includes(q))
       );
 
       if (!filtered.length) {
-        grid.innerHTML = '<p style="text-align:center;grid-column:1/-1;color:#94a3b8;">No notes found matching your filter.</p>';
+        grid.innerHTML = `
+          <div style="text-align:center;grid-column:1/-1;background:rgba(15,23,42,0.7);border:1px dashed rgba(59,130,246,0.35);border-radius:16px;padding:32px 20px;">
+            <div style="font-size:36px;margin-bottom:8px;">📚</div>
+            <h3 style="margin-bottom:6px;">Abhi Koi Published Note Nahi Mila</h3>
+            <p style="color:#94a3b8;font-size:14px;max-width:480px;margin:0 auto 14px;">
+              Super Admin Panel (<a href="admin.html" style="color:#60a5fa;">admin.html</a>) se apna pehla PDF / Google Drive Note publish karein — publish hote hi woh yahan turant live dikhne lagega!
+            </p>
+            <button type="button" class="btn btn-primary btn-sm" onclick="initNotes()">🔄 Refresh Vault</button>
+          </div>
+        `;
         return;
       }
 
@@ -623,6 +661,7 @@
 
     function openPayModal(noteId) {
       selectedNote = allNotes.find(n => n.id === noteId);
+      if (!selectedNote) return;
       appliedCoupon = null;
       document.getElementById('mTitle').textContent = selectedNote.title;
       document.getElementById('mSubtitle').textContent = `${selectedNote.subject} • Format: ${selectedNote.file_type}`;
@@ -663,11 +702,12 @@
     }
 
     async function applyCoupon() {
+      const client = getClientSafe();
       const code = document.getElementById('couponInput').value.trim().toUpperCase();
       const msg = document.getElementById('couponMsg');
-      if (!code) return;
+      if (!code || !client) return;
 
-      const { data, error } = await supabaseClient.from('note_coupons')
+      const { data, error } = await client.from('note_coupons')
         .select('id, code, discount_percent, max_uses, used_count')
         .eq('code', code)
         .eq('is_active', true)
@@ -686,6 +726,9 @@
     }
 
     async function submitPurchase() {
+      const client = getClientSafe();
+      if (!client) return alert('Connection error. Please refresh page.');
+
       const name = document.getElementById('buyerName').value.trim();
       const email = document.getElementById('buyerEmail').value.trim().toLowerCase();
       const phone = document.getElementById('buyerPhone').value.trim();
@@ -702,7 +745,7 @@
       btn.textContent = 'Submitting UTR...';
 
       const unlockedNoteId = selectedNote.id;
-      const { data, error } = await supabaseClient.rpc('submit_note_utr', {
+      const { data, error } = await client.rpc('submit_note_utr', {
         p_note_id: unlockedNoteId,
         p_name: name,
         p_email: email,
@@ -731,8 +774,10 @@
       }
     }
 
-    checkSuperAdmin();
-    initNotes();
+    window.addEventListener('DOMContentLoaded', () => {
+      checkSuperAdmin();
+      initNotes();
+    });
   </script>
 </body>
 </html>
