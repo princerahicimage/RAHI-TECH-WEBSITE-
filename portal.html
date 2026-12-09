@@ -70,10 +70,53 @@
     .btn-red { background: rgba(239,68,68,0.14); color: #f87171; border: 1px solid rgba(239,68,68,0.28); }
 
     /* KPIs */
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem; }
-    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.85rem; margin-bottom: 1.15rem; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; cursor: pointer; transition: 0.2s; }
+    .kpi-card:hover { border-color: #3b82f6; transform: translateY(-1px); }
     .kpi-card span { font-size: 0.76rem; color: var(--muted); display: block; }
     .kpi-card strong { font-size: 1.6rem; color: #60a5fa; margin-top: 2px; display: block; }
+
+    /* Workspace Icon Switcher Bar */
+    .ws-nav-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.7rem;
+      margin-bottom: 1.25rem;
+    }
+    .ws-icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.2s;
+    }
+    .ws-icon-btn:hover { border-color: #3b82f6; color: #fff; }
+    .ws-icon-btn.active {
+      background: linear-gradient(135deg, rgba(37,99,235,0.25), rgba(16,185,129,0.16));
+      border-color: #3b82f6;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.25);
+    }
+    .ws-icon-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(59,130,246,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+    .ws-icon-btn.active .ws-icon-circle { background: #2563eb; }
+    .ws-icon-title { font-size: 0.88rem; font-weight: 700; display: block; }
+    .ws-icon-sub { font-size: 0.73rem; color: var(--muted); display: block; }
 
     .dash-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; background: var(--surface); border: 1px solid var(--border); padding: 1.2rem; border-radius: var(--radius); margin-bottom: 1.25rem; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; margin-bottom: 1.25rem; }
@@ -89,6 +132,20 @@
 
     /* Workshop Agenda & Mentors Box */
     .agenda-box { background: rgba(15,23,42,0.8); border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem; margin-top: 0.65rem; font-size: 0.81rem; color: #cbd5e1; width: 100%; }
+
+    /* Enrolled Attendance Strip right below Workshop Prospectus */
+    .enrolled-att-strip {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      border-radius: 10px;
+      padding: 0.75rem;
+      margin-top: 0.65rem;
+      width: 100%;
+    }
+    .enrolled-att-strip.is-pending {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.32);
+    }
 
     /* Attendance Record Table */
     .table-wrap { overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; }
@@ -203,84 +260,128 @@
 
       <!-- USER ANALYTICS KPIs -->
       <div class="kpi-grid">
-        <div class="kpi-card"><span>Enrolled Workshops</span><strong id="kpiEnrolled">0</strong></div>
-        <div class="kpi-card"><span>Sessions Logged</span><strong id="kpiPresent" style="color:#34d399;">0</strong></div>
-        <div class="kpi-card"><span>Attendance Rate</span><strong id="kpiRate">0%</strong></div>
-        <div class="kpi-card"><span>Earned Certificates</span><strong id="kpiCerts" style="color:#fbbf24;">0</strong></div>
+        <div class="kpi-card" onclick="switchPortalTab('workshops')"><span>Enrolled Workshops</span><strong id="kpiEnrolled">0</strong></div>
+        <div class="kpi-card" onclick="switchPortalTab('attendance')"><span>Sessions Logged</span><strong id="kpiPresent" style="color:#34d399;">0</strong></div>
+        <div class="kpi-card" onclick="switchPortalTab('attendance')"><span>Attendance Rate</span><strong id="kpiRate">0%</strong></div>
+        <div class="kpi-card" onclick="switchPortalTab('certificates')"><span>Earned Certificates</span><strong id="kpiCerts" style="color:#fbbf24;">0</strong></div>
       </div>
 
-      <!-- AI ANALYTICS & CONTENT GENERATOR AGENT -->
-      <div class="ai-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.6rem;">
-          <h2 style="font-size:1.06rem;">🤖 RahiTech AI Analytics & Generator Agent</h2>
-          <span class="badge badge-offer">Powered by OpenAI</span>
-        </div>
-        <p style="font-size:0.83rem; color:var(--muted); margin-bottom:0.85rem;">Analyze your attendance & learning progress, or generate project ideas, notes & code.</p>
-        <div class="ai-chips">
-          <button type="button" class="chip" onclick="askPreset('Analyze my current workshop attendance and suggest a 7-day skill roadmap.')">📊 Analyze My Progress</button>
-          <button type="button" class="chip" onclick="askPreset('Generate 3 real-world Gen AI + Python mini project ideas for my resume.')">💡 Generate Project Ideas</button>
-          <button type="button" class="chip" onclick="askPreset('Create a concise cheat-sheet on Cybersecurity & Network Security basics.')">🛡️ Generate Study Notes</button>
-        </div>
-        <form id="aiAgentForm" style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-          <input type="text" id="aiPromptInput" class="input" placeholder="Ask RahiTech AI Agent anything..." style="flex:1; min-width:210px;" required />
-          <button type="submit" id="aiSendBtn" class="btn btn-primary" style="width:auto;">Generate ✨</button>
-        </form>
-        <div id="aiResponseBox" class="ai-output"></div>
+      <!-- DEDICATED ICON NAVIGATION BAR FOR STUDENT SECTIONS -->
+      <div class="ws-nav-bar">
+        <button type="button" id="wsBtn_workshops" class="ws-icon-btn active" onclick="switchPortalTab('workshops')">
+          <span class="ws-icon-circle">📅</span>
+          <span>
+            <span class="ws-icon-title">My Workshops &amp; QR</span>
+            <span class="ws-icon-sub">Prospectus, Passes &amp; Enroll</span>
+          </span>
+        </button>
+
+        <button type="button" id="wsBtn_attendance" class="ws-icon-btn" onclick="switchPortalTab('attendance')">
+          <span class="ws-icon-circle">📋</span>
+          <span>
+            <span class="ws-icon-title">My Attendance</span>
+            <span class="ws-icon-sub">Session Logs &amp; Timestamps</span>
+          </span>
+        </button>
+
+        <button type="button" id="wsBtn_certificates" class="ws-icon-btn" onclick="switchPortalTab('certificates')">
+          <span class="ws-icon-circle">🎓</span>
+          <span>
+            <span class="ws-icon-title">Certificates</span>
+            <span class="ws-icon-sub">Download PDF &amp; Verify ID</span>
+          </span>
+        </button>
+
+        <button type="button" id="wsBtn_ai" class="ws-icon-btn" onclick="switchPortalTab('ai')">
+          <span class="ws-icon-circle">🤖</span>
+          <span>
+            <span class="ws-icon-title">RahiTech AI Agent</span>
+            <span class="ws-icon-sub">Roadmap, Notes &amp; Ideas</span>
+          </span>
+        </button>
       </div>
 
-      <div class="grid-2">
-        <!-- MY ENTRY QR PASSES -->
-        <div class="card" style="margin-bottom:0;">
-          <h2>🎟️ My Entry QR Passes (For Admin Scan)</h2>
-          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.9rem;">Click any QR code to open fullscreen for fast multi-session check-in.</p>
-          <div id="enrolledList">Loading QR passes...</div>
-        </div>
+      <!-- TAB 1: MY WORKSHOPS, PROSPECTUS & QR PASSES -->
+      <div id="wsPanel_workshops">
+        <div class="grid-2">
+          <!-- UPCOMING & ENROLLED WORKSHOPS PROSPECTUS WITH INLINE ATTENDANCE -->
+          <div class="card" style="margin-bottom:0;">
+            <h2>📅 Workshops Prospectus, Mentors &amp; Your Attendance</h2>
+            <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.9rem;">Har enrolled workshop ke prospectus ke niche aapka live attendance aur QR pass status dikhega.</p>
+            <div id="checkoutCatalog">Loading workshops...</div>
+          </div>
 
-        <!-- UPCOMING & LIVE WORKSHOPS -->
-        <div class="card" style="margin-bottom:0;">
-          <h2>📅 Upcoming Workshops, Mentors & Session Agenda</h2>
-          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.9rem;">Check session topics, mentors, and enroll with ₹0 waiver to get your QR Pass.</p>
-          <div id="checkoutCatalog">Loading workshops...</div>
-        </div>
-      </div>
-
-      <!-- OFFICIAL MULTI-SESSION ATTENDANCE RECORD LOG TABLE -->
-      <div class="card">
-        <h2>📋 My Official Multi-Session Attendance Record</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Workshop / Bootcamp</th>
-                <th>QR Pass ID</th>
-                <th>Status</th>
-                <th>Session Check-In Timestamps</th>
-                <th>Certificate</th>
-              </tr>
-            </thead>
-            <tbody id="attendanceRecordBody">
-              <tr><td colspan="5" style="color:var(--muted);">Loading attendance records...</td></tr>
-            </tbody>
-          </table>
+          <!-- MY ENTRY QR PASSES -->
+          <div class="card" style="margin-bottom:0;">
+            <h2>🎟️ My Entry QR Passes (For Admin Scan)</h2>
+            <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.9rem;">Click any QR code to open fullscreen for fast multi-session check-in.</p>
+            <div id="enrolledList">Loading QR passes...</div>
+          </div>
         </div>
       </div>
 
-      <div class="grid-2">
-        <!-- MY CERTIFICATES -->
-        <div class="card" style="margin-bottom:0;">
-          <h2>🎓 My Earned Certificates (With QR & Partner Logos)</h2>
-          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.9rem;">Certificates unlock automatically once your QR Pass is scanned Present.</p>
-          <div id="myCertsList">Loading certificates...</div>
+      <!-- TAB 2: MY ATTENDANCE RECORD -->
+      <div id="wsPanel_attendance" style="display:none;">
+        <div class="card">
+          <h2>📋 My Official Multi-Session Attendance Record</h2>
+          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.9rem;">Har workshop aur session ke verified check-in timestamps yahan live update hote hain.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Workshop / Bootcamp</th>
+                  <th>QR Pass ID</th>
+                  <th>Status</th>
+                  <th>Session Check-In Timestamps</th>
+                  <th>Certificate</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceRecordBody">
+                <tr><td colspan="5" style="color:var(--muted);">Loading attendance records...</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
+      </div>
 
-        <!-- PUBLIC CERTIFICATE VERIFIER -->
-        <div class="card" style="margin-bottom:0;">
-          <h2>✅ Public Certificate Verification</h2>
-          <form id="certForm" style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:0.5rem;">
-            <input type="text" id="certInput" class="input" placeholder="Enter Certificate ID (e.g. RT-2026-XXXXXX)" style="flex:1; min-width:170px;" required />
-            <button type="submit" class="btn btn-primary" style="width:auto;">Verify</button>
+      <!-- TAB 3: CERTIFICATES & VERIFICATION -->
+      <div id="wsPanel_certificates" style="display:none;">
+        <div class="grid-2">
+          <div class="card" style="margin-bottom:0;">
+            <h2>🎓 My Earned Certificates (With QR &amp; Partner Logos)</h2>
+            <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.9rem;">Certificates unlock automatically once your QR Pass is scanned Present.</p>
+            <div id="myCertsList">Loading certificates...</div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <h2>✅ Public Certificate Verification</h2>
+            <form id="certForm" style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:0.5rem;">
+              <input type="text" id="certInput" class="input" placeholder="Enter Certificate ID (e.g. RT-2026-XXXXXX)" style="flex:1; min-width:170px;" required />
+              <button type="submit" class="btn btn-primary" style="width:auto;">Verify</button>
+            </form>
+            <div id="certResult" style="margin-top:0.85rem;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: AI ANALYTICS & CONTENT GENERATOR AGENT -->
+      <div id="wsPanel_ai" style="display:none;">
+        <div class="ai-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.6rem;">
+            <h2 style="font-size:1.06rem;">🤖 RahiTech AI Analytics &amp; Generator Agent</h2>
+            <span class="badge badge-offer">Powered by OpenAI</span>
+          </div>
+          <p style="font-size:0.83rem; color:var(--muted); margin-bottom:0.85rem;">Analyze your attendance &amp; learning progress, or generate project ideas, notes &amp; code.</p>
+          <div class="ai-chips">
+            <button type="button" class="chip" onclick="askPreset('Analyze my current workshop attendance and suggest a 7-day skill roadmap.')">📊 Analyze My Progress</button>
+            <button type="button" class="chip" onclick="askPreset('Generate 3 real-world Gen AI + Python mini project ideas for my resume.')">💡 Generate Project Ideas</button>
+            <button type="button" class="chip" onclick="askPreset('Create a concise cheat-sheet on Cybersecurity & Network Security basics.')">🛡️ Generate Study Notes</button>
+          </div>
+          <form id="aiAgentForm" style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <input type="text" id="aiPromptInput" class="input" placeholder="Ask RahiTech AI Agent anything..." style="flex:1; min-width:210px;" required />
+            <button type="submit" id="aiSendBtn" class="btn btn-primary" style="width:auto;">Generate ✨</button>
           </form>
-          <div id="certResult" style="margin-top:0.85rem;"></div>
+          <div id="aiResponseBox" class="ai-output"></div>
         </div>
       </div>
     </div>
@@ -368,6 +469,16 @@
         return client;
       }
       throw new Error('Supabase SDK is blocked or still loading. Check internet / disable ad-blocker and refresh.');
+    }
+
+    function switchPortalTab(tabKey) {
+      const tabs = ['workshops', 'attendance', 'certificates', 'ai'];
+      tabs.forEach((key) => {
+        const panel = document.getElementById('wsPanel_' + key);
+        const btn = document.getElementById('wsBtn_' + key);
+        if (panel) panel.style.display = (key === tabKey) ? 'block' : 'none';
+        if (btn) btn.classList.toggle('active', key === tabKey);
+      });
     }
 
     async function handlePanelLogout() {
@@ -540,6 +651,7 @@
           certificates_earned: certs.length
         };
 
+        // Populate Dedicated Attendance Tab Table
         document.getElementById('attendanceRecordBody').innerHTML = enrolled.length
           ? enrolled.map(w => {
               const isPresent = w.attendance_status === 'Present';
@@ -560,6 +672,7 @@
             }).join('')
           : '<tr><td colspan="5" style="color:var(--muted);">No workshop attendance records yet.</td></tr>';
 
+        // Populate Certificates Tab
         document.getElementById('myCertsList').innerHTML = certs.length
           ? certs.map(c => `
               <div class="catalog-item">
@@ -573,8 +686,11 @@
           : '<p style="color:var(--muted); font-size:0.86rem;">No certificates issued yet. Attend a workshop & get QR scanned to unlock!</p>';
 
         const meetMap = {};
+        const enrolledByTitle = {};
         catalog.forEach(c => { if (c.meeting_link) meetMap[c.title.toLowerCase()] = c.meeting_link; });
+        enrolled.forEach(e => { enrolledByTitle[e.workshop_name.toLowerCase()] = e; });
 
+        // Populate QR Passes List
         document.getElementById('enrolledList').innerHTML = enrolled.length
           ? enrolled.map((w, idx) => {
               const isPresent = w.attendance_status === 'Present';
@@ -601,11 +717,41 @@
           if (w.pass_code) new QRCode(document.getElementById('qr_pass_' + idx), { text: w.pass_code, width: 82, height: 82 });
         });
 
-        const enrolledNames = new Set(enrolled.map(e => e.workshop_name.toLowerCase()));
+        // Populate Workshops Prospectus Catalog WITH Inline Attendance right below each enrolled workshop
         document.getElementById('checkoutCatalog').innerHTML = catalog.map(c => {
-          const already = enrolledNames.has(c.title.toLowerCase());
+          const reg = enrolledByTitle[c.title.toLowerCase()];
+          const already = Boolean(reg);
           const origPrice = c.original_price || 499;
           const hasDetails = c.mentors || c.session_agenda || c.event_schedule;
+
+          let inlineAttendanceHtml = '';
+          if (reg) {
+            const isPresent = reg.attendance_status === 'Present';
+            const logs = reg.session_logs || [];
+            const sessCount = logs.length || (isPresent ? 1 : 0);
+            const logsHtml = logs.length
+              ? logs.map(l => `<span class="session-pill">✓ ${l.session}: ${new Date(l.timestamp).toLocaleString('en-IN')}</span>`).join('')
+              : (isPresent && reg.attended_at
+                  ? `<span class="session-pill">✓ Verified: ${new Date(reg.attended_at).toLocaleString('en-IN')}</span>`
+                  : '<span style="font-size:0.76rem; color:var(--muted);">Awaiting QR scan by Admin at venue/live session</span>');
+
+            inlineAttendanceHtml = `
+              <div class="enrolled-att-strip ${isPresent ? '' : 'is-pending'}">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.4rem;">
+                  <span style="font-size:0.8rem; font-weight:700; color:${isPresent ? '#34d399' : '#fbbf24'};">
+                    ${isPresent ? `✅ Your Attendance: Present (${sessCount} Session${sessCount > 1 ? 's' : ''})` : '⏳ Your Attendance: Pending Scan'}
+                  </span>
+                  <div style="display:flex; gap:0.4rem; align-items:center;">
+                    <code style="font-size:0.75rem;">${reg.pass_code}</code>
+                    <button type="button" class="btn btn-outline" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="openFullscreenQR('${reg.pass_code}', '${c.title.replace(/'/g, "\\'")}')">🔍 QR Pass</button>
+                    <button type="button" class="btn btn-outline" style="padding:0.25rem 0.6rem; font-size:0.74rem;" onclick="switchPortalTab('attendance')">Full Log →</button>
+                  </div>
+                </div>
+                <div>${logsHtml}</div>
+              </div>
+            `;
+          }
+
           return `
             <div class="catalog-item">
               <div style="flex:1; min-width:210px;">
@@ -625,6 +771,7 @@
                   ${c.session_agenda ? `<div>📌 <strong>Session Highlights:</strong> ${c.session_agenda}</div>` : ''}
                 </div>
               ` : ''}
+              ${inlineAttendanceHtml}
             </div>
           `;
         }).join('');
@@ -634,15 +781,16 @@
         const enrollSlug = params.get('enroll_slug');
         const enrollTitle = params.get('enroll_title');
         if (enrollSlug || enrollTitle) {
+          switchPortalTab('workshops');
           const matched = catalog.find(c =>
             (enrollSlug && c.slug === enrollSlug) ||
             (enrollTitle && c.title.toLowerCase() === enrollTitle.toLowerCase()) ||
             (enrollTitle && c.title.toLowerCase().includes(enrollTitle.toLowerCase()))
           );
-          if (matched && !enrolledNames.has(matched.title.toLowerCase())) {
+          if (matched && !enrolledByTitle[matched.title.toLowerCase()]) {
             openCheckout({ slug: matched.slug, title: matched.title, origPrice: matched.original_price || 499 });
           } else if (!matched && catalog.length > 0) {
-            const firstOpen = catalog.find(c => !enrolledNames.has(c.title.toLowerCase()));
+            const firstOpen = catalog.find(c => !enrolledByTitle[c.title.toLowerCase()]);
             if (firstOpen) {
               openCheckout({ slug: firstOpen.slug, title: firstOpen.title, origPrice: firstOpen.original_price || 499 });
             }
@@ -651,6 +799,7 @@
 
         const verifyParam = params.get('verify');
         if (verifyParam) {
+          switchPortalTab('certificates');
           document.getElementById('certInput').value = verifyParam;
           document.getElementById('certForm').dispatchEvent(new Event('submit'));
         }
@@ -707,6 +856,7 @@
     }
 
     function askPreset(text) {
+      switchPortalTab('ai');
       document.getElementById('aiPromptInput').value = text;
       document.getElementById('aiAgentForm').dispatchEvent(new Event('submit'));
     }
