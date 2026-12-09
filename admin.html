@@ -71,7 +71,6 @@
     .card-notes { border-left: 4px solid #d97706; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 20%); }
     .card-ticker { border-left: 4px solid #0284c7; background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 30%); }
     .card-brand { border-left: 4px solid #7c3aed; background: linear-gradient(180deg, #f5f3ff 0%, #ffffff 30%); }
-    .card-records { border-left: 4px solid #0d9488; background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 22%); }
     .card-revenue { border-left: 4px solid #059669; background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 24%); }
 
     .input, select, textarea {
@@ -105,13 +104,14 @@
     .btn-green { background: #059669; }
     .btn-red { background: #dc2626; }
     .btn-amber { background: #d97706; }
+    .btn-teal { background: #0d9488; }
     .btn-slate { background: #e2e8f0; color: #0f172a; }
     .btn-sm { padding: 0.42rem 0.75rem; font-size: 0.78rem; }
 
     .table-wrap { overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; }
     table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 0.84rem; }
     th, td { text-align: left; padding: 0.72rem 0.55rem; border-bottom: 1px solid #e2e8f0; vertical-align: top; color: #0f172a; }
-    th { color: #475569; font-size: 0.74rem; text-transform: uppercase; background: #f8fafc; }
+    th { color: #475569; font-size: 0.74rem; text-transform: uppercase; background: #f8fafc; position: sticky; top: 0; }
 
     .badge { padding: 3px 9px; border-radius: 99px; font-size: 0.73rem; font-weight: 700; display: inline-block; }
     .present { background: #d1fae5; color: #047857; }
@@ -134,11 +134,10 @@
       border: 1px solid #e2e8f0;
       border-radius: 10px;
       padding: 0.85rem;
-      margin-top: 0.9rem;
-      max-height: 230px;
+      max-height: 360px;
       overflow-y: auto;
     }
-    .feed-item { border-bottom: 1px solid #e2e8f0; padding: 0.55rem 0; font-size: 0.82rem; color: #1e293b; }
+    .feed-item { border-bottom: 1px solid #e2e8f0; padding: 0.6rem 0; font-size: 0.83rem; color: #1e293b; }
     .feed-item:last-child { border-bottom: none; }
 
     .logo-preview { height: 38px; max-width: 130px; object-fit: contain; background: #f8fafc; border: 1px solid #e2e8f0; padding: 4px 8px; border-radius: 6px; }
@@ -170,6 +169,69 @@
     .banner-sponsor-img { height: 32px; max-width: 110px; object-fit: contain; background: #ffffff; padding: 3px 7px; border-radius: 6px; }
     .banner-poster-thumb { width: 120px; height: 76px; object-fit: cover; border-radius: 10px; border: 2px solid rgba(255,255,255,0.45); }
 
+    /* Attendance & Register Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+    .modal-sheet {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 1160px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
+    }
+    .modal-header {
+      padding: 1rem 1.25rem;
+      background: #f0fdfa;
+      border-bottom: 1px solid #99f6e4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .modal-body {
+      padding: 1.1rem 1.25rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.9rem;
+      flex-wrap: wrap;
+    }
+    .m-tab {
+      padding: 0.48rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .m-tab.active {
+      background: #0d9488;
+      color: #ffffff;
+      border-color: #0d9488;
+    }
+
     @media (max-width: 600px) {
       .form-row-2, .form-row-3 { grid-template-columns: 1fr; }
       .topbar { padding: 0.75rem 0.85rem; }
@@ -180,7 +242,10 @@
 <body>
   <header class="topbar">
     <div style="font-weight:800; font-size:1.12rem; color:#0f172a;">RahiTech<span style="color:#2563eb;">.in</span> Admin</div>
-    <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+    <div style="display:flex; gap:0.55rem; align-items:center; flex-wrap:wrap;">
+      <button type="button" class="btn btn-teal btn-sm" onclick="openAttendanceModal('register')">
+        📋 Attendance &amp; Register (<span id="topRegBadge">0</span>)
+      </button>
       <a href="index.html" class="btn btn-slate btn-sm" style="text-decoration:none;">🏠 Home</a>
       <a href="notes.html" class="btn btn-slate btn-sm" style="text-decoration:none;">📚 Notes Store</a>
       <a href="portal.html" class="btn btn-slate btn-sm" style="text-decoration:none;">🔐 Student Portal</a>
@@ -189,8 +254,15 @@
   </header>
 
   <main class="container">
-    <h1 style="font-size:1.45rem; margin-bottom:0.25rem; color:#0f172a;">Admin Command Center</h1>
-    <p id="statusText" style="color:var(--muted); font-size:0.86rem; margin-bottom:1.25rem;">Verifying Super Admin privileges...</p>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">
+      <div>
+        <h1 style="font-size:1.45rem; margin-bottom:0.2rem; color:#0f172a;">Admin Command Center</h1>
+        <p id="statusText" style="color:var(--muted); font-size:0.86rem;">Verifying Super Admin privileges...</p>
+      </div>
+      <button type="button" id="heroAttendanceBtn" class="btn btn-teal" style="display:none;" onclick="openAttendanceModal('register')">
+        📋 Open Attendance Register &amp; Session Logs →
+      </button>
+    </div>
 
     <div id="adminBody" style="display:none;">
       <!-- KPI STATS -->
@@ -363,7 +435,12 @@
       <div class="grid-2">
         <!-- 1. LIVE CAMERA QR SCANNER -->
         <div class="card card-scanner" style="margin-bottom:0;">
-          <h2>📷 Live QR Attendance Scanner (Multi-Session)</h2>
+          <h2>
+            <span>📷 Live QR Attendance Scanner</span>
+            <button type="button" class="btn btn-teal btn-sm" onclick="openAttendanceModal('logs')">
+              📋 View Register &amp; Logs (<span id="cardLogsBadge">0</span>)
+            </button>
+          </h2>
           <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.75rem;">Ek din mein 2+ baar bhi scan kar sakte hain—har scan alag session timestamp ke sath save hoga.</p>
 
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
@@ -380,9 +457,9 @@
           </div>
           <p id="scanFeedback" style="margin-top:0.65rem; font-size:0.85rem; font-weight:600;"></p>
 
-          <div class="feed-box">
-            <div style="font-size:0.76rem; font-weight:700; color:#047857; text-transform:uppercase; margin-bottom:0.45rem;">⏱️ Recent Attendance Marking Record (Live Timestamps)</div>
-            <div id="scannerRecentFeed"><span style="color:var(--muted); font-size:0.8rem;">Loading recent scans...</span></div>
+          <div class="sub-box" style="margin-top:0.9rem; margin-bottom:0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <span style="font-size:0.82rem; color:#047857; font-weight:600;">Saare student attendance records &amp; session logs ek hi window mein dekhein:</span>
+            <button type="button" class="btn btn-green btn-sm" onclick="openAttendanceModal('register')">Open Full Register →</button>
           </div>
         </div>
 
@@ -529,13 +606,43 @@
         </div>
       </div>
 
-      <!-- 5. MASTER STUDENT ATTENDANCE RECORD -->
-      <div class="card card-records">
-        <h2>
-          <span>📋 Master Student Attendance &amp; Multi-Session Logs</span>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; width:100%; max-width:480px;">
-            <input type="text" id="studentSearchInput" class="input" placeholder="🔍 Search Name, Email, Phone or Pass ID..." style="flex:1; min-width:200px;" oninput="renderRegistrationsTable()" />
-            <select id="studentSortSelect" style="width:170px;" onchange="renderRegistrationsTable()">
+      <!-- 5. MANAGE EXISTING WORKSHOPS -->
+      <div class="card card-workshop">
+        <h2>⚙️ Edit Active Workshops, Mentors, Session Agenda &amp; Partner Logos</h2>
+        <div id="catalogTable"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL: MASTER STUDENT ATTENDANCE REGISTER & SESSION LOGS -->
+  <div id="attendanceModal" class="modal-overlay" onclick="if(event.target===this)closeAttendanceModal()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size:1.12rem; color:#0f172a; margin-bottom:2px;">📋 Master Attendance Register &amp; Session Scan Logs</h2>
+          <p style="font-size:0.78rem; color:#475569;">Search students, mark manual session present, or audit recent QR scan timestamps.</p>
+        </div>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <button type="button" class="btn btn-green btn-sm" onclick="exportAttendanceCSV()">⬇️ Export CSV</button>
+          <button type="button" class="btn btn-red btn-sm" onclick="closeAttendanceModal()">✕ Close</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-tabs">
+          <button type="button" id="tabRegisterView" class="m-tab active" onclick="switchAttendanceTab('register')">
+            👥 Master Student Register (<span id="modalRegCount">0</span>)
+          </button>
+          <button type="button" id="tabLogsView" class="m-tab" onclick="switchAttendanceTab('logs')">
+            ⏱️ Recent Session Scan Logs (<span id="modalLogsCount">0</span>)
+          </button>
+        </div>
+
+        <!-- TAB 1: MASTER STUDENT REGISTER -->
+        <div id="panelRegisterView">
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+            <input type="text" id="studentSearchInput" class="input" placeholder="🔍 Search Name, Email, Phone, Workshop or Pass ID..." style="flex:1; min-width:220px;" oninput="renderRegistrationsTable()" />
+            <select id="studentSortSelect" style="width:190px;" onchange="renderRegistrationsTable()">
               <option value="recent">Sort: Latest Activity</option>
               <option value="name_asc">Sort: Name (A → Z)</option>
               <option value="name_desc">Sort: Name (Z → A)</option>
@@ -543,31 +650,32 @@
               <option value="pending_first">Sort: Pending First</option>
             </select>
           </div>
-        </h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Student (Name, Email &amp; Phone)</th>
-                <th>Workshop</th>
-                <th>QR Pass ID</th>
-                <th>Session Attendance Timestamps</th>
-                <th>Certificate ID</th>
-                <th>Manual Session Mark</th>
-              </tr>
-            </thead>
-            <tbody id="enrollmentsTable"></tbody>
-          </table>
+          <div class="table-wrap" style="max-height:56vh; overflow-y:auto; border:1px solid var(--border); border-radius:10px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student (Name, Email &amp; Phone)</th>
+                  <th>Workshop</th>
+                  <th>QR Pass ID</th>
+                  <th>Session Attendance Timestamps</th>
+                  <th>Certificate ID</th>
+                  <th>Manual Session Mark</th>
+                </tr>
+              </thead>
+              <tbody id="enrollmentsTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: RECENT SESSION SCAN LOGS -->
+        <div id="panelLogsView" style="display:none;">
+          <div class="feed-box" style="max-height:56vh;">
+            <div id="scannerRecentFeed"><span style="color:#475569; font-size:0.82rem;">Loading recent scans...</span></div>
+          </div>
         </div>
       </div>
-
-      <!-- 6. MANAGE EXISTING WORKSHOPS -->
-      <div class="card card-workshop">
-        <h2>⚙️ Edit Active Workshops, Mentors, Session Agenda &amp; Partner Logos</h2>
-        <div id="catalogTable"></div>
-      </div>
     </div>
-  </main>
+  </div>
 
   <script src="backend-config.js"></script>
   <script>
@@ -585,6 +693,44 @@
         return client;
       }
       throw new Error('Supabase SDK not loaded. Check internet connection and refresh.');
+    }
+
+    function openAttendanceModal(tab = 'register') {
+      document.getElementById('attendanceModal').style.display = 'flex';
+      switchAttendanceTab(tab);
+    }
+
+    function closeAttendanceModal() {
+      document.getElementById('attendanceModal').style.display = 'none';
+    }
+
+    function switchAttendanceTab(tab) {
+      const isReg = tab === 'register';
+      document.getElementById('tabRegisterView').classList.toggle('active', isReg);
+      document.getElementById('tabLogsView').classList.toggle('active', !isReg);
+      document.getElementById('panelRegisterView').style.display = isReg ? 'block' : 'none';
+      document.getElementById('panelLogsView').style.display = isReg ? 'none' : 'block';
+    }
+
+    function exportAttendanceCSV() {
+      if (!allRegistrations.length) return alert('Export karne ke liye abhi koi attendance record nahi hai.');
+      const headers = ['Full_Name', 'Email', 'Phone', 'Workshop', 'Pass_Code', 'Status', 'Sessions_Count', 'Certificate_ID'];
+      const rows = allRegistrations.map(r => [
+        `"${(r.full_name || '').replace(/"/g, '""')}"`,
+        r.email || '',
+        r.phone || '',
+        `"${(r.workshop_name || '').replace(/"/g, '""')}"`,
+        r.pass_code || '',
+        r.attendance_status || 'Pending',
+        (r.session_logs || []).length || (r.attendance_status === 'Present' ? 1 : 0),
+        r.certificate_id || ''
+      ].join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `rahitech-attendance-register-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
     }
 
     async function handlePanelLogout() {
@@ -612,7 +758,6 @@
     let bannerMedia = { mentor: '', sponsor: '', poster: '' };
     let cachedRevenueTxns = [];
 
-    // Revenue & Earnings Dashboard Loader
     async function loadRevenueDashboard() {
       try {
         const client = getClientSafe();
@@ -690,7 +835,6 @@
       a.click();
     }
 
-    // Compress image on client so DB storage stays very small
     function compressImageToDataURL(file, maxWidth = 360, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -917,6 +1061,7 @@
         }
         document.getElementById('statusText').textContent = `Authenticated as Super Admin (${session.user.email})`;
         document.getElementById('adminBody').style.display = 'block';
+        document.getElementById('heroAttendanceBtn').style.display = 'inline-flex';
         refreshAll();
       } catch (err) {
         document.getElementById('statusText').innerHTML = `❌ ${err.message}`;
@@ -963,6 +1108,9 @@
 
       document.getElementById('sPresent').textContent = presentCount;
       document.getElementById('sTotalScans').textContent = totalScans;
+      document.getElementById('topRegBadge').textContent = allRegistrations.length;
+      document.getElementById('cardLogsBadge').textContent = totalScans;
+      document.getElementById('modalRegCount').textContent = allRegistrations.length;
 
       renderScannerFeed();
       renderRegistrationsTable();
@@ -1245,19 +1393,20 @@
       });
 
       feedEvents.sort((a, b) => b.ts - a.ts);
+      document.getElementById('modalLogsCount').textContent = feedEvents.length;
       document.getElementById('scannerRecentFeed').innerHTML = feedEvents.length
-        ? feedEvents.slice(0, 15).map(ev => `
+        ? feedEvents.map(ev => `
             <div class="feed-item">
               <div style="display:flex; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
                 <strong>✅ ${ev.name}</strong>
                 <span style="color:#047857; font-size:0.75rem; font-weight:700;">${ev.ts.toLocaleString('en-IN')}</span>
               </div>
               <div style="color:#475569; font-size:0.76rem;">
-                ${ev.email} ${ev.phone ? '• ' + ev.phone : ''} | <strong>${ev.workshop}</strong> (${ev.session})
+                ${ev.email} ${ev.phone ? '• ' + ev.phone : ''} | <strong>${ev.workshop}</strong> (${ev.session} • ${ev.method})
               </div>
             </div>
           `).join('')
-        : '<span style="color:#475569; font-size:0.8rem;">No attendance scans recorded yet.</span>';
+        : '<span style="color:#475569; font-size:0.82rem;">No attendance scans recorded yet.</span>';
     }
 
     function renderRegistrationsTable() {
