@@ -72,6 +72,7 @@
     .card-ticker { border-left: 4px solid #0284c7; background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 30%); }
     .card-brand { border-left: 4px solid #7c3aed; background: linear-gradient(180deg, #f5f3ff 0%, #ffffff 30%); }
     .card-records { border-left: 4px solid #0d9488; background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 22%); }
+    .card-revenue { border-left: 4px solid #059669; background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 24%); }
 
     .input, select, textarea {
       background: #f8fafc;
@@ -202,7 +203,85 @@
         <div class="stat stat-sky"><span>Published Notes</span><strong id="sNotesCount">0</strong></div>
       </div>
 
-      <!-- NEW: CSS WORKSHOP & BOOTCAMP BANNER STUDIO (ZERO AI, LOW DB STORAGE) -->
+      <!-- REVENUE & EARNINGS COMMAND DASHBOARD -->
+      <div class="card card-revenue">
+        <h2>
+          <span>💰 Revenue &amp; Earnings Command Dashboard</span>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-slate btn-sm" onclick="loadRevenueDashboard()">🔄 Refresh Revenue</button>
+            <button type="button" class="btn btn-green btn-sm" onclick="exportRevenueCSV()">⬇️ Export CSV Ledger</button>
+          </div>
+        </h2>
+
+        <div class="stats" style="margin-bottom:1rem;">
+          <div class="stat stat-green">
+            <span>Total Verified Revenue</span>
+            <strong id="revTotalVerified">₹0</strong>
+          </div>
+          <div class="stat stat-amber">
+            <span>Pending UPI Approval</span>
+            <strong id="revPending">₹0</strong>
+          </div>
+          <div class="stat stat-blue">
+            <span>Notes Store Earnings</span>
+            <strong id="revNotesTotal">₹0</strong>
+          </div>
+          <div class="stat stat-violet">
+            <span>Workshop Earnings</span>
+            <strong id="revWsTotal">₹0</strong>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:0.85rem;">
+          <div class="sub-box" style="margin-bottom:0;">
+            <h3>📊 Revenue Stream Split &amp; Conversion</h3>
+            <div style="font-size:0.84rem; margin-bottom:6px; display:flex; justify-content:space-between;">
+              <span>📚 Study Notes (<span id="revNotesOrders">0</span> paid orders)</span>
+              <strong id="revNotesPct">0%</strong>
+            </div>
+            <div style="height:10px; background:#e2e8f0; border-radius:99px; overflow:hidden; margin-bottom:12px;">
+              <div id="revNotesBar" style="height:100%; width:0%; background:#2563eb; transition:0.3s;"></div>
+            </div>
+
+            <div style="font-size:0.84rem; margin-bottom:6px; display:flex; justify-content:space-between;">
+              <span>🎓 Workshops (<span id="revWsPaid">0</span> paid • <span id="revWsFree">0</span> ₹0 waiver)</span>
+              <strong id="revWsPct">0%</strong>
+            </div>
+            <div style="height:10px; background:#e2e8f0; border-radius:99px; overflow:hidden;">
+              <div id="revWsBar" style="height:100%; width:0%; background:#059669; transition:0.3s;"></div>
+            </div>
+          </div>
+
+          <div class="sub-box" style="margin-bottom:0;">
+            <h3>🏆 Top Revenue-Generating Notes</h3>
+            <div id="revTopNotesList"><span style="color:var(--muted); font-size:0.82rem;">Loading breakdown...</span></div>
+          </div>
+        </div>
+
+        <div class="sub-box" style="margin-bottom:0;">
+          <h3>🧾 Recent Revenue &amp; UTR Ledger</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Source</th>
+                  <th>Student / Buyer</th>
+                  <th>Item</th>
+                  <th>Amount</th>
+                  <th>UTR / Pass Ref</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="revLedgerBody">
+                <tr><td colspan="7" style="color:var(--muted);">Loading transactions...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- CSS WORKSHOP & BOOTCAMP BANNER STUDIO (ZERO AI, LOW DB STORAGE) -->
       <div class="card card-brand">
         <h2>🎨 CSS Workshop &amp; Bootcamp Banner Studio (No AI • Lightweight)</h2>
         <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.85rem;">
@@ -272,7 +351,7 @@
         </div>
       </div>
 
-      <!-- NEW: TRANSPARENT SUPPORT & QUERY TRACKER MANAGER -->
+      <!-- TRANSPARENT SUPPORT & QUERY TRACKER MANAGER -->
       <div class="card card-ticker">
         <h2>🎫 Support &amp; Query Live Tracking Manager</h2>
         <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.75rem;">
@@ -531,6 +610,85 @@
     let html5QrScanner = null;
     let allRegistrations = [];
     let bannerMedia = { mentor: '', sponsor: '', poster: '' };
+    let cachedRevenueTxns = [];
+
+    // Revenue & Earnings Dashboard Loader
+    async function loadRevenueDashboard() {
+      try {
+        const client = getClientSafe();
+        const { data: rev, error } = await client.rpc('get_admin_revenue_bundle');
+        if (error || !rev) return;
+
+        const total = Number(rev.total_verified_revenue || 0);
+        const notesRev = Number(rev.notes_approved_revenue || 0);
+        const pendingRev = Number(rev.notes_pending_revenue || 0);
+        const wsRev = Number(rev.workshop_revenue || 0);
+
+        document.getElementById('revTotalVerified').textContent = '₹' + total.toLocaleString('en-IN');
+        document.getElementById('revPending').textContent = '₹' + pendingRev.toLocaleString('en-IN');
+        document.getElementById('revNotesTotal').textContent = '₹' + notesRev.toLocaleString('en-IN');
+        document.getElementById('revWsTotal').textContent = '₹' + wsRev.toLocaleString('en-IN');
+
+        document.getElementById('revNotesOrders').textContent = rev.notes_orders_count || 0;
+        document.getElementById('revWsPaid').textContent = rev.workshop_paid_count || 0;
+        document.getElementById('revWsFree').textContent = rev.workshop_free_count || 0;
+
+        const notesPct = total > 0 ? Math.round((notesRev / total) * 100) : 0;
+        const wsPct = total > 0 ? Math.max(0, 100 - notesPct) : 0;
+        document.getElementById('revNotesPct').textContent = notesPct + '%';
+        document.getElementById('revWsPct').textContent = wsPct + '%';
+        document.getElementById('revNotesBar').style.width = notesPct + '%';
+        document.getElementById('revWsBar').style.width = wsPct + '%';
+
+        const topNotes = rev.top_notes || [];
+        document.getElementById('revTopNotesList').innerHTML = topNotes.length
+          ? topNotes.map(n => `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:0.42rem 0; border-bottom:1px solid var(--border); font-size:0.83rem;">
+                <span><strong>${n.title}</strong> <span style="color:var(--muted);">(${n.sales_count} sold)</span></span>
+                <strong style="color:#047857;">₹${Number(n.total_earned).toLocaleString('en-IN')}</strong>
+              </div>
+            `).join('')
+          : '<span style="color:var(--muted); font-size:0.82rem;">Abhi koi approved paid note sale nahi hui hai.</span>';
+
+        cachedRevenueTxns = rev.recent_txns || [];
+        document.getElementById('revLedgerBody').innerHTML = cachedRevenueTxns.length
+          ? cachedRevenueTxns.map(t => `
+              <tr>
+                <td style="font-size:0.78rem; color:var(--muted);">${new Date(t.created_at).toLocaleString('en-IN')}</td>
+                <td><span class="session-pill">${t.source}</span></td>
+                <td><strong>${t.customer_name || '-'}</strong><div style="font-size:0.76rem; color:#1d4ed8;">${t.customer_email || ''}</div></td>
+                <td>${t.item_title}</td>
+                <td><strong style="color:#047857;">₹${Number(t.amount || 0).toLocaleString('en-IN')}</strong></td>
+                <td><code>${t.ref_code || '-'}</code></td>
+                <td><span class="badge ${t.status === 'approved' ? 'present' : 'pending'}">${(t.status || '').toUpperCase()}</span></td>
+              </tr>
+            `).join('')
+          : '<tr><td colspan="7" style="color:var(--muted);">No revenue transactions yet.</td></tr>';
+      } catch (err) {
+        console.warn('Revenue load error:', err.message);
+      }
+    }
+
+    function exportRevenueCSV() {
+      if (!cachedRevenueTxns.length) return alert('Export karne ke liye abhi koi transaction nahi hai.');
+      const headers = ['Date', 'Source', 'Name', 'Email', 'Item', 'Amount_INR', 'Reference', 'Status'];
+      const rows = cachedRevenueTxns.map(t => [
+        new Date(t.created_at).toISOString(),
+        t.source,
+        `"${(t.customer_name || '').replace(/"/g, '""')}"`,
+        t.customer_email || '',
+        `"${(t.item_title || '').replace(/"/g, '""')}"`,
+        t.amount || 0,
+        t.ref_code || '',
+        t.status || ''
+      ].join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `rahitech-revenue-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
 
     // Compress image on client so DB storage stays very small
     function compressImageToDataURL(file, maxWidth = 360, quality = 0.72) {
@@ -844,6 +1002,7 @@
 
       await loadNotesAndCms();
       await loadBannersAndTickets();
+      await loadRevenueDashboard();
     }
 
     async function loadNotesAndCms() {
@@ -1037,6 +1196,7 @@
       const client = getClientSafe();
       await client.from('note_purchases').update({ status }).eq('id', id);
       loadNotesAndCms();
+      loadRevenueDashboard();
     }
 
     async function adminAddSection() {
