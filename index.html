@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
@@ -20,18 +20,37 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    /* Device-Wise Business Digitalization Showcase */
+    /* Device-Wise Business Digitalization Showcase (Clean Light Theme) */
     .biz-showcase-card {
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 58, 138, 0.35));
-      border: 1px solid rgba(59, 130, 246, 0.32);
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 55%, #ecfdf5 100%) !important;
+      border: 1px solid #bfdbfe !important;
       border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.45);
+      padding: 26px;
+      color: #0f172a !important;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+    }
+    .biz-showcase-card h2,
+    .biz-showcase-card h3,
+    .biz-showcase-card strong {
+      color: #0f172a !important;
+    }
+    .biz-lead-text {
+      color: #334155 !important;
+      font-size: 0.98rem;
+      margin-bottom: 12px;
+      line-height: 1.65;
+    }
+    .biz-sub-highlight {
+      color: #1e293b !important;
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+      line-height: 1.6;
+      font-weight: 500;
     }
     .biz-top-grid {
       display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 20px;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 22px;
       align-items: center;
       margin-bottom: 22px;
     }
@@ -43,14 +62,18 @@
     .biz-poster-frame {
       border-radius: 14px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: #0f172a;
-      aspect-ratio: 3 / 4;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
     }
     .biz-poster-frame img {
       width: 100%;
-      height: 100%;
-      object-fit: cover;
+      height: auto;
+      max-height: 360px;
+      object-fit: contain;
       display: block;
     }
     .biz-services-grid {
@@ -60,14 +83,21 @@
       margin-top: 16px;
     }
     .biz-service-box {
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
       border-radius: 14px;
       padding: 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .biz-service-box p {
+      color: #475569 !important;
+      font-size: 0.86rem;
+      margin-top: 5px;
+      line-height: 1.5;
     }
     .biz-why-strip {
       display: grid;
@@ -75,16 +105,16 @@
       gap: 10px;
       margin-top: 18px;
       padding-top: 16px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      border-top: 1px solid #cbd5e1;
     }
     .biz-why-pill {
-      background: rgba(37, 99, 235, 0.14);
-      border: 1px solid rgba(96, 165, 250, 0.25);
+      background: #dbeafe !important;
+      border: 1px solid #93c5fd !important;
       border-radius: 10px;
       padding: 10px 12px;
       font-size: 0.85rem;
-      font-weight: 600;
-      color: #e2e8f0;
+      font-weight: 700;
+      color: #1e3a8a !important;
     }
     @media (max-width: 1024px) {
       .biz-top-grid { grid-template-columns: 1fr; }
@@ -110,11 +140,11 @@
 
       <nav class="nav-menu" id="navMenu">
         <a href="index.html" class="nav-link active">Home</a>
-        <a href="business-enquiry.html" class="nav-link" style="color:#38bdf8;font-weight:700;">💼 Business Enquiry</a>
+        <a href="business-enquiry.html" class="nav-link" style="color:#1d4ed8;font-weight:700;">💼 Business Enquiry</a>
         <a href="genai.html" class="nav-link">Gen AI</a>
         <a href="workshops.html" class="nav-link">Workshops</a>
-        <a href="notes.html" class="nav-link" style="color:#fbbf24;font-weight:700;">📚 Buy Notes <span class="nav-badge-new">NEW</span></a>
-        <a href="app.html" class="nav-link" style="color:#34d399;font-weight:700;">📲 Get App</a>
+        <a href="notes.html" class="nav-link" style="color:#b45309;font-weight:700;">📚 Buy Notes <span class="nav-badge-new">NEW</span></a>
+        <a href="app.html" class="nav-link" style="color:#047857;font-weight:700;">📲 Get App</a>
         <a href="cybersecurity.html" class="nav-link">Cybersecurity</a>
         <a href="webdev.html" class="nav-link">Web Dev</a>
         <a href="itsupport.html" class="nav-link">IT Support</a>
@@ -122,8 +152,8 @@
       </nav>
 
       <div class="nav-actions">
-        <button class="theme-btn" id="themeToggle" aria-label="Switch Theme" title="Toggle Theme">☀️</button>
-        <button type="button" class="btn btn-primary btn-sm" style="background:#10b981;" onclick="openAppDownloadModal()">
+        <button class="theme-btn" id="themeToggle" aria-label="Switch Theme" title="Toggle Theme">🌙</button>
+        <button type="button" class="btn btn-primary btn-sm" style="background:#059669;" onclick="openAppDownloadModal()">
           📲 Download App
         </button>
         <button class="hamburger" id="hamburger" aria-label="Menu">
@@ -159,7 +189,7 @@
           <a href="portal.html" class="btn btn-outline">
             🔐 Student / Admin Portal
           </a>
-          <a href="app.html" class="btn btn-outline" style="border-color:#10b981;color:#34d399;">
+          <a href="app.html" class="btn btn-outline" style="border-color:#059669;color:#047857;">
             📲 Official Android App
           </a>
         </div>
@@ -235,7 +265,7 @@
     </div>
   </section>
 
-  <!-- BUSINESS DIGITALIZATION SHOWCASE (SHOP, BUSINESS, SCHOOL, COLLEGE & COACHING) -->
+  <!-- BUSINESS DIGITALIZATION SHOWCASE (LIGHT THEME) -->
   <section id="business-digital" class="section section-alt" style="padding-top: 28px; padding-bottom: 28px;">
     <div class="container">
       <div class="biz-showcase-card reveal">
@@ -245,24 +275,24 @@
             <h2 style="font-size: 1.65rem; line-height: 1.25; margin-bottom: 10px;">
               अब आपका Business भी होगा <span class="gradient-text">DIGITAL!</span>
             </h2>
-            <p style="color: var(--text-muted); font-size: 0.98rem; margin-bottom: 12px;">
+            <p class="biz-lead-text">
               सिर्फ दुकान नहीं, अब अपनी पहचान भी Online बनाइए! चाहे आपकी छोटी दुकान हो, बड़ा Business, School, College या Coaching Institute — <strong>RAHI TECH</strong> आपके लिए लेकर आया है Professional Websites, E-Commerce Stores, और Custom Android Apps किफायती प्राइस पर।
             </p>
-            <p style="color: #cbd5e1; font-size: 0.92rem; margin-bottom: 16px;">
+            <p class="biz-sub-highlight">
               क्योंकि आपका Business बढ़ेगा, तभी हमारा मकसद पूरा होगा! ❤️ आज ही संपर्क करें और अपने Digital सफर की शुरुआत करें।
             </p>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <a href="business-enquiry.html" class="btn btn-primary">📩 Send Business Inquiry →</a>
+              <a href="business-enquiry.html" class="btn btn-primary">📩 Send Business Enquiry →</a>
               <a href="#contact" class="btn btn-outline">Quick Callback Form ↓</a>
             </div>
           </div>
 
           <div class="biz-posters-row">
             <div class="biz-poster-frame">
-              <img src="WhatsApp Image 2026-12-11 at 11.35.19 PM.jpeg" alt="Rahi Tech Digital Business Poster - Dukan, School, College & Coaching" />
+              <img src="WhatsApp Image 2026-12-11 at 11.35.19 PM.jpeg" alt="Rahi Tech Digital Business Poster 1" onerror="this.parentElement.style.display='none'" />
             </div>
             <div class="biz-poster-frame">
-              <img src="WhatsApp Image 2026-12-11 at 11.35.20 PM.jpeg" alt="Rahi Tech Digital Growth Partner Poster" />
+              <img src="WhatsApp Image 2026-12-11 at 11.35.20 PM.jpeg" alt="Rahi Tech Digital Business Poster 2" onerror="this.parentElement.style.display='none'" />
             </div>
           </div>
         </div>
@@ -271,7 +301,7 @@
           <div class="biz-service-box">
             <div>
               <strong>🌐 Professional &amp; Business Website</strong>
-              <p style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;">अपनी दुकान या बिज़नेस की आधुनिक पहचान और ऑनलाइन लीड्स।</p>
+              <p>अपनी दुकान या बिज़नेस की आधुनिक पहचान और ऑनलाइन लीड्स।</p>
             </div>
             <a href="business-enquiry.html?service=Professional%20Website" class="dir-link">Enquire Now →</a>
           </div>
@@ -279,7 +309,7 @@
           <div class="biz-service-box">
             <div>
               <strong>🛒 Business &amp; E-Commerce Websites</strong>
-              <p style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;">प्रोडक्ट कैटलॉग, ऑर्डर फ्लो और मोबाइल-फ्रेंडली ऑनलाइन स्टोर।</p>
+              <p>प्रोडक्ट कैटलॉग, ऑर्डर फ्लो और मोबाइल-फ्रेंडली ऑनलाइन स्टोर।</p>
             </div>
             <a href="business-enquiry.html?service=E-Commerce%20Website" class="dir-link">Enquire Now →</a>
           </div>
@@ -287,7 +317,7 @@
           <div class="biz-service-box">
             <div>
               <strong>🏫 School, College &amp; Coaching Websites</strong>
-              <p style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;">संस्थान, एडमिशन जानकारी, बैच अपडेट्स और स्टूडेंट पोर्टल।</p>
+              <p>संस्थान, एडमिशन जानकारी, बैच अपडेट्स और स्टूडेंट पोर्टल।</p>
             </div>
             <a href="business-enquiry.html?service=School%20%2F%20College%20%2F%20Coaching%20Website" class="dir-link">Enquire Now →</a>
           </div>
@@ -295,7 +325,7 @@
           <div class="biz-service-box">
             <div>
               <strong>📱 Custom Android App Development</strong>
-              <p style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;">बिज़नेस, शॉप या इंस्टिट्यूट के लिए कस्टमाइज़्ड एंड्रॉयड ऐप।</p>
+              <p>बिज़नेस, शॉप या इंस्टिट्यूट के लिए कस्टमाइज़्ड एंड्रॉयड ऐप।</p>
             </div>
             <a href="business-enquiry.html?service=Custom%20Android%20App" class="dir-link">Enquire Now →</a>
           </div>
@@ -303,7 +333,7 @@
           <div class="biz-service-box">
             <div>
               <strong>🎨 Modern &amp; Responsive Designs</strong>
-              <p style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;">Mobile, Tablet और Desktop — हर स्क्रीन पर तेज़ और आकर्षक UI।</p>
+              <p>Mobile, Tablet और Desktop — हर स्क्रीन पर तेज़ और आकर्षक UI।</p>
             </div>
             <a href="business-enquiry.html?service=Responsive%20UI%20%26%20Redesign" class="dir-link">Enquire Now →</a>
           </div>
@@ -311,7 +341,7 @@
           <div class="biz-service-box">
             <div>
               <strong>💰 Affordable &amp; Reliable Delivery</strong>
-              <p style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;">किफायती प्राइस, तेज़ डिलीवरी, सिक्योर सेटअप और बेहतरीन सपोर्ट।</p>
+              <p>किफायती प्राइस, तेज़ डिलीवरी, सिक्योर सेटअप और बेहतरीन सपोर्ट।</p>
             </div>
             <a href="business-enquiry.html?service=Complete%20Digital%20Package" class="dir-link">Get Quote →</a>
           </div>
@@ -356,11 +386,11 @@
       <div class="blink-ad-banner">
         <div style="flex: 1; min-width: 240px;">
           <span class="blink-tag">🔥 LIMITED OFFER • INSTANT DRIVE ACCESS</span>
-          <h3 style="margin: 8px 0 4px; font-size: 1.25rem;">
+          <h3 style="margin: 8px 0 4px; font-size: 1.25rem; color: #ffffff;">
             Ethical Hacking (387 Pages HD), BCA, B.Tech &amp; Coding Premium Notes!
           </h3>
-          <p style="color: #cbd5e1; font-size: 0.92rem; margin: 0;">
-            Starting at just <strong style="color:#34d399;">₹20</strong> • Apply Coupon Codes • Instant Google Drive &amp; File Unlock after UPI Verification
+          <p style="color: #e2e8f0; font-size: 0.92rem; margin: 0;">
+            Starting at just <strong style="color:#6ee7b7;">₹20</strong> • Apply Coupon Codes • Instant Google Drive &amp; File Unlock after UPI Verification
           </p>
         </div>
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
@@ -385,8 +415,8 @@
           </div>
           <div style="margin-top: 14px;">
             <div style="margin-bottom: 10px;">
-              <strong style="font-size: 1.35rem; color: #34d399;">₹20</strong>
-              <span style="text-decoration: line-through; color: #94a3b8; font-size: 0.85rem; margin-left: 6px;">₹799</span>
+              <strong style="font-size: 1.35rem; color: #059669;">₹20</strong>
+              <span style="text-decoration: line-through; color: #64748b; font-size: 0.85rem; margin-left: 6px;">₹799</span>
             </div>
             <a href="notes.html" class="btn btn-primary btn-full">🔓 Unlock &amp; Download →</a>
           </div>
@@ -799,8 +829,8 @@
                 </div>
                 <div style="margin-top: 14px;">
                   <div style="margin-bottom: 10px;">
-                    <strong style="font-size: 1.35rem; color: #34d399;">${isFree ? 'FREE' : '₹' + n.price_inr}</strong>
-                    ${Number(n.original_price_inr) > Number(n.price_inr) ? `<span style="text-decoration:line-through;color:#94a3b8;font-size:0.85rem;margin-left:6px;">₹${n.original_price_inr}</span>` : ''}
+                    <strong style="font-size: 1.35rem; color: #059669;">${isFree ? 'FREE' : '₹' + n.price_inr}</strong>
+                    ${Number(n.original_price_inr) > Number(n.price_inr) ? `<span style="text-decoration:line-through;color:#64748b;font-size:0.85rem;margin-left:6px;">₹${n.original_price_inr}</span>` : ''}
                   </div>
                   <a href="notes.html" class="btn btn-primary btn-full">${isFree ? '📥 Open Free Note →' : '🔓 Buy & Unlock via UPI →'}</a>
                 </div>
