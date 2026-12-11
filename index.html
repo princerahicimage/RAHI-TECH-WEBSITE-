@@ -20,6 +20,47 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
+    /* Global Device-Wise Overflow & Navbar Fit Fix */
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    .navbar .container.nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .navbar .brand {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .navbar .nav-menu {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.5rem;
+      min-width: 0;
+    }
+    .navbar .nav-link {
+      font-size: 0.81rem;
+      padding: 0.32rem 0.45rem;
+      white-space: nowrap;
+    }
+    .navbar .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
     /* Device-Wise Business Digitalization Showcase (Clean Light Theme) */
     .biz-showcase-card {
       background: linear-gradient(135deg, #ffffff 0%, #eff6ff 55%, #ecfdf5 100%) !important;
@@ -116,15 +157,34 @@
       font-weight: 700;
       color: #1e3a8a !important;
     }
+
+    /* Tablet Breakpoint (<= 1024px) */
     @media (max-width: 1024px) {
+      .hero-layout,
+      .contact-wrapper,
       .biz-top-grid { grid-template-columns: 1fr; }
+      .directory-grid,
+      .stack-grid,
+      .gallery-grid,
+      .home-notes-grid,
       .biz-services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .biz-why-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
+
+    /* Mobile Breakpoint (<= 640px) */
     @media (max-width: 640px) {
       .biz-showcase-card { padding: 16px; border-radius: 16px; }
-      .biz-services-grid { grid-template-columns: 1fr; }
-      .biz-why-strip { grid-template-columns: 1fr; }
+      .directory-grid,
+      .stack-grid,
+      .gallery-grid,
+      .home-notes-grid,
+      .biz-services-grid,
+      .biz-why-strip,
+      .biz-posters-row,
+      .own-grid,
+      .form-row { grid-template-columns: 1fr; }
+      .hero-cta .btn { width: 100%; justify-content: center; }
+      .navbar .nav-actions .btn-sm { padding: 0.35rem 0.6rem; font-size: 0.76rem; }
     }
   </style>
 </head>
@@ -140,14 +200,13 @@
 
       <nav class="nav-menu" id="navMenu">
         <a href="index.html" class="nav-link active">Home</a>
+        <a href="about.html" class="nav-link">About</a>
         <a href="business-enquiry.html" class="nav-link" style="color:#1d4ed8;font-weight:700;">💼 Business Enquiry</a>
-        <a href="genai.html" class="nav-link">Gen AI</a>
         <a href="workshops.html" class="nav-link">Workshops</a>
         <a href="notes.html" class="nav-link" style="color:#b45309;font-weight:700;">📚 Buy Notes <span class="nav-badge-new">NEW</span></a>
         <a href="app.html" class="nav-link" style="color:#047857;font-weight:700;">📲 Get App</a>
-        <a href="cybersecurity.html" class="nav-link">Cybersecurity</a>
-        <a href="webdev.html" class="nav-link">Web Dev</a>
         <a href="itsupport.html" class="nav-link">IT Support</a>
+        <a href="contact.html" class="nav-link">Contact</a>
         <a href="portal.html" class="nav-link nav-login-pill">🔐 Login / Portal</a>
       </nav>
 
@@ -435,7 +494,7 @@
       <div class="section-header reveal">
         <span class="section-kicker">SUB-PAGES &amp; VERTICALS</span>
         <h2>RahiTech Dedicated Portals</h2>
-        <p>Modular subpages built to scale independently with dedicated backend engines and live content.</p>
+        <p>Modular subpages built to scale independently across mobile, tablet, and desktop screens.</p>
       </div>
 
       <div class="directory-grid">
@@ -452,6 +511,45 @@
           </div>
         </div>
 
+        <div class="dir-card reveal">
+          <div class="dir-head">
+            <span class="dir-icon">ℹ️</span>
+            <span class="dir-status live">ABOUT US</span>
+          </div>
+          <h3>/about</h3>
+          <p>Founder Prince Kumar (Prince Rahi), mission, and offices in Patna &amp; Daudnagar, Aurangabad (Bihar).</p>
+          <div class="mini-stack">Patna • Daudnagar • Learn • Build • Grow</div>
+          <div class="dir-actions">
+            <a href="about.html" class="dir-link">About RahiTech →</a>
+          </div>
+        </div>
+
+        <div class="dir-card reveal">
+          <div class="dir-head">
+            <span class="dir-icon">📞</span>
+            <span class="dir-status active">DIRECT DESK</span>
+          </div>
+          <h3>/contact</h3>
+          <p>Direct WhatsApp (+91 9507305934), email (princetechnical174@gmail.com), and instant inquiry desk.</p>
+          <div class="mini-stack">WhatsApp • Email • Bihar Locations</div>
+          <div class="dir-actions">
+            <a href="contact.html" class="dir-link">Contact Us →</a>
+          </div>
+        </div>
+
+        <div class="dir-card featured-dir reveal">
+          <div class="dir-head">
+            <span class="dir-icon">🔐</span>
+            <span class="dir-status live">STUDENT &amp; ADMIN</span>
+          </div>
+          <h3>/portal</h3>
+          <p>Sign in to access workshop QR entry passes, session attendance logs, certificates, and admin tools.</p>
+          <div class="mini-stack">QR Passes • Attendance • Certificates</div>
+          <div class="dir-actions">
+            <a href="portal.html" class="dir-link">Login / Open Portal →</a>
+          </div>
+        </div>
+
         <div class="dir-card featured-dir reveal">
           <div class="dir-head">
             <span class="dir-icon">📲</span>
@@ -462,20 +560,6 @@
           <div class="mini-stack">Android APK v3.0 • Direct Install</div>
           <div class="dir-actions">
             <a href="app.html" class="dir-link">Download Official App →</a>
-          </div>
-        </div>
-
-        <div class="dir-card reveal">
-          <div class="dir-head">
-            <span class="dir-icon">🤖</span>
-            <span class="dir-status live">LIVE APP</span>
-          </div>
-          <h3>/gen-ai (PrinceSmartAI)</h3>
-          <p>Conversational AI assistants, LLM inference pipelines, prompt engineering, and automated AI tools.</p>
-          <div class="mini-stack">Python • FastAPI • LangChain • Groq</div>
-          <div class="dir-actions">
-            <a href="https://ai.rahitech.in" target="_blank" rel="noopener" class="dir-link">Launch PrinceSmartAI ↗</a>
-            <a href="genai.html" class="dir-sublink">Subpage →</a>
           </div>
         </div>
 
@@ -507,27 +591,14 @@
 
         <div class="dir-card reveal">
           <div class="dir-head">
-            <span class="dir-icon">🛡️</span>
-            <span class="dir-status active">LABS &amp; AUDITS</span>
+            <span class="dir-icon">🛠️</span>
+            <span class="dir-status active">TICKET TRACKER</span>
           </div>
-          <h3>/cybersecurity</h3>
-          <p>Network diagnostics, DNS/HTTP security analysis, digital forensics labs, and web resilience testing.</p>
-          <div class="mini-stack">Python • Linux • Network Security</div>
+          <h3>/itsupport</h3>
+          <p>Raise technical support tickets and track live status updates and resolution progress.</p>
+          <div class="mini-stack">Live Status • Ticket Tracking</div>
           <div class="dir-actions">
-            <a href="cybersecurity.html" class="dir-link">Open Security Hub →</a>
-          </div>
-        </div>
-
-        <div class="dir-card reveal">
-          <div class="dir-head">
-            <span class="dir-icon">🌐</span>
-            <span class="dir-status active">FULL-STACK</span>
-          </div>
-          <h3>/web-development</h3>
-          <p>High-performance websites, REST/GraphQL APIs, SaaS dashboards, and cloud database architectures.</p>
-          <div class="mini-stack">Node.js • NestJS • React • Supabase</div>
-          <div class="dir-actions">
-            <a href="webdev.html" class="dir-link">View Web Solutions →</a>
+            <a href="itsupport.html" class="dir-link">Open IT Support →</a>
           </div>
         </div>
       </div>
@@ -672,8 +743,8 @@
         <div class="contact-meta">
           <div>🌐 Hub: <strong>rahitech.in</strong></div>
           <div>💼 Business Enquiry: <strong>rahitech.in/business-enquiry.html</strong></div>
-          <div>📲 App: <strong>rahitech.in/app.html</strong></div>
-          <div>📍 Base: <strong>Patna, Bihar, India</strong></div>
+          <div>📞 Contact Page: <strong>rahitech.in/contact.html</strong></div>
+          <div>📍 Offices: <strong>Patna &amp; Daudnagar, Aurangabad (Bihar)</strong></div>
         </div>
       </div>
 
@@ -713,13 +784,13 @@
 
       <div class="footer-col">
         <h4>Subpages</h4>
+        <a href="about.html">About Us</a>
+        <a href="contact.html">Contact Us</a>
         <a href="business-enquiry.html">Business Enquiry</a>
+        <a href="portal.html">Login / Portal</a>
         <a href="app.html">Official Android App</a>
         <a href="notes.html">Buy Study Notes</a>
         <a href="workshops.html">Live Workshops</a>
-        <a href="genai.html">Gen AI Hub</a>
-        <a href="cybersecurity.html">Cybersecurity</a>
-        <a href="webdev.html">Web Development</a>
         <a href="itsupport.html">IT Support</a>
       </div>
 
@@ -742,15 +813,15 @@
   <div class="app-modal-backdrop" id="appDownloadModal">
     <div class="app-modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="background:rgba(16,185,129,0.2);color:#34d399;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;">
+        <span style="background:rgba(16,185,129,0.2);color:#047857;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;">
           OFFICIAL ANDROID RELEASE
         </span>
-        <button type="button" onclick="closeAppDownloadModal()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button>
+        <button type="button" onclick="closeAppDownloadModal()" style="background:none;border:none;color:#0f172a;font-size:20px;cursor:pointer;">✕</button>
       </div>
 
       <div style="font-size:44px;margin:12px 0 4px;">📲</div>
       <h3 style="margin:0 0 6px;font-size:1.3rem;">RahiTech.in Official App</h3>
-      <p style="color:#94a3b8;font-size:13.5px;margin:0;">
+      <p style="color:#475569;font-size:13.5px;margin:0;">
         Fast QR Attendance Passes, Study Notes Vault, Certificates &amp; PrinceSmartAI in one app.
       </p>
 
@@ -761,13 +832,13 @@
 3. Allow <strong>Install from this source</strong> and tap <strong>Install</strong>.
       </div>
 
-      <a href="./downloads/rahitech-official.apk" download="RahiTech-Official.apk" class="btn btn-primary btn-full" style="background:#10b981;margin-bottom:8px;">
+      <a href="./downloads/rahitech-official.apk" download="RahiTech-Official.apk" class="btn btn-primary btn-full" style="background:#059669;margin-bottom:8px;">
         ⬇️ Download Official APK Now
       </a>
       <a href="app.html" class="btn btn-outline btn-full" style="margin-bottom:8px;">
         Open Dedicated App Page →
       </a>
-      <button type="button" class="btn btn-outline btn-full" style="opacity:0.75;" onclick="closeAppDownloadModal()">
+      <button type="button" class="btn btn-outline btn-full" style="opacity:0.8;" onclick="closeAppDownloadModal()">
         Continue on Website
       </button>
     </div>
