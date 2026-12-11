@@ -19,174 +19,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <style>
-    /* Global Device-Wise Overflow & Navbar Fit Fix */
-    html, body {
-      max-width: 100%;
-      overflow-x: hidden;
-    }
-    .navbar .container.nav-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-    .navbar .brand {
-      flex-shrink: 0;
-      white-space: nowrap;
-    }
-    .navbar .nav-menu {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.25rem 0.5rem;
-      min-width: 0;
-    }
-    .navbar .nav-link {
-      font-size: 0.81rem;
-      padding: 0.32rem 0.45rem;
-      white-space: nowrap;
-    }
-    .navbar .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      flex-shrink: 0;
-    }
-    .hero-cta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      align-items: center;
-    }
-
-    /* Device-Wise Business Digitalization Showcase (Clean Light Theme) */
-    .biz-showcase-card {
-      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 55%, #ecfdf5 100%) !important;
-      border: 1px solid #bfdbfe !important;
-      border-radius: 20px;
-      padding: 26px;
-      color: #0f172a !important;
-      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
-    }
-    .biz-showcase-card h2,
-    .biz-showcase-card h3,
-    .biz-showcase-card strong {
-      color: #0f172a !important;
-    }
-    .biz-lead-text {
-      color: #334155 !important;
-      font-size: 0.98rem;
-      margin-bottom: 12px;
-      line-height: 1.65;
-    }
-    .biz-sub-highlight {
-      color: #1e293b !important;
-      font-size: 0.92rem;
-      margin-bottom: 18px;
-      line-height: 1.6;
-      font-weight: 500;
-    }
-    .biz-top-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 22px;
-      align-items: center;
-      margin-bottom: 22px;
-    }
-    .biz-posters-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    .biz-poster-frame {
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
-    }
-    .biz-poster-frame img {
-      width: 100%;
-      height: auto;
-      max-height: 360px;
-      object-fit: contain;
-      display: block;
-    }
-    .biz-services-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      margin-top: 16px;
-    }
-    .biz-service-box {
-      background: #ffffff !important;
-      border: 1px solid #e2e8f0 !important;
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
-    }
-    .biz-service-box p {
-      color: #475569 !important;
-      font-size: 0.86rem;
-      margin-top: 5px;
-      line-height: 1.5;
-    }
-    .biz-why-strip {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 18px;
-      padding-top: 16px;
-      border-top: 1px solid #cbd5e1;
-    }
-    .biz-why-pill {
-      background: #dbeafe !important;
-      border: 1px solid #93c5fd !important;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #1e3a8a !important;
-    }
-
-    /* Tablet Breakpoint (<= 1024px) */
-    @media (max-width: 1024px) {
-      .hero-layout,
-      .contact-wrapper,
-      .biz-top-grid { grid-template-columns: 1fr; }
-      .directory-grid,
-      .stack-grid,
-      .gallery-grid,
-      .home-notes-grid,
-      .biz-services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .biz-why-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
-    /* Mobile Breakpoint (<= 640px) */
-    @media (max-width: 640px) {
-      .biz-showcase-card { padding: 16px; border-radius: 16px; }
-      .directory-grid,
-      .stack-grid,
-      .gallery-grid,
-      .home-notes-grid,
-      .biz-services-grid,
-      .biz-why-strip,
-      .biz-posters-row,
-      .own-grid,
-      .form-row { grid-template-columns: 1fr; }
-      .hero-cta .btn { width: 100%; justify-content: center; }
-      .navbar .nav-actions .btn-sm { padding: 0.35rem 0.6rem; font-size: 0.76rem; }
-    }
-  </style>
 </head>
 <body>
 
@@ -324,14 +156,14 @@
     </div>
   </section>
 
-  <!-- BUSINESS DIGITALIZATION SHOWCASE (LIGHT THEME) -->
+  <!-- BUSINESS DIGITALIZATION SHOWCASE -->
   <section id="business-digital" class="section section-alt" style="padding-top: 28px; padding-bottom: 28px;">
     <div class="container">
       <div class="biz-showcase-card reveal">
         <div class="biz-top-grid">
           <div>
             <span class="pill-badge" style="margin-bottom: 10px;">🚀 LEARN • BUILD • GROW • DIGITAL INDIA</span>
-            <h2 style="font-size: 1.65rem; line-height: 1.25; margin-bottom: 10px;">
+            <h2 style="font-size: clamp(1.35rem, 3vw, 1.65rem); line-height: 1.25; margin-bottom: 10px;">
               अब आपका Business भी होगा <span class="gradient-text">DIGITAL!</span>
             </h2>
             <p class="biz-lead-text">
@@ -420,10 +252,10 @@
   <section id="official-app" class="section" style="padding-top: 12px; padding-bottom: 12px;">
     <div class="container">
       <div class="app-promo-card">
-        <div style="flex: 1; min-width: 250px;">
+        <div style="flex: 1; min-width: 240px;">
           <span class="pill-badge" style="margin-bottom: 8px;">📱 OFFICIAL ANDROID APP • v3.0 LIVE</span>
-          <h2 style="margin: 6px 0 8px; font-size: 1.45rem;">Download RahiTech Official Android App</h2>
-          <p style="color: var(--text-muted); margin: 0; font-size: 0.95rem;">
+          <h2 style="margin: 6px 0 8px; font-size: clamp(1.25rem, 2.5vw, 1.45rem);">Download RahiTech Official Android App</h2>
+          <p style="color: var(--text-muted); margin: 0; font-size: 0.94rem;">
             One-tap access to Live Workshops, QR Entry Passes, Verified Certificates, Paid Study Notes &amp; PrinceSmartAI right from your phone.
           </p>
         </div>
@@ -443,12 +275,12 @@
   <section id="buy-notes" class="section" style="padding-top: 24px; padding-bottom: 24px;">
     <div class="container">
       <div class="blink-ad-banner">
-        <div style="flex: 1; min-width: 240px;">
+        <div style="flex: 1; min-width: 230px;">
           <span class="blink-tag">🔥 LIMITED OFFER • INSTANT DRIVE ACCESS</span>
-          <h3 style="margin: 8px 0 4px; font-size: 1.25rem; color: #ffffff;">
+          <h3 style="margin: 8px 0 4px; font-size: 1.2rem; color: #ffffff;">
             Ethical Hacking (387 Pages HD), BCA, B.Tech &amp; Coding Premium Notes!
           </h3>
-          <p style="color: #e2e8f0; font-size: 0.92rem; margin: 0;">
+          <p style="color: #e2e8f0; font-size: 0.9rem; margin: 0;">
             Starting at just <strong style="color:#6ee7b7;">₹20</strong> • Apply Coupon Codes • Instant Google Drive &amp; File Unlock after UPI Verification
           </p>
         </div>
@@ -459,7 +291,7 @@
         </div>
       </div>
 
-      <div class="section-header" style="margin-top: 36px; margin-bottom: 14px;">
+      <div class="section-header" style="margin-top: 32px; margin-bottom: 14px;">
         <span class="section-kicker">PREMIUM STUDY VAULT</span>
         <h2>Buy Curated Notes &amp; E-Books</h2>
         <p>Handpicked HD PDF, Handwritten Images &amp; DOCX Guides — Unlock via UPI &amp; Access Directly.</p>
