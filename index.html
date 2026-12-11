@@ -3,629 +3,294 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <meta name="description" content="RahiTech.in — Enterprise Web Engineering, Generative AI, Cybersecurity Labs, Live Workshops, Study Notes & Official Android App by Prince Kumar (Prince Rahi)." />
-  <title>RahiTech.in | Enterprise Web, Gen AI, Study Notes &amp; Official App</title>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1721967783904006"
-       crossorigin="anonymous"></script>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#2563eb" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
-    }
-  </script>
+  <meta name="description" content="Get your Shop, Business, School, College or Coaching Institute online with RahiTech.in — Websites, E-Commerce & Custom Android Apps." />
+  <title>Business &amp; Institute Digital Enquiry | RahiTech.in</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2';document.head.appendChild(s);"></script>
+  <style>
+    .enq-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .enq-card {
+      background: var(--surface, #0f172a);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 22px;
+    }
+    .enq-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .enq-form-grid .full-span {
+      grid-column: 1 / -1;
+    }
+    .enq-posters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .enq-poster-box {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      aspect-ratio: 3 / 4;
+    }
+    .enq-poster-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .enq-success {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+      font-size: 0.9rem;
+    }
+    @media (max-width: 900px) {
+      .enq-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .enq-form-grid { grid-template-columns: 1fr; }
+      .enq-card { padding: 16px; }
+    }
+  </style>
 </head>
 <body>
-
-  <!-- Top Navigation -->
   <header class="navbar" id="navbar">
     <div class="container nav-inner">
       <a href="index.html" class="brand">
         <span class="brand-icon">RT</span>
         <span class="brand-text">Rahi<span>Tech</span><small>.in</small></span>
       </a>
-
       <nav class="nav-menu" id="navMenu">
-        <a href="index.html" class="nav-link active">Home</a>
-        <a href="genai.html" class="nav-link">Gen AI</a>
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="business-enquiry.html" class="nav-link active">💼 Business Enquiry</a>
         <a href="workshops.html" class="nav-link">Workshops</a>
-        <a href="notes.html" class="nav-link" style="color:#fbbf24;font-weight:700;">📚 Buy Notes <span class="nav-badge-new">NEW</span></a>
-        <a href="app.html" class="nav-link" style="color:#34d399;font-weight:700;">📲 Get App</a>
-        <a href="cybersecurity.html" class="nav-link">Cybersecurity</a>
-        <a href="webdev.html" class="nav-link">Web Dev</a>
+        <a href="notes.html" class="nav-link">Buy Notes</a>
+        <a href="app.html" class="nav-link">Get App</a>
         <a href="itsupport.html" class="nav-link">IT Support</a>
         <a href="portal.html" class="nav-link nav-login-pill">🔐 Login / Portal</a>
       </nav>
-
       <div class="nav-actions">
-        <button class="theme-btn" id="themeToggle" aria-label="Switch Theme" title="Toggle Theme">☀️</button>
-        <button type="button" class="btn btn-primary btn-sm" style="background:#10b981;" onclick="openAppDownloadModal()">
-          📲 Download App
-        </button>
-        <button class="hamburger" id="hamburger" aria-label="Menu">
-          <span></span><span></span><span></span>
-        </button>
+        <button class="theme-btn" id="themeToggle" aria-label="Switch Theme">☀️</button>
+        <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
       </div>
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <section id="home" class="hero">
-    <div class="hero-glow"></div>
-    <div class="container hero-layout">
-      <div class="hero-content reveal">
-        <div class="pill-badge">
-          <span class="pulse-dot"></span>
-          Next-Gen Technology &amp; Training Hub — rahitech.in
-        </div>
-        <h1>
-          Engineering Intelligent <br />
-          <span class="gradient-text">AI, Web &amp; Secure Systems</span>
-        </h1>
-        <p class="hero-sub">
-          Founded by <strong>Prince Kumar (Prince Rahi)</strong>, RahiTech delivers production-grade 
-          <strong>Generative AI</strong>, <strong>Full-Stack Web Platforms</strong>, <strong>Cybersecurity Labs</strong>, 
-          <strong>Live Tech Workshops</strong>, and <strong>Premium Study Notes</strong>.
-        </p>
-
-        <div class="hero-cta">
-          <a href="portal.html" class="btn btn-primary">
-            🔐 Open Student / Admin Portal
-          </a>
-          <a href="app.html" class="btn btn-outline" style="border-color:#10b981;color:#34d399;">
-            📲 Official Android App
-          </a>
-        </div>
-
-        <div class="hero-metrics">
-          <div class="metric">
-            <strong>5+ Core Verticals</strong>
-            <span>AI • Cyber • Web • Workshops</span>
-          </div>
-          <div class="metric-divider"></div>
-          <div class="metric">
-            <strong>Polyglot Backend</strong>
-            <span>Python • Node.js • PHP</span>
-          </div>
-          <div class="metric-divider"></div>
-          <div class="metric">
-            <strong>Official App</strong>
-            <span>Android APK v3.0 Live</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Interactive Enterprise Control Console -->
-      <div class="hero-visual reveal">
-        <div class="console-card">
-          <div class="console-header">
-            <div class="console-dots">
-              <span class="t-dot red"></span>
-              <span class="t-dot yellow"></span>
-              <span class="t-dot green"></span>
-            </div>
-            <span class="console-title">rahitech.in — service-orchestrator</span>
-            <span class="console-badge">v3.0 LIVE</span>
-          </div>
-
-          <div class="console-tabs" role="tablist">
-            <button class="c-tab active" data-tab="genai">Gen AI</button>
-            <button class="c-tab" data-tab="cyber">Cybersecurity</button>
-            <button class="c-tab" data-tab="web">Web Dev</button>
-            <button class="c-tab" data-tab="workshop">Workshops</button>
-            <button class="c-tab" data-tab="support">IT Support</button>
-          </div>
-
-          <div class="console-body" id="consoleDisplay">
-            <div class="c-row">
-              <span class="c-label">Active Node</span>
-              <span class="c-val mono" id="cNode">ai.rahitech.in / PrinceSmartAI</span>
-            </div>
-            <div class="c-row">
-              <span class="c-label">Backend Engine</span>
-              <span class="c-val highlight" id="cBackend">Python • FastAPI • LangChain • Groq</span>
-            </div>
-            <div class="c-row">
-              <span class="c-label">Core Capability</span>
-              <span class="c-val" id="cDesc">Real-time LLM reasoning, prompt automation &amp; AI assistants</span>
-            </div>
-            <div class="c-row">
-              <span class="c-label">Subpage Route</span>
-              <a href="genai.html" class="c-route-link" id="cLink">
-                Open Gen AI Subpage →
-              </a>
-            </div>
-          </div>
-
-          <div class="console-footer">
-            <div class="live-status">
-              <span class="status-indicator"></span> Multi-Service Gateway Operational
-            </div>
-            <span class="mono-sm">TLS 1.3 • Cloud Ready</span>
-          </div>
-        </div>
-      </div>
+  <section class="sub-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">rahitech.in</a> / business-enquiry</div>
+      <h1>अपना <span class="gradient-text">Business, Shop या Institute</span> Digital बनाएं</h1>
+      <p>Website, E-Commerce Store, School/College/Coaching Portal या Custom Android App के लिए अपनी ज़रूरत भेजें — किफायती प्राइस और तेज़ डिलीवरी।</p>
     </div>
   </section>
 
-  <!-- OFFICIAL ANDROID APP DOWNLOAD SECTION -->
-  <section id="official-app" class="section" style="padding-top: 12px; padding-bottom: 12px;">
-    <div class="container">
-      <div class="app-promo-card">
-        <div style="flex: 1; min-width: 250px;">
-          <span class="pill-badge" style="margin-bottom: 8px;">📱 OFFICIAL ANDROID APP • v3.0 LIVE</span>
-          <h2 style="margin: 6px 0 8px; font-size: 1.45rem;">Download RahiTech Official Android App</h2>
-          <p style="color: var(--text-muted); margin: 0; font-size: 0.95rem;">
-            One-tap access to Live Workshops, QR Entry Passes, Verified Certificates, Paid Study Notes &amp; PrinceSmartAI right from your phone.
-          </p>
-        </div>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <a href="./downloads/rahitech-official.apk" download="RahiTech-Official.apk" class="btn btn-primary" style="background: linear-gradient(135deg, #10b981, #2563eb); border: none;" onclick="openAppDownloadModal()">
-            ⬇️ Download Official APK
-          </a>
-          <a href="app.html" class="btn btn-outline">
-            📄 App Details &amp; Guide →
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
+  <section class="section">
+    <div class="container enq-grid">
+      <!-- LEFT: BUSINESS INQUIRY FORM -->
+      <div class="enq-card">
+        <span class="section-kicker">DIRECT PROJECT &amp; DIGITALIZATION REQUEST</span>
+        <h2 style="margin: 6px 0 14px;">Submit Your Digital Requirement</h2>
 
-  <!-- BLINKING PROMO AD BANNER + LIVE PAID NOTES SECTION -->
-  <section id="buy-notes" class="section" style="padding-top: 24px; padding-bottom: 24px;">
-    <div class="container">
-      <div class="blink-ad-banner">
-        <div style="flex: 1; min-width: 240px;">
-          <span class="blink-tag">🔥 LIMITED OFFER • INSTANT DRIVE ACCESS</span>
-          <h3 style="margin: 8px 0 4px; font-size: 1.25rem;">
-            Ethical Hacking (387 Pages HD), BCA, B.Tech &amp; Coding Premium Notes!
-          </h3>
-          <p style="color: #cbd5e1; font-size: 0.92rem; margin: 0;">
-            Starting at just <strong style="color:#34d399;">₹20</strong> • Apply Coupon Codes • Instant Google Drive &amp; File Unlock after UPI Verification
-          </p>
-        </div>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <a href="notes.html" class="btn btn-primary" style="background: linear-gradient(135deg, #f59e0b, #ef4444); border: none;">
-            📚 Buy Notes Now →
-          </a>
-        </div>
-      </div>
-
-      <div class="section-header" style="margin-top: 36px; margin-bottom: 14px;">
-        <span class="section-kicker">PREMIUM STUDY VAULT</span>
-        <h2>Buy Curated Notes &amp; E-Books</h2>
-        <p>Handpicked HD PDF, Handwritten Images &amp; DOCX Guides — Unlock via UPI &amp; Access Directly.</p>
-      </div>
-
-      <div id="homeNotesGrid" class="home-notes-grid">
-        <div class="home-note-card">
+        <form id="businessEnquiryForm" class="enq-form-grid">
           <div>
-            <span class="dir-status live">PDF • 387 PAGES</span>
-            <h3 style="margin: 10px 0 6px;">Cybersecurity &amp; Ethical Hacking HD Notes</h3>
-            <p style="font-size: 0.9rem; color: var(--text-muted);">Complete 387-page HD visual study guide for BCA, B.Tech (CSE), MCA &amp; IT students.</p>
+            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">आपका नाम / Owner Name *</label>
+            <input type="text" id="bName" placeholder="e.g. Rajesh Kumar" required />
           </div>
-          <div style="margin-top: 14px;">
-            <div style="margin-bottom: 10px;">
-              <strong style="font-size: 1.35rem; color: #34d399;">₹20</strong>
-              <span style="text-decoration: line-through; color: #94a3b8; font-size: 0.85rem; margin-left: 6px;">₹799</span>
-            </div>
-            <a href="notes.html" class="btn btn-primary btn-full">🔓 Unlock &amp; Download →</a>
+
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Mobile / WhatsApp Number *</label>
+            <input type="tel" id="bPhone" placeholder="+91 98765 43210" required />
           </div>
-        </div>
+
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Email Address *</label>
+            <input type="email" id="bEmail" placeholder="business@example.com" required />
+          </div>
+
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Business / Institute Name *</label>
+            <input type="text" id="bOrgName" placeholder="Shop / Coaching / School / Company Name" required />
+          </div>
+
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Category / Type *</label>
+            <select id="bCategory" required>
+              <option value="Local Shop / Retail">छोटी दुकान / Retail Shop</option>
+              <option value="Business / Startup">बड़ा Business / Company</option>
+              <option value="School / College">School / College Institute</option>
+              <option value="Coaching Institute">Coaching Institute</option>
+            </select>
+          </div>
+
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Required Service *</label>
+            <select id="bService" required>
+              <option value="Professional Website">🌐 Professional Website Development</option>
+              <option value="E-Commerce Website">🛒 Business &amp; E-Commerce Website</option>
+              <option value="School / College / Coaching Website">🏫 School, College &amp; Coaching Website</option>
+              <option value="Custom Android App">📱 Custom Android App Development</option>
+              <option value="Responsive UI & Redesign">🎨 Modern &amp; Responsive Design</option>
+              <option value="Complete Digital Package">🚀 Website + Android App Combo</option>
+            </select>
+          </div>
+
+          <div class="full-span">
+            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">City / State</label>
+            <input type="text" id="bCity" placeholder="e.g. Patna, Bihar" />
+          </div>
+
+          <div class="full-span">
+            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Requirement Details &amp; Budget Expectations *</label>
+            <textarea id="bDetails" rows="4" placeholder="बताएं आपको किस तरह की Website या Android App चाहिए, कौन से फीचर्स ज़रूरी हैं, और कब तक चाहिए..." required></textarea>
+          </div>
+
+          <div class="full-span">
+            <button type="submit" id="bSubmitBtn" class="btn btn-primary btn-full">🚀 Submit Digital Enquiry →</button>
+          </div>
+        </form>
+
+        <div id="bEnquiryResult"></div>
       </div>
 
-      <div style="text-align: center; margin-top: 22px;">
-        <a href="notes.html" class="btn btn-outline">View All Study Notes &amp; Apply Coupons →</a>
-      </div>
-    </div>
-  </section>
+      <!-- RIGHT: CAMPAIGN HIGHLIGHTS & POSTERS -->
+      <div class="enq-card">
+        <span class="section-kicker">RAHI TECH • LEARN • BUILD • GROW</span>
+        <h2 style="margin: 6px 0 8px;">क्यों चुनें RahiTech.in?</h2>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:8px; font-size:0.9rem; color:#e2e8f0;">
+          <li>✅ <strong>Affordable Pricing:</strong> हर दुकान, कोचिंग और बिज़नेस के बजट के अनुकूल।</li>
+          <li>✅ <strong>Device-Wise Responsive UI:</strong> Mobile, Tablet और Desktop पर स्मूथ अनुभव।</li>
+          <li>✅ <strong>Custom Android Apps &amp; Websites:</strong> ई-कॉमर्स, संस्थान और बिज़नेस पोर्टल।</li>
+          <li>✅ <strong>Live Tracking Support:</strong> सबमिट करते ही Tracking ID मिलेगा जिसे आप <a href="itsupport.html">IT Support Tracker</a> पर देख सकेंगे।</li>
+        </ul>
 
-  <!-- Sub-Pages & Core Verticals Directory -->
-  <section id="services" class="section">
-    <div class="container">
-      <div class="section-header reveal">
-        <span class="section-kicker">SUB-PAGES &amp; VERTICALS</span>
-        <h2>RahiTech Dedicated Portals</h2>
-        <p>Modular subpages built to scale independently with dedicated backend engines and live content.</p>
-      </div>
-
-      <div class="directory-grid">
-        <div class="dir-card featured-dir reveal">
-          <div class="dir-head">
-            <span class="dir-icon">📲</span>
-            <span class="dir-status live">ANDROID APK</span>
+        <div class="enq-posters">
+          <div class="enq-poster-box">
+            <img src="WhatsApp Image 2026-12-11 at 11.35.19 PM.jpeg" alt="Rahi Tech Digital Business Poster 1" />
           </div>
-          <h3>/official-app (Android)</h3>
-          <p>Download RahiTech official mobile app for QR workshop passes, certificates, study notes, and AI tools.</p>
-          <div class="mini-stack">Android APK v3.0 • Direct Install</div>
-          <div class="dir-actions">
-            <a href="app.html" class="dir-link">Download Official App →</a>
-          </div>
-        </div>
-
-        <div class="dir-card reveal">
-          <div class="dir-head">
-            <span class="dir-icon">🤖</span>
-            <span class="dir-status live">LIVE APP</span>
-          </div>
-          <h3>/gen-ai (PrinceSmartAI)</h3>
-          <p>Conversational AI assistants, LLM inference pipelines, prompt engineering, and automated AI tools.</p>
-          <div class="mini-stack">Python • FastAPI • LangChain • Groq</div>
-          <div class="dir-actions">
-            <a href="https://ai.rahitech.in" target="_blank" rel="noopener" class="dir-link">Launch PrinceSmartAI ↗</a>
-            <a href="genai.html" class="dir-sublink">Subpage →</a>
-          </div>
-        </div>
-
-        <div class="dir-card reveal">
-          <div class="dir-head">
-            <span class="dir-icon">🎓</span>
-            <span class="dir-status active">PORTAL READY</span>
-          </div>
-          <h3>/live-workshops</h3>
-          <p>Hands-on live bootcamps on Gen AI, Python, Linux, Cloud Computing, and practical coding with certificates.</p>
-          <div class="mini-stack">Django / Laravel • Live Sessions</div>
-          <div class="dir-actions">
-            <a href="workshops.html" class="dir-link">Explore Workshops →</a>
-          </div>
-        </div>
-
-        <div class="dir-card reveal">
-          <div class="dir-head">
-            <span class="dir-icon">📚</span>
-            <span class="dir-status live">INSTANT UNLOCK</span>
-          </div>
-          <h3>/notes-vault</h3>
-          <p>387-page Ethical Hacking HD PDF, BCA/B.Tech exam notes, and coding cheat sheets with UPI QR checkout.</p>
-          <div class="mini-stack">PDF • DOCX • Google Drive Vault</div>
-          <div class="dir-actions">
-            <a href="notes.html" class="dir-link">Open Notes Store →</a>
-          </div>
-        </div>
-
-        <div class="dir-card reveal">
-          <div class="dir-head">
-            <span class="dir-icon">🛡️</span>
-            <span class="dir-status active">LABS &amp; AUDITS</span>
-          </div>
-          <h3>/cybersecurity</h3>
-          <p>Network diagnostics, DNS/HTTP security analysis, digital forensics labs, and web resilience testing.</p>
-          <div class="mini-stack">Python • Linux • Network Security</div>
-          <div class="dir-actions">
-            <a href="cybersecurity.html" class="dir-link">Open Security Hub →</a>
-          </div>
-        </div>
-
-        <div class="dir-card reveal">
-          <div class="dir-head">
-            <span class="dir-icon">🌐</span>
-            <span class="dir-status active">FULL-STACK</span>
-          </div>
-          <h3>/web-development</h3>
-          <p>High-performance websites, REST/GraphQL APIs, SaaS dashboards, and cloud database architectures.</p>
-          <div class="mini-stack">Node.js • NestJS • React • Supabase</div>
-          <div class="dir-actions">
-            <a href="webdev.html" class="dir-link">View Web Solutions →</a>
+          <div class="enq-poster-box">
+            <img src="WhatsApp Image 2026-12-11 at 11.35.20 PM.jpeg" alt="Rahi Tech Digital Business Poster 2" />
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Polyglot Backend & Tech Stack Architecture -->
-  <section id="stack" class="section section-alt">
-    <div class="container">
-      <div class="section-header reveal">
-        <span class="section-kicker">POLYGLOT ENGINEERING</span>
-        <h2>Multi-Backend Technology Matrix</h2>
-        <p>Right tool for the right job—combining Python, Node.js, and PHP ecosystems for maximum reliability.</p>
-      </div>
-
-      <div class="stack-grid">
-        <div class="stack-card reveal">
-          <div class="stack-lang">🐍 Python Ecosystem</div>
-          <h3>FastAPI &amp; Django</h3>
-          <p>Powers <strong>Gen AI inference</strong>, LangChain-Groq pipelines, cybersecurity log analyzers, and data-driven backends.</p>
-          <div class="tech-pills">
-            <span>FastAPI</span><span>Django</span><span>LangChain</span><span>Python 3</span>
-          </div>
-        </div>
-
-        <div class="stack-card reveal">
-          <div class="stack-lang">🟢 JavaScript / TypeScript</div>
-          <h3>Node.js, Express &amp; NestJS</h3>
-          <p>Powers high-speed <strong>REST APIs</strong>, real-time web sockets, microservices, and modern interactive web platforms.</p>
-          <div class="tech-pills">
-            <span>Node.js</span><span>Express</span><span>NestJS</span><span>Supabase</span>
-          </div>
-        </div>
-
-        <div class="stack-card reveal">
-          <div class="stack-lang">🐘 Enterprise PHP</div>
-          <h3>Laravel &amp; Symfony</h3>
-          <p>Powers structured <strong>Workshop LMS portals</strong>, client dashboards, authentication, and IT Support ticketing workflows.</p>
-          <div class="tech-pills">
-            <span>Laravel</span><span>Symfony</span><span>MySQL/PostgreSQL</span><span>REST</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Gallery Section -->
-  <section id="gallery" class="section">
-    <div class="container">
-      <div class="section-header reveal">
-        <span class="section-kicker">VISUAL ARCHIVE</span>
-        <h2>RahiTech Gallery &amp; Highlights</h2>
-        <p>Product snapshots, live workshop sessions, cybersecurity labs, and project milestones.</p>
-      </div>
-
-      <div class="gallery-filters reveal">
-        <button class="filter-btn active" data-filter="all">All</button>
-        <button class="filter-btn" data-filter="ai">Gen AI</button>
-        <button class="filter-btn" data-filter="cyber">Cybersecurity</button>
-        <button class="filter-btn" data-filter="workshops">Workshops</button>
-      </div>
-
-      <div class="gallery-grid">
-        <div class="gallery-item reveal" data-category="ai">
-          <div class="gallery-thumb gradient-1">
-            <span class="thumb-badge">LIVE PRODUCT</span>
-            <div class="thumb-icon">🤖</div>
-            <h4>PrinceSmartAI Platform</h4>
-          </div>
-          <div class="gallery-caption">
-            <h3>PrinceSmartAI Interface</h3>
-            <p>AI assistant web application deployed on cloud infrastructure and integrated with RahiTech.</p>
-          </div>
-        </div>
-
-        <div class="gallery-item reveal" data-category="cyber">
-          <div class="gallery-thumb gradient-2">
-            <span class="thumb-badge">SECURITY LABS</span>
-            <div class="thumb-icon">🛡️</div>
-            <h4>Network &amp; Forensics Suite</h4>
-          </div>
-          <div class="gallery-caption">
-            <h3>Cybersecurity &amp; DNS Architecture</h3>
-            <p>Hands-on packet inspection, server log forensics, and resilient web security setups.</p>
-          </div>
-        </div>
-
-        <div class="gallery-item reveal" data-category="workshops">
-          <div class="gallery-thumb gradient-3">
-            <span class="thumb-badge">LIVE TRAINING</span>
-            <div class="thumb-icon">🎓</div>
-            <h4>Developer Workshops</h4>
-          </div>
-          <div class="gallery-caption">
-            <h3>Live Coding &amp; AI Sessions</h3>
-            <p>Interactive sessions on Python, Groq AI APIs, Linux, and modern web deployment.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Copyright & Ownership -->
-  <section id="ownership" class="section section-alt">
-    <div class="container">
-      <div class="ownership-card reveal">
-        <div class="own-badge">VERIFIED DOMAIN &amp; INTELLECTUAL PROPERTY</div>
-        <h2>Copyright &amp; Ownership Notice</h2>
-        <p>
-          The domain <strong>rahitech.in</strong>, its software architecture, subpages, custom codebases, 
-          and proprietary products—including <strong>PrinceSmartAI</strong>—are owned and operated by 
-          <strong>Prince Kumar (Prince Rahi)</strong>.
-        </p>
-        <div class="own-grid">
-          <div class="own-item">
-            <strong>Primary Domain</strong>
-            <span>rahitech.in</span>
-          </div>
-          <div class="own-item">
-            <strong>Founder &amp; Architect</strong>
-            <span>Prince Kumar (Prince Rahi)</span>
-          </div>
-          <div class="own-item">
-            <strong>Legal Rights</strong>
-            <span>© <span class="year-copy"></span> RahiTech.in — All Rights Reserved</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Contact Section -->
-  <section id="contact" class="section">
-    <div class="container contact-wrapper">
-      <div class="contact-info reveal">
-        <span class="section-kicker">INITIATE REQUEST</span>
-        <h2>Start a Project or Join a Workshop</h2>
-        <p>
-          Need a custom web application, AI integration, security audit, or IT support? 
-          Select your service domain and send a direct inquiry.
-        </p>
-        <div class="contact-meta">
-          <div>🌐 Hub: <strong>rahitech.in</strong></div>
-          <div>📲 App: <strong>rahitech.in/app.html</strong></div>
-          <div>📍 Base: <strong>Patna, Bihar, India</strong></div>
-        </div>
-      </div>
-
-      <form id="contactForm" class="contact-form live-web3-form" action="https://api.web3forms.com/submit" method="POST">
-        <input type="hidden" name="access_key" value="a86aae74-7819-407d-9b69-284f12f6affa" />
-        <input type="hidden" name="subject" value="New General Inquiry - RahiTech.in" />
-        <div class="form-row">
-          <input type="text" name="name" id="senderName" placeholder="Your Name" required />
-          <input type="email" name="email" id="senderEmail" placeholder="Email Address" required />
-        </div>
-        <select name="service" id="serviceTopic" required>
-          <option value="" disabled selected>Select Service / Subpage Inquiry</option>
-          <option value="Gen AI / PrinceSmartAI">Gen AI &amp; LLM Solutions</option>
-          <option value="Live Workshop">Live Workshop &amp; Training</option>
-          <option value="Web Development">Full-Stack Web Development</option>
-          <option value="Cybersecurity">Cybersecurity &amp; Audit</option>
-          <option value="IT Support">IT Support &amp; Infrastructure</option>
-        </select>
-        <textarea name="message" id="senderMessage" rows="4" placeholder="Describe your requirement..." required></textarea>
-        <button type="submit" class="btn btn-primary btn-full">Submit Inquiry →</button>
-        <p id="formFeedback" class="form-feedback" role="status"></p>
-      </form>
-    </div>
-  </section>
-
-  <!-- Footer -->
   <footer class="footer">
-    <div class="container footer-top">
-      <div class="footer-brand">
-        <span class="brand-text">Rahi<span>Tech</span>.in</span>
-        <p>
-          Enterprise Web Development, Generative AI, Cybersecurity &amp; Live Workshops Hub 
-          by <strong>Prince Kumar (Prince Rahi)</strong>.
-        </p>
-      </div>
-
-      <div class="footer-col">
-        <h4>Subpages</h4>
-        <a href="app.html">Official Android App</a>
-        <a href="notes.html">Buy Study Notes</a>
-        <a href="workshops.html">Live Workshops</a>
-        <a href="genai.html">Gen AI Hub</a>
-        <a href="cybersecurity.html">Cybersecurity</a>
-        <a href="webdev.html">Web Development</a>
-        <a href="itsupport.html">IT Support</a>
-      </div>
-
-      <div class="footer-col">
-        <h4>Ecosystem</h4>
-        <a href="https://ai.rahitech.in" target="_blank" rel="noopener">PrinceSmartAI ↗</a>
-        <a href="portfolio.html">Founder Portfolio</a>
-        <a href="https://github.com/princerahicimage" target="_blank" rel="noopener">GitHub ↗</a>
-        <a href="#ownership">Copyright Notice</a>
-      </div>
-    </div>
-
     <div class="container footer-bottom">
-      <p>© <span class="year-copy"></span> <strong>RahiTech.in</strong>. Owned by <strong>Prince Kumar (Prince Rahi)</strong>. All Rights Reserved.</p>
-      <p class="footer-note">Built for high-availability cloud &amp; microservice architecture.</p>
+      <p>© <span class="year-copy"></span> <strong>RahiTech.in</strong> — Owned by <strong>Prince Kumar (Prince Rahi)</strong>.</p>
+      <a href="index.html" class="dir-link">← Back to Main Hub</a>
     </div>
   </footer>
 
-  <!-- Official App Download Pop-up Modal -->
-  <div class="app-modal-backdrop" id="appDownloadModal">
-    <div class="app-modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="background:rgba(16,185,129,0.2);color:#34d399;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;">
-          OFFICIAL ANDROID RELEASE
-        </span>
-        <button type="button" onclick="closeAppDownloadModal()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button>
-      </div>
-
-      <div style="font-size:44px;margin:12px 0 4px;">📲</div>
-      <h3 style="margin:0 0 6px;font-size:1.3rem;">RahiTech.in Official App</h3>
-      <p style="color:#94a3b8;font-size:13.5px;margin:0;">
-        Fast QR Attendance Passes, Study Notes Vault, Certificates &amp; PrinceSmartAI in one app.
-      </p>
-
-      <div class="app-install-steps">
-        <strong>Quick Installation Steps:</strong><br />
-        1. Tap <strong>Download Official APK</strong> below.<br />
-        2. Open the downloaded <code>RahiTech-Official.apk</code> file.<br />
-        3. Allow <strong>Install from this source</strong> and tap <strong>Install</strong>.
-      </div>
-
-      <a href="./downloads/rahitech-official.apk" download="RahiTech-Official.apk" class="btn btn-primary btn-full" style="background:#10b981;margin-bottom:8px;">
-        ⬇️ Download Official APK Now
-      </a>
-      <a href="app.html" class="btn btn-outline btn-full" style="margin-bottom:8px;">
-        Open Dedicated App Page →
-      </a>
-      <button type="button" class="btn btn-outline btn-full" style="opacity:0.75;" onclick="closeAppDownloadModal()">
-        Continue on Website
-      </button>
-    </div>
-  </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="backend-config.js"></script>
   <script src="script.js"></script>
   <script>
-    function openAppDownloadModal() {
-      const modal = document.getElementById('appDownloadModal');
-      if (modal) modal.style.display = 'flex';
-    }
-
-    function closeAppDownloadModal() {
-      const modal = document.getElementById('appDownloadModal');
-      if (modal) modal.style.display = 'none';
-      sessionStorage.setItem('rt_app_popup_seen', '1');
-    }
-
-    window.addEventListener('load', () => {
-      if (!sessionStorage.getItem('rt_app_popup_seen')) {
-        setTimeout(() => {
-          openAppDownloadModal();
-        }, 2500);
-      }
-    });
-
-    async function loadHomeNotesPreview() {
-      const grid = document.getElementById('homeNotesGrid');
-      if (!grid) return;
-
-      const client = (typeof RahiBackend !== 'undefined' && RahiBackend.isConfigured())
-        ? window.supabaseClient
-        : (typeof supabaseClient !== 'undefined' ? supabaseClient : null);
-
-      if (!client) return;
-
-      try {
-        const { data, error } = await client
-          .from('study_notes')
-          .select('id, title, subject, description, file_type, price_inr, original_price_inr')
-          .eq('is_active', true)
-          .order('created_at', { ascending: false })
-          .limit(6);
-
-        if (!error && Array.isArray(data) && data.length > 0) {
-          grid.innerHTML = data.map(n => {
-            const isFree = Number(n.price_inr) <= 0;
-            return `
-              <div class="home-note-card">
-                <div>
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-                    <span class="dir-status live">${n.subject}</span>
-                    <span class="dir-status active">${n.file_type}</span>
-                  </div>
-                  <h3 style="margin: 10px 0 6px;">${n.title}</h3>
-                  <p style="font-size: 0.88rem; color: var(--text-muted);">${n.description || ''}</p>
-                </div>
-                <div style="margin-top: 14px;">
-                  <div style="margin-bottom: 10px;">
-                    <strong style="font-size: 1.35rem; color: #34d399;">${isFree ? 'FREE' : '₹' + n.price_inr}</strong>
-                    ${Number(n.original_price_inr) > Number(n.price_inr) ? `<span style="text-decoration:line-through;color:#94a3b8;font-size:0.85rem;margin-left:6px;">₹${n.original_price_inr}</span>` : ''}
-                  </div>
-                  <a href="notes.html" class="btn btn-primary btn-full">${isFree ? '📥 Open Free Note →' : '🔓 Buy & Unlock via UPI →'}</a>
-                </div>
-              </div>
-            `;
-          }).join('');
+    (function prefillServiceFromURL() {
+      const s = new URLSearchParams(window.location.search).get('service');
+      if (!s) return;
+      const sel = document.getElementById('bService');
+      if (!sel) return;
+      for (const opt of sel.options) {
+        if (opt.value.toLowerCase() === s.toLowerCase() || opt.text.toLowerCase().includes(s.toLowerCase())) {
+          sel.value = opt.value;
+          break;
         }
-      } catch (e) {
-        console.warn('Notes preview fetch error:', e.message);
       }
+    })();
+
+    function getEnquirySupabaseClient() {
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient;
+      if (window.supabaseClient) return window.supabaseClient;
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        const url = (typeof RAHITECH_CONFIG !== 'undefined') ? RAHITECH_CONFIG.SUPABASE_URL : 'https://ejofuabjfdvgwwsuarcm.supabase.co';
+        const key = (typeof RAHITECH_CONFIG !== 'undefined') ? RAHITECH_CONFIG.SUPABASE_ANON_KEY : 'sb_publishable_YZpm_YxBT-bJB_STBws20A_xAd9pbHR';
+        const c = window.supabase.createClient(url, key);
+        window.supabaseClient = c;
+        return c;
+      }
+      return null;
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      loadHomeNotesPreview();
-      setTimeout(loadHomeNotesPreview, 800);
+    document.getElementById('businessEnquiryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('bSubmitBtn');
+      const resBox = document.getElementById('bEnquiryResult');
+      btn.disabled = true;
+      btn.textContent = 'Submitting Enquiry...';
+
+      const name = document.getElementById('bName').value.trim();
+      const phone = document.getElementById('bPhone').value.trim();
+      const email = document.getElementById('bEmail').value.trim();
+      const orgName = document.getElementById('bOrgName').value.trim();
+      const category = document.getElementById('bCategory').value;
+      const service = document.getElementById('bService').value;
+      const city = document.getElementById('bCity').value.trim();
+      const details = document.getElementById('bDetails').value.trim();
+
+      const trackingCode = 'RT-BIZ-' + Math.floor(100000 + Math.random() * 900000);
+      const fullSummary = `[${category}] Org: ${orgName} | City: ${city || 'N/A'} | Phone: ${phone} | Service: ${service} — ${details}`;
+
+      // 1. Send to Web3Forms
+      try {
+        const fd = new FormData();
+        fd.append('access_key', 'a86aae74-7819-407d-9b69-284f12f6affa');
+        fd.append('subject', `Business Digital Enquiry (${trackingCode}) - ${orgName}`);
+        fd.append('name', name);
+        fd.append('email', email);
+        fd.append('phone', phone);
+        fd.append('service', service);
+        fd.append('message', fullSummary);
+        await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd });
+      } catch (err) {}
+
+      // 2. Also log in support_tickets if available so user can track progress
+      let ticketSaved = false;
+      try {
+        const sb = getEnquirySupabaseClient();
+        if (sb) {
+          const { error } = await sb.from('support_tickets').insert([{
+            ticket_code: trackingCode,
+            full_name: name,
+            email: email.toLowerCase(),
+            phone,
+            category: 'Business / Web / App Enquiry',
+            subject: `${service} — ${orgName}`,
+            description: fullSummary,
+            status: 'Submitted',
+            progress_percent: 25,
+            admin_note: 'Business inquiry received. Team is reviewing your requirement.',
+            timeline: [{ stage: 'Submitted', progress: 25, note: 'Business enquiry submitted.', at: new Date().toISOString() }]
+          }]);
+          if (!error) {
+            ticketSaved = true;
+            localStorage.setItem('rt_last_ticket', trackingCode);
+          }
+        }
+      } catch (err) {}
+
+      resBox.innerHTML = `
+        <div class="enq-success">
+          <strong>✅ Enquiry Submitted Successfully!</strong><br />
+          ${ticketSaved ? `Tracking ID: <code style="color:#fff;">${trackingCode}</code> — आप <a href="itsupport.html" style="color:#fef08a;text-decoration:underline;">IT Support Tracker</a> पर स्टेटस देख सकते हैं।` : 'हमारी टीम जल्द ही आपसे संपर्क करेगी।'}
+        </div>
+      `;
+
+      e.target.reset();
+      btn.disabled = false;
+      btn.textContent = '🚀 Submit Digital Enquiry →';
     });
   </script>
 </body>
