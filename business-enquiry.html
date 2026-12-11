@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
@@ -17,10 +17,53 @@
       align-items: start;
     }
     .enq-card {
-      background: var(--surface, #0f172a);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
       border-radius: 18px;
-      padding: 22px;
+      padding: 24px;
+      color: #0f172a !important;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+    .enq-card h2,
+    .enq-card strong {
+      color: #0f172a !important;
+    }
+    .enq-label {
+      font-size: 0.82rem;
+      color: #334155 !important;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 5px;
+    }
+    .enq-card input,
+    .enq-card select,
+    .enq-card textarea {
+      background: #f8fafc !important;
+      color: #0f172a !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 10px;
+      padding: 10px 12px;
+      width: 100%;
+    }
+    .enq-card input:focus,
+    .enq-card select:focus,
+    .enq-card textarea:focus {
+      border-color: #2563eb !important;
+      background: #ffffff !important;
+      outline: none;
+    }
+    .enq-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: #1e293b !important;
+      margin-top: 10px;
+    }
+    .enq-list li {
+      color: #1e293b !important;
+      line-height: 1.55;
     }
     .enq-form-grid {
       display: grid;
@@ -34,27 +77,31 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
-      margin-top: 16px;
+      margin-top: 18px;
     }
     .enq-poster-box {
       border-radius: 12px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      aspect-ratio: 3 / 4;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
     }
     .enq-poster-box img {
       width: 100%;
-      height: 100%;
-      object-fit: cover;
+      height: auto;
+      object-fit: contain;
       display: block;
     }
     .enq-success {
       margin-top: 14px;
       padding: 14px;
       border-radius: 12px;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(52, 211, 153, 0.45);
-      color: #a7f3d0;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #047857;
       font-size: 0.9rem;
     }
     @media (max-width: 900px) {
@@ -83,7 +130,7 @@
         <a href="portal.html" class="nav-link nav-login-pill">🔐 Login / Portal</a>
       </nav>
       <div class="nav-actions">
-        <button class="theme-btn" id="themeToggle" aria-label="Switch Theme">☀️</button>
+        <button class="theme-btn" id="themeToggle" aria-label="Switch Theme">🌙</button>
         <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
       </div>
     </div>
@@ -93,40 +140,39 @@
     <div class="container">
       <div class="breadcrumb"><a href="index.html">rahitech.in</a> / business-enquiry</div>
       <h1>अपना <span class="gradient-text">Business, Shop या Institute</span> Digital बनाएं</h1>
-      <p>Website, E-Commerce Store, School/College/Coaching Portal या Custom Android App के लिए अपनी ज़रूरत भेजें — किफायती प्राइस और तेज़ डिलीवरी।</p>
+      <p style="color:#475569;">Website, E-Commerce Store, School/College/Coaching Portal या Custom Android App के लिए अपनी ज़रूरत भेजें — किफायती प्राइस और तेज़ डिलीवरी।</p>
     </div>
   </section>
 
   <section class="section">
     <div class="container enq-grid">
-      <!-- LEFT: BUSINESS INQUIRY FORM -->
       <div class="enq-card">
         <span class="section-kicker">DIRECT PROJECT &amp; DIGITALIZATION REQUEST</span>
         <h2 style="margin: 6px 0 14px;">Submit Your Digital Requirement</h2>
 
         <form id="businessEnquiryForm" class="enq-form-grid">
           <div>
-            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">आपका नाम / Owner Name *</label>
+            <label class="enq-label">आपका नाम / Owner Name *</label>
             <input type="text" id="bName" placeholder="e.g. Rajesh Kumar" required />
           </div>
 
           <div>
-            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Mobile / WhatsApp Number *</label>
+            <label class="enq-label">Mobile / WhatsApp Number *</label>
             <input type="tel" id="bPhone" placeholder="+91 98765 43210" required />
           </div>
 
           <div>
-            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Email Address *</label>
+            <label class="enq-label">Email Address *</label>
             <input type="email" id="bEmail" placeholder="business@example.com" required />
           </div>
 
           <div>
-            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Business / Institute Name *</label>
+            <label class="enq-label">Business / Institute Name *</label>
             <input type="text" id="bOrgName" placeholder="Shop / Coaching / School / Company Name" required />
           </div>
 
           <div>
-            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Category / Type *</label>
+            <label class="enq-label">Category / Type *</label>
             <select id="bCategory" required>
               <option value="Local Shop / Retail">छोटी दुकान / Retail Shop</option>
               <option value="Business / Startup">बड़ा Business / Company</option>
@@ -136,7 +182,7 @@
           </div>
 
           <div>
-            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Required Service *</label>
+            <label class="enq-label">Required Service *</label>
             <select id="bService" required>
               <option value="Professional Website">🌐 Professional Website Development</option>
               <option value="E-Commerce Website">🛒 Business &amp; E-Commerce Website</option>
@@ -148,12 +194,12 @@
           </div>
 
           <div class="full-span">
-            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">City / State</label>
+            <label class="enq-label">City / State</label>
             <input type="text" id="bCity" placeholder="e.g. Patna, Bihar" />
           </div>
 
           <div class="full-span">
-            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">Requirement Details &amp; Budget Expectations *</label>
+            <label class="enq-label">Requirement Details &amp; Budget Expectations *</label>
             <textarea id="bDetails" rows="4" placeholder="बताएं आपको किस तरह की Website या Android App चाहिए, कौन से फीचर्स ज़रूरी हैं, और कब तक चाहिए..." required></textarea>
           </div>
 
@@ -165,23 +211,22 @@
         <div id="bEnquiryResult"></div>
       </div>
 
-      <!-- RIGHT: CAMPAIGN HIGHLIGHTS & POSTERS -->
       <div class="enq-card">
         <span class="section-kicker">RAHI TECH • LEARN • BUILD • GROW</span>
         <h2 style="margin: 6px 0 8px;">क्यों चुनें RahiTech.in?</h2>
-        <ul style="list-style:none; display:flex; flex-direction:column; gap:8px; font-size:0.9rem; color:#e2e8f0;">
+        <ul class="enq-list">
           <li>✅ <strong>Affordable Pricing:</strong> हर दुकान, कोचिंग और बिज़नेस के बजट के अनुकूल।</li>
           <li>✅ <strong>Device-Wise Responsive UI:</strong> Mobile, Tablet और Desktop पर स्मूथ अनुभव।</li>
           <li>✅ <strong>Custom Android Apps &amp; Websites:</strong> ई-कॉमर्स, संस्थान और बिज़नेस पोर्टल।</li>
-          <li>✅ <strong>Live Tracking Support:</strong> सबमिट करते ही Tracking ID मिलेगा जिसे आप <a href="itsupport.html">IT Support Tracker</a> पर देख सकेंगे।</li>
+          <li>✅ <strong>Live Tracking Support:</strong> सबमिट करते ही Tracking ID मिलेगा जिसे आप <a href="itsupport.html" style="color:#2563eb;font-weight:700;">IT Support Tracker</a> पर देख सकेंगे।</li>
         </ul>
 
         <div class="enq-posters">
           <div class="enq-poster-box">
-            <img src="WhatsApp Image 2026-12-11 at 11.35.19 PM.jpeg" alt="Rahi Tech Digital Business Poster 1" />
+            <img src="WhatsApp Image 2026-12-11 at 11.35.19 PM.jpeg" alt="Rahi Tech Digital Business Poster 1" onerror="this.parentElement.style.display='none'" />
           </div>
           <div class="enq-poster-box">
-            <img src="WhatsApp Image 2026-12-11 at 11.35.20 PM.jpeg" alt="Rahi Tech Digital Business Poster 2" />
+            <img src="WhatsApp Image 2026-12-11 at 11.35.20 PM.jpeg" alt="Rahi Tech Digital Business Poster 2" onerror="this.parentElement.style.display='none'" />
           </div>
         </div>
       </div>
@@ -243,7 +288,6 @@
       const trackingCode = 'RT-BIZ-' + Math.floor(100000 + Math.random() * 900000);
       const fullSummary = `[${category}] Org: ${orgName} | City: ${city || 'N/A'} | Phone: ${phone} | Service: ${service} — ${details}`;
 
-      // 1. Send to Web3Forms
       try {
         const fd = new FormData();
         fd.append('access_key', 'a86aae74-7819-407d-9b69-284f12f6affa');
@@ -256,7 +300,6 @@
         await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd });
       } catch (err) {}
 
-      // 2. Also log in support_tickets if available so user can track progress
       let ticketSaved = false;
       try {
         const sb = getEnquirySupabaseClient();
@@ -284,7 +327,7 @@
       resBox.innerHTML = `
         <div class="enq-success">
           <strong>✅ Enquiry Submitted Successfully!</strong><br />
-          ${ticketSaved ? `Tracking ID: <code style="color:#fff;">${trackingCode}</code> — आप <a href="itsupport.html" style="color:#fef08a;text-decoration:underline;">IT Support Tracker</a> पर स्टेटस देख सकते हैं।` : 'हमारी टीम जल्द ही आपसे संपर्क करेगी।'}
+          ${ticketSaved ? `Tracking ID: <code style="color:#065f46;font-weight:700;">${trackingCode}</code> — आप <a href="itsupport.html" style="color:#1d4ed8;text-decoration:underline;font-weight:700;">IT Support Tracker</a> पर स्टेटस देख सकते हैं।` : 'हमारी टीम जल्द ही आपसे संपर्क करेगी।'}
         </div>
       `;
 
