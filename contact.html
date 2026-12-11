@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="description" content="Contact RahiTech.in — WhatsApp +91 9507305934, Email princetechnical174@gmail.com. Offices in Patna and Daudnagar, Aurangabad (Bihar)." />
+  <title>Contact Us | RahiTech.in — WhatsApp, Email &amp; Locations</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2';document.head.appendChild(s);"></script>
+  <style>
+    .contact-grid-2 {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .c-card {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 18px;
+      padding: 24px;
+      color: #0f172a !important;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+    .c-card h2,
+    .c-card h3,
+    .c-card strong {
+      color: #0f172a !important;
+    }
+    .c-info-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .c-info-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .c-label {
+      font-size: 0.82rem;
+      color: #334155 !important;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 5px;
+    }
+    .c-card input,
+    .c-card select,
+    .c-card textarea {
+      background: #f8fafc !important;
+      color: #0f172a !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 10px;
+      padding: 10px 12px;
+      width: 100%;
+    }
+    .c-card input:focus,
+    .c-card select:focus,
+    .c-card textarea:focus {
+      border-color: #2563eb !important;
+      background: #ffffff !important;
+      outline: none;
+    }
+    .c-form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .wa-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #059669;
+      color: #ffffff !important;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 11px 18px;
+      border-radius: 10px;
+      text-decoration: none;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);
+    }
+    .wa-btn:hover { filter: brightness(0.95); }
+    .c-success {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #047857;
+      font-size: 0.9rem;
+    }
+    @media (max-width: 900px) {
+      .contact-grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .c-form-row { grid-template-columns: 1fr; }
+      .c-card { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">RT</span>
+        <span class="brand-text">Rahi<span>Tech</span><small>.in</small></span>
+      </a>
+      <nav class="nav-menu" id="navMenu">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="business-enquiry.html" class="nav-link" style="color:#1d4ed8;font-weight:700;">💼 Business Enquiry</a>
+        <a href="workshops.html" class="nav-link">Workshops</a>
+        <a href="notes.html" class="nav-link">Buy Notes</a>
+        <a href="contact.html" class="nav-link active">Contact</a>
+        <a href="portal.html" class="nav-link nav-login-pill">🔐 Login / Portal</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="theme-btn" id="themeToggle" aria-label="Switch Theme">🌙</button>
+        <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="sub-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">rahitech.in</a> / contact</div>
+      <h1>Contact <span class="gradient-text">RahiTech.in</span></h1>
+      <p style="color:#475569;">Website development, custom Android app, workshop queries, ya technical support ke liye seedha WhatsApp, Email ya form ke zariye judein.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container contact-grid-2">
+      <!-- LEFT: WHATSAPP, EMAIL & DUAL BIHAR ADDRESSES -->
+      <div class="c-card">
+        <span class="section-kicker">DIRECT CHANNELS &amp; OFFICES</span>
+        <h2 style="margin: 6px 0 14px;">Get in Touch Directly</h2>
+
+        <div class="c-info-item">
+          <div class="c-info-icon" style="background:#d1fae5; color:#047857;">💬</div>
+          <div>
+            <strong>WhatsApp &amp; Direct Call</strong>
+            <div style="margin-top:3px;">
+              <a href="https://wa.me/919507305934?text=Hello%20RahiTech%2C%20I%20want%20to%20enquire%20about%20your%20services." target="_blank" rel="noopener" style="color:#047857; font-weight:800; font-size:0.98rem;">
+                +91 9507305934
+              </a>
+            </div>
+            <p style="font-size:0.82rem; color:#475569; margin-top:2px;">Fast response on WhatsApp (10:00 AM – 8:00 PM IST)</p>
+          </div>
+        </div>
+
+        <div class="c-info-item">
+          <div class="c-info-icon">📧</div>
+          <div>
+            <strong>Official Email</strong>
+            <div style="margin-top:3px;">
+              <a href="mailto:princetechnical174@gmail.com" style="color:#1d4ed8; font-weight:700; font-size:0.94rem;">
+                princetechnical174@gmail.com
+              </a>
+            </div>
+            <p style="font-size:0.82rem; color:#475569; margin-top:2px;">For project proposals, quotations &amp; collaborations</p>
+          </div>
+        </div>
+
+        <div class="c-info-item">
+          <div class="c-info-icon" style="background:#fef3c7; color:#b45309;">📍</div>
+          <div>
+            <strong>Office &amp; Service Locations</strong>
+            <div style="font-size:0.88rem; color:#1e293b; margin-top:4px; line-height:1.55;">
+              <strong>1. Patna, Bihar (BH)</strong><br />
+              <strong>2. Daudnagar, Aurangabad, Bihar (BH)</strong>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+          <a href="https://wa.me/919507305934?text=Hello%20RahiTech%2C%20I%20would%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener" class="wa-btn">
+            💬 Chat on WhatsApp Now
+          </a>
+          <a href="mailto:princetechnical174@gmail.com" class="btn btn-outline">
+            ✉️ Send Email
+          </a>
+        </div>
+      </div>
+
+      <!-- RIGHT: DIRECT MESSAGE FORM -->
+      <div class="c-card">
+        <span class="section-kicker">SEND A MESSAGE</span>
+        <h2 style="margin: 6px 0 14px;">Drop Your Query or Requirement</h2>
+
+        <form id="mainContactPageForm">
+          <div class="c-form-row">
+            <div>
+              <label class="c-label">Your Name *</label>
+              <input type="text" id="cName" placeholder="e.g. Amit Kumar" required />
+            </div>
+            <div>
+              <label class="c-label">Mobile / WhatsApp Number *</label>
+              <input type="tel" id="cPhone" placeholder="+91 95073 05934" required />
+            </div>
+          </div>
+
+          <div class="c-form-row">
+            <div>
+              <label class="c-label">Email Address *</label>
+              <input type="email" id="cEmail" placeholder="you@example.com" required />
+            </div>
+            <div>
+              <label class="c-label">Nearest Location</label>
+              <select id="cLocation">
+                <option value="Patna (BH)">1. Patna (BH)</option>
+                <option value="Daudnagar, Aurangabad (BH)">2. Daudnagar, Aurangabad (BH)</option>
+                <option value="Other City / Online">Other City / Remote Online</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label class="c-label">Topic / Service *</label>
+            <select id="cTopic" required>
+              <option value="Business / Shop Website">🌐 Business / Shop Website</option>
+              <option value="School / College / Coaching Website">🏫 School / College / Coaching Website</option>
+              <option value="Custom Android App">📱 Custom Android App Development</option>
+              <option value="Gen AI / PrinceSmartAI">🤖 Gen AI &amp; Automation</option>
+              <option value="Workshops / Study Notes">🎓 Live Workshops / Study Notes</option>
+              <option value="General / IT Support">🛠️ General Inquiry / IT Support</option>
+            </select>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <label class="c-label">Your Message *</label>
+            <textarea id="cMessage" rows="4" placeholder="Write your message or project details..." required></textarea>
+          </div>
+
+          <button type="submit" id="cSubmitBtn" class="btn btn-primary btn-full">Send Message →</button>
+        </form>
+
+        <div id="cResultBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-bottom">
+      <p>© <span class="year-copy"></span> <strong>RahiTech.in</strong> — Owned by <strong>Prince Kumar (Prince Rahi)</strong>.</p>
+      <div style="display:flex; gap:14px; flex-wrap:wrap;">
+        <a href="about.html" class="dir-link">About Us</a>
+        <a href="index.html" class="dir-link">← Back to Home</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="backend-config.js"></script>
+  <script src="script.js"></script>
+  <script>
+    function getContactSupabase() {
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient;
+      if (window.supabaseClient) return window.supabaseClient;
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        const url = (typeof RAHITECH_CONFIG !== 'undefined') ? RAHITECH_CONFIG.SUPABASE_URL : 'https://ejofuabjfdvgwwsuarcm.supabase.co';
+        const key = (typeof RAHITECH_CONFIG !== 'undefined') ? RAHITECH_CONFIG.SUPABASE_ANON_KEY : 'sb_publishable_YZpm_YxBT-bJB_STBws20A_xAd9pbHR';
+        const c = window.supabase.createClient(url, key);
+        window.supabaseClient = c;
+        return c;
+      }
+      return null;
+    }
+
+    document.getElementById('mainContactPageForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('cSubmitBtn');
+      const box = document.getElementById('cResultBox');
+      btn.disabled = true;
+      btn.textContent = 'Sending Message...';
+
+      const name = document.getElementById('cName').value.trim();
+      const phone = document.getElementById('cPhone').value.trim();
+      const email = document.getElementById('cEmail').value.trim();
+      const location = document.getElementById('cLocation').value;
+      const topic = document.getElementById('cTopic').value;
+      const message = document.getElementById('cMessage').value.trim();
+
+      const ticketCode = 'RT-CNT-' + Math.floor(100000 + Math.random() * 900000);
+      const summary = `[Location: ${location}] Phone: ${phone} | Topic: ${topic} — ${message}`;
+
+      try {
+        const fd = new FormData();
+        fd.append('access_key', 'a86aae74-7819-407d-9b69-284f12f6affa');
+        fd.append('subject', `Contact Inquiry (${ticketCode}) - ${name}`);
+        fd.append('name', name);
+        fd.append('email', email);
+        fd.append('phone', phone);
+        fd.append('service', topic);
+        fd.append('message', summary);
+        await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd });
+      } catch (err) {}
+
+      let saved = false;
+      try {
+        const sb = getContactSupabase();
+        if (sb) {
+          const { error } = await sb.from('support_tickets').insert([{
+            ticket_code: ticketCode,
+            full_name: name,
+            email: email.toLowerCase(),
+            phone,
+            category: topic,
+            subject: `${topic} (${location})`,
+            description: summary,
+            status: 'Submitted',
+            progress_percent: 25,
+            admin_note: 'Message received via Contact page.',
+            timeline: [{ stage: 'Submitted', progress: 25, note: 'Contact message received.', at: new Date().toISOString() }]
+          }]);
+          if (!error) saved = true;
+        }
+      } catch (err) {}
+
+      const waText = encodeURIComponent(`Hi RahiTech, I am ${name} (${location}). Ref: ${ticketCode}. ${topic}: ${message}`);
+      box.innerHTML = `
+        <div class="c-success">
+          <strong>✅ Message Sent Successfully!</strong><br />
+          ${saved ? `Reference ID: <code>${ticketCode}</code>. ` : ''}
+          Instant reply ke liye aap <a href="https://wa.me/919507305934?text=${waText}" target="_blank" rel="noopener" style="color:#047857;font-weight:800;text-decoration:underline;">WhatsApp (+91 9507305934)</a> par bhi message bhej sakte hain.
+        </div>
+      `;
+
+      e.target.reset();
+      btn.disabled = false;
+      btn.textContent = 'Send Message →';
+    });
+  </script>
+</body>
+</html>
