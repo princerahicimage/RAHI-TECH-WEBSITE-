@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="description" content="About RahiTech.in — Founded by Prince Kumar (Prince Rahi). Delivering Web Development, Custom Android Apps, Gen AI, Cybersecurity Labs & Live Tech Workshops in Patna & Daudnagar, Aurangabad (Bihar)." />
+  <title>About Us | RahiTech.in — Learn • Build • Grow</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .about-grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .about-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .about-card {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 18px;
+      padding: 24px;
+      color: #0f172a !important;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+    .about-card h2,
+    .about-card h3,
+    .about-card strong {
+      color: #0f172a !important;
+    }
+    .about-card p {
+      color: #334155 !important;
+      line-height: 1.65;
+      font-size: 0.95rem;
+    }
+    .founder-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .loc-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .stat-pill {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-pill strong {
+      display: block;
+      font-size: 1.15rem;
+      color: #2563eb !important;
+    }
+    .stat-pill span {
+      font-size: 0.78rem;
+      color: #475569;
+      font-weight: 600;
+    }
+    @media (max-width: 900px) {
+      .about-grid-2 { grid-template-columns: 1fr; }
+      .about-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 580px) {
+      .about-grid-3 { grid-template-columns: 1fr; }
+      .stat-strip { grid-template-columns: 1fr; }
+      .about-card { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">RT</span>
+        <span class="brand-text">Rahi<span>Tech</span><small>.in</small></span>
+      </a>
+      <nav class="nav-menu" id="navMenu">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="about.html" class="nav-link active">About</a>
+        <a href="business-enquiry.html" class="nav-link" style="color:#1d4ed8;font-weight:700;">💼 Business Enquiry</a>
+        <a href="workshops.html" class="nav-link">Workshops</a>
+        <a href="notes.html" class="nav-link">Buy Notes</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+        <a href="portal.html" class="nav-link nav-login-pill">🔐 Login / Portal</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="theme-btn" id="themeToggle" aria-label="Switch Theme">🌙</button>
+        <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="sub-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">rahitech.in</a> / about</div>
+      <h1>About <span class="gradient-text">RahiTech.in</span> — Learn • Build • Grow</h1>
+      <p style="color:#475569;">Empowering students, local shops, businesses, schools, colleges, and coaching institutes with modern digital solutions and practical tech education.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container about-grid-2">
+      <!-- LEFT: STORY & MISSION -->
+      <div class="about-card">
+        <span class="founder-badge">👨‍💻 FOUNDER &amp; ARCHITECT • PRINCE KUMAR (PRINCE RAHI)</span>
+        <h2 style="margin-bottom: 10px;">Building Practical Tech &amp; Digitalizing Bihar</h2>
+        <p style="margin-bottom: 12px;">
+          <strong>RahiTech.in</strong> is a full-stack technology, software engineering, and hands-on training hub founded by <strong>Prince Kumar (Prince Rahi)</strong>. Our mission is simple: bridge the gap between real-world software engineering and accessible digital transformation for businesses and students alike.
+        </p>
+        <p style="margin-bottom: 14px;">
+          Whether you run a local shop, a growing enterprise, a school, college, or a coaching institute—or you are a student mastering Generative AI, Cybersecurity, Python, and Full-Stack Web Development—RahiTech builds reliable, affordable, and device-responsive digital platforms tailored to your exact workflow.
+        </p>
+
+        <div class="stat-strip">
+          <div class="stat-pill">
+            <strong>Web &amp; Apps</strong>
+            <span>Shops, Schools &amp; Coaching</span>
+          </div>
+          <div class="stat-pill">
+            <strong>Gen AI &amp; Labs</strong>
+            <span>PrinceSmartAI &amp; Security</span>
+          </div>
+          <div class="stat-pill">
+            <strong>Live Academy</strong>
+            <span>QR Passes &amp; Certificates</span>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;">
+          <a href="business-enquiry.html" class="btn btn-primary">💼 Digitalize Your Business →</a>
+          <a href="contact.html" class="btn btn-outline">📞 Contact &amp; WhatsApp</a>
+        </div>
+      </div>
+
+      <!-- RIGHT: DIRECT CONTACT & LOCATIONS -->
+      <div class="about-card">
+        <span class="section-kicker">DIRECT REACH &amp; BASE LOCATIONS</span>
+        <h2 style="margin: 6px 0 10px;">Where We Operate</h2>
+        <p style="margin-bottom: 10px;">
+          We serve clients and students across India remotely and on-ground from our two primary bases in Bihar:
+        </p>
+
+        <div class="loc-box">
+          <strong>📍 Location 1: Patna, Bihar</strong>
+          <p style="font-size:0.86rem; margin-top:4px;">Primary Tech Operations, Live Workshops, Client Consultations &amp; Web/App Development Hub.</p>
+        </div>
+
+        <div class="loc-box">
+          <strong>📍 Location 2: Daudnagar, Aurangabad (Bihar)</strong>
+          <p style="font-size:0.86rem; margin-top:4px;">Regional Outreach, Local Shop/Institute Digitalization &amp; Student Mentorship Desk.</p>
+        </div>
+
+        <div class="loc-box" style="background:#eff6ff; border-color:#bfdbfe;">
+          <div style="font-size:0.88rem; margin-bottom:6px;">
+            <strong>💬 WhatsApp:</strong> <a href="https://wa.me/919507305934" target="_blank" rel="noopener" style="color:#047857; font-weight:700;">+91 95073 05934</a>
+          </div>
+          <div style="font-size:0.88rem;">
+            <strong>📧 Email:</strong> <a href="mailto:princetechnical174@gmail.com" style="color:#1d4ed8; font-weight:700;">princetechnical174@gmail.com</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CORE PILLARS -->
+    <div class="container about-grid-3">
+      <div class="about-card">
+        <h3>🌐 Business &amp; Institute Digitalization</h3>
+        <p style="margin-top:6px;">Custom websites, e-commerce catalogs, school/college portals, and Android apps at budget-friendly pricing.</p>
+      </div>
+      <div class="about-card">
+        <h3>🤖 Generative AI &amp; Cloud Systems</h3>
+        <p style="margin-top:6px;">Production AI assistants like <strong>PrinceSmartAI</strong>, REST APIs, and polyglot backends in Python, Node.js, and PHP.</p>
+      </div>
+      <div class="about-card">
+        <h3>🎓 Skill Bootcamps &amp; Study Vault</h3>
+        <p style="margin-top:6px;">Live tech workshops with QR attendance passes, verified certificates, and curated HD engineering study notes.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-bottom">
+      <p>© <span class="year-copy"></span> <strong>RahiTech.in</strong> — Owned by <strong>Prince Kumar (Prince Rahi)</strong>.</p>
+      <div style="display:flex; gap:14px; flex-wrap:wrap;">
+        <a href="contact.html" class="dir-link">Contact Us</a>
+        <a href="index.html" class="dir-link">← Back to Home</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
