@@ -13,7 +13,7 @@ document.querySelectorAll('.year-copy').forEach(el => {
     ticker.className = 'rt-ticker-wrap';
     ticker.innerHTML = `
       <div id="rtTickerTrack" class="rt-ticker-track">
-        <span class="rt-ticker-item">🚀 Coming Soon: Next Live Tech Bootcamp &amp; Hands-On Certification Workshop on RahiTech.in! <a href="portal.html">Join Now →</a></span>
+        <span class="rt-ticker-item">🚀 Coming Soon: Next Live Tech Bootcamp &amp; Hands-On Certification Workshop on RahiTech.in! <a href="workshops.html">Explore Bootcamp →</a></span>
         <span class="rt-ticker-item">🎟️ First-Time Student Offer: Use Promo Code FIRST100 for 100% Fee Waiver! <a href="portal.html">Claim Free Pass →</a></span>
       </div>
     `;
@@ -28,20 +28,13 @@ document.querySelectorAll('.year-copy').forEach(el => {
   });
 })();
 
-// 3. Dark / Light Theme Switcher
-const themeToggle = document.getElementById('themeToggle');
+// 3. Enforce Pure Light Theme
 const rootEl = document.documentElement;
-const savedTheme = localStorage.getItem('rahitech-theme') || rootEl.getAttribute('data-theme') || 'dark';
-rootEl.setAttribute('data-theme', savedTheme);
-if (themeToggle) {
-  themeToggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
-  themeToggle.addEventListener('click', () => {
-    const next = rootEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    rootEl.setAttribute('data-theme', next);
-    localStorage.setItem('rahitech-theme', next);
-    themeToggle.textContent = next === 'dark' ? '☀️' : '🌙';
-  });
-}
+rootEl.setAttribute('data-theme', 'light');
+try {
+  localStorage.setItem('rahitech-theme', 'light');
+  localStorage.setItem('theme', 'light');
+} catch (e) {}
 
 // 4. Mobile Navigation Menu
 const hamburger = document.getElementById('hamburger');
@@ -53,7 +46,7 @@ if (hamburger && navMenu) {
   });
 }
 
-// 5. Interactive Hero Console Switcher
+// 5. Interactive Hero Console Switcher (only runs if console exists)
 const serviceData = {
   genai: {
     node: 'ai.rahitech.in / PrinceSmartAI',
@@ -149,6 +142,10 @@ if (revealElements.length > 0) {
 }
 
 function getLiveSupabaseClient() {
+  if (typeof initSupabaseClient === 'function') {
+    const c = initSupabaseClient();
+    if (c) return c;
+  }
   if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient;
   if (window.supabaseClient) return window.supabaseClient;
   if (window.supabase && typeof window.supabase.createClient === 'function') {
@@ -193,7 +190,7 @@ function ensureBannerStyles() {
   document.head.appendChild(st);
 }
 
-// Update nav links when user is already logged in so "Login / Portal" doesn't repeat
+// Update nav links when user is already logged in
 async function applySessionNavState(client) {
   try {
     if (!client || !client.auth) return;
@@ -210,10 +207,13 @@ async function applySessionNavState(client) {
   } catch (e) {}
 }
 
-// 8. Load Live CSS Banners, Sliding Notices & Dynamic Workshops from Supabase
+// 8. Load Live CSS Banners, Sliding Notices & Dynamic Workshops from Supabase (Runs once)
+let rtSupabaseSynced = false;
 async function syncLiveContentFromSupabase() {
+  if (rtSupabaseSynced) return;
   const client = getLiveSupabaseClient();
   if (!client) return;
+  rtSupabaseSynced = true;
 
   await applySessionNavState(client);
 
@@ -286,8 +286,8 @@ async function syncLiveContentFromSupabase() {
 
     const track = document.getElementById('rtTickerTrack') || document.getElementById('slidingTickerTrack');
     if (track && notices && notices.length > 0) {
-      track.innerHTML = notices.map(n =>
-        `<span class="rt-ticker-item">${n.message} <a href="${n.cta_link || 'portal.html'}">${n.cta_text || 'Explore →'}</a></span>`
+      track.innerHTML = notices.map((n, idx) =>
+        `<span class="rt-ticker-item">${n.message} <a href="${n.cta_link || 'portal.html'}">${n.cta_text || (idx === 0 ? 'Join Bootcamp →' : 'Explore Offer →')}</a></span>`
       ).join('');
     }
   } catch (err) {
@@ -317,9 +317,9 @@ async function syncLiveContentFromSupabase() {
               ${w.event_schedule ? `<span>• 🕒 ${w.event_schedule}</span>` : ''}
               <span>• Certificate Included</span>
             </div>
-            ${w.partner_name ? `<p style="color:#34d399; font-weight:700; font-size:0.84rem; margin-bottom:8px;">🤝 Partner: ${w.partner_name}</p>` : ''}
+            ${w.partner_name ? `<p style="color:#047857; font-weight:700; font-size:0.84rem; margin-bottom:8px;">🤝 Partner: ${w.partner_name}</p>` : ''}
             <div class="workshop-agenda-card">
-              ${w.mentors ? `<div style="margin-bottom:6px;">👨‍🏫 <strong>Mentors:</strong> <span style="color:#60a5fa;">${w.mentors}</span></div>` : ''}
+              ${w.mentors ? `<div style="margin-bottom:6px;">👨‍🏫 <strong>Mentors:</strong> <span style="color:#1d4ed8; font-weight:600;">${w.mentors}</span></div>` : ''}
               <div>📌 <strong>Session Agenda:</strong> ${w.session_agenda || 'Hands-on live training, practical implementation & verified certification.'}</div>
             </div>
             <div class="dir-actions">
