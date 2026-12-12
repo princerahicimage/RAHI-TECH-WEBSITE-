@@ -14,9 +14,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-  <!-- Non-blocking Google Fonts -->
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />
+  <!-- Standard swap stylesheet with fallback metrics to prevent font CLS -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 
   <link rel="stylesheet" href="style.css" />
 
@@ -24,7 +23,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
     }
-    // Lazy-load Google AdSense after interaction or 3s so initial LCP stays fast
+    // Lazy-load Google AdSense after interaction or 3.2s so initial LCP stays fast
     (function lazyLoadAdSense() {
       let loaded = false;
       function injectAds() {
@@ -44,6 +43,14 @@
   </script>
 </head>
 <body>
+
+  <!-- Pre-reserved Sliding Ticker (Prevents Top Layout Shift) -->
+  <div id="rtGlobalTicker" class="rt-ticker-wrap">
+    <div id="rtTickerTrack" class="rt-ticker-track">
+      <span class="rt-ticker-item">🚀 Coming Soon: Next Live Tech Bootcamp &amp; Hands-On Certification Workshop on RahiTech.in! <a href="workshops.html" aria-label="Explore Live Workshops">Explore Bootcamp →</a></span>
+      <span class="rt-ticker-item">🎟️ First-Time Student Offer: Use Promo Code FIRST100 for 100% Fee Waiver! <a href="portal.html" aria-label="Claim Free Pass on Portal">Claim Free Pass →</a></span>
+    </div>
+  </div>
 
   <!-- Top Navigation -->
   <header class="navbar" id="navbar">
