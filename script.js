@@ -40,9 +40,15 @@ try {
 const hamburger = document.getElementById('hamburger');
 const navMenu = document.getElementById('navMenu');
 if (hamburger && navMenu) {
-  hamburger.addEventListener('click', () => navMenu.classList.toggle('open'));
+  hamburger.addEventListener('click', () => {
+    const isOpen = navMenu.classList.toggle('open');
+    hamburger.setAttribute('aria-expanded', String(isOpen));
+  });
   document.querySelectorAll('.nav-link').forEach(link => {
-    link.addEventListener('click', () => navMenu.classList.remove('open'));
+    link.addEventListener('click', () => {
+      navMenu.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', 'false');
+    });
   });
 }
 
@@ -217,7 +223,7 @@ async function syncLiveContentFromSupabase() {
 
   await applySessionNavState(client);
 
-  // A. Render Active CSS Workshop/Bootcamp Banners across pages
+  // A. Render Active CSS Workshop/Bootcamp Banners below hero (prevents above-the-fold CLS)
   try {
     const { data: banners } = await client
       .from('promo_banners')
