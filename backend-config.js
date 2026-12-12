@@ -1,8 +1,8 @@
 // Central Backend & Supabase Configuration (RahiTech.in — Ultra-Lean Production Architecture)
 const RAHITECH_CONFIG = {
-  SUPABASE_URL: '[https://ejofuabjfdvgwwsuarcm.supabase.co](https://ejofuabjfdvgwwsuarcm.supabase.co)',
+  SUPABASE_URL: 'https://ejofuabjfdvgwwsuarcm.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_YZpm_YxBT-bJB_STBws20A_xAd9pbHR',
-  CUSTOM_API_BASE: '[https://api.rahitech.in](https://api.rahitech.in)',
+  CUSTOM_API_BASE: 'https://api.rahitech.in',
   MAX_LOG_STRING_LENGTH: 200 // Truncate payload strings to preserve Supabase DB storage
 };
 
@@ -195,7 +195,9 @@ const RahiBackend = {
     .card, .panel, .info-panel, .dir-card, .stack-card, .gallery-item,
     .ownership-card, .contact-form, .console-card, .stat, .sub-box,
     .feed-box, .home-note-card, .app-promo-card, .app-modal-box,
-    .apk-spec-box, .auth-card, .modal-box, .modal-content, .note-card {
+    .apk-spec-box, .auth-card, .modal-box, .modal-content, .note-card,
+    .auth-wrapper, .dash-header, .kpi-card, .ws-icon-btn, .catalog-item,
+    .pass-card, .checkout-modal {
       background: #ffffff !important;
       background-color: #ffffff !important;
       color: #0f172a !important;
@@ -209,7 +211,7 @@ const RahiBackend = {
     }
 
     .console-header, .console-footer, .console-tabs, .app-install-steps,
-    .workshop-agenda-card, .own-item, .mini-stack {
+    .workshop-agenda-card, .own-item, .mini-stack, .agenda-box, .tabs, .ai-output {
       background: #f1f5f9 !important;
       color: #1e293b !important;
       border-color: #e2e8f0 !important;
@@ -233,7 +235,7 @@ const RahiBackend = {
       color: #1e293b !important;
     }
 
-    h1, h2, h3, h4, h5, strong, b, .brand-text {
+    h1, h2, h3, h4, h5, strong, b, .brand-text, .logo {
       color: #0f172a !important;
     }
 
@@ -241,7 +243,7 @@ const RahiBackend = {
       color: #475569;
     }
 
-    .btn-primary, .nav-login-pill, .btn-green, .btn-red, .btn-amber {
+    .btn-primary, .nav-login-pill, .nav-portal-btn, .btn-green, .btn-red, .btn-amber {
       color: #ffffff !important;
     }
 
