@@ -13,8 +13,8 @@ document.querySelectorAll('.year-copy').forEach(el => {
     ticker.className = 'rt-ticker-wrap';
     ticker.innerHTML = `
       <div id="rtTickerTrack" class="rt-ticker-track">
-        <span class="rt-ticker-item">🚀 Coming Soon: Next Live Tech Bootcamp &amp; Hands-On Certification Workshop on RahiTech.in! <a href="workshops.html">Explore Bootcamp →</a></span>
-        <span class="rt-ticker-item">🎟️ First-Time Student Offer: Use Promo Code FIRST100 for 100% Fee Waiver! <a href="portal.html">Claim Free Pass →</a></span>
+        <span class="rt-ticker-item">🚀 Coming Soon: Next Live Tech Bootcamp &amp; Hands-On Certification Workshop on RahiTech.in! <a href="workshops.html" aria-label="Explore Live Workshops">Explore Bootcamp →</a></span>
+        <span class="rt-ticker-item">🎟️ First-Time Student Offer: Use Promo Code FIRST100 for 100% Fee Waiver! <a href="portal.html" aria-label="Claim Free Pass on Portal">Claim Free Pass →</a></span>
       </div>
     `;
     navbar.parentNode.insertBefore(ticker, navbar);
@@ -239,12 +239,13 @@ async function syncLiveContentFromSupabase() {
         }
       }
 
-      slot.innerHTML = banners.map(b => {
+      slot.innerHTML = banners.map((b, idx) => {
         const hasPeople = b.mentor_name || b.mentor_photo_url || b.sponsor_name || b.sponsor_logo_url;
         const rawLink = (b.cta_link || 'portal.html').trim();
         const targetHref = rawLink.includes('portal')
           ? `${rawLink}${rawLink.includes('?') ? '&' : '?'}enroll_title=${encodeURIComponent(b.title || '')}`
           : `portal.html?enroll_title=${encodeURIComponent(b.title || '')}`;
+        const ctaText = (b.cta_text || 'Enroll Free Now →').trim();
 
         return `
           <div class="rt-live-banner-card ${b.theme_key || 'theme-blue-emerald'}">
@@ -266,7 +267,7 @@ async function syncLiveContentFromSupabase() {
             </div>
             <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
               ${b.poster_url ? `<img src="${b.poster_url}" class="rt-b-poster" alt="Poster" />` : ''}
-              <a href="${targetHref}" class="rt-b-cta">${b.cta_text || 'Enroll Free Now →'}</a>
+              <a href="${targetHref}" class="rt-b-cta" aria-label="${ctaText} — ${b.title || 'Bootcamp ' + (idx + 1)}">${ctaText}</a>
             </div>
           </div>
         `;
@@ -276,7 +277,7 @@ async function syncLiveContentFromSupabase() {
     console.warn('Banner sync skipped:', err.message);
   }
 
-  // B. Sync Sliding Ticker with Admin Panel
+  // B. Sync Sliding Ticker with Admin Panel (Unique Link Labels for Accessibility)
   try {
     const { data: notices } = await client
       .from('site_notices')
@@ -286,9 +287,18 @@ async function syncLiveContentFromSupabase() {
 
     const track = document.getElementById('rtTickerTrack') || document.getElementById('slidingTickerTrack');
     if (track && notices && notices.length > 0) {
-      track.innerHTML = notices.map((n, idx) =>
-        `<span class="rt-ticker-item">${n.message} <a href="${n.cta_link || 'portal.html'}">${n.cta_text || (idx === 0 ? 'Join Bootcamp →' : 'Explore Offer →')}</a></span>`
-      ).join('');
+      const usedLabels = new Set();
+      track.innerHTML = notices.map((n, idx) => {
+        const href = (n.cta_link || 'portal.html').trim();
+        let label = (n.cta_text || 'Explore →').trim();
+        if (usedLabels.has(label.toLowerCase())) {
+          label = href.includes('workshop')
+            ? 'Explore Workshops →'
+            : (href.includes('portal') ? 'Register on Portal →' : `${label} (${idx + 1})`);
+        }
+        usedLabels.add(label.toLowerCase());
+        return `<span class="rt-ticker-item">${n.message} <a href="${href}" aria-label="${label} — ${n.message}">${label}</a></span>`;
+      }).join('');
     }
   } catch (err) {
     console.warn('Ticker sync skipped:', err.message);
@@ -336,7 +346,6 @@ async function syncLiveContentFromSupabase() {
 
 window.addEventListener('DOMContentLoaded', () => {
   syncLiveContentFromSupabase();
-  setTimeout(syncLiveContentFromSupabase, 900);
 });
 
 // 9. Live Web3Forms AJAX Handler
