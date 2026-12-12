@@ -38,6 +38,42 @@
 
     .container { max-width: 1280px; margin: 0 auto; padding: 1.25rem 1rem 4rem; width: 100%; }
 
+    .command-dock {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .module-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .module-pill-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08); }
+    .module-pill-teal { background: #f0fdfa; color: #0f766e; border-color: #99f6e4; }
+    .module-pill-sky { background: #f0f9ff; color: #0369a1; border-color: #bae6fd; }
+    .module-pill-amber { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+
+    .count-chip {
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .count-chip-amber { background: #d97706; }
+    .count-chip-sky { background: #0284c7; }
+    .count-chip-teal { background: #0d9488; }
+
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem; }
     .stat { background: #ffffff; border: 1px solid var(--border); border-radius: 14px; padding: 1rem; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); }
     .stat span { font-size: 0.78rem; color: var(--muted); display: block; font-weight: 600; }
@@ -105,6 +141,7 @@
     .btn-red { background: #dc2626; }
     .btn-amber { background: #d97706; }
     .btn-teal { background: #0d9488; }
+    .btn-sky { background: #0284c7; }
     .btn-slate { background: #e2e8f0; color: #0f172a; }
     .btn-sm { padding: 0.42rem 0.75rem; font-size: 0.78rem; }
 
@@ -116,6 +153,7 @@
     .badge { padding: 3px 9px; border-radius: 99px; font-size: 0.73rem; font-weight: 700; display: inline-block; }
     .present { background: #d1fae5; color: #047857; }
     .pending { background: #fef3c7; color: #b45309; }
+    .rejected { background: #fee2e2; color: #b91c1c; }
 
     .session-pill {
       background: #dbeafe;
@@ -169,7 +207,7 @@
     .banner-sponsor-img { height: 32px; max-width: 110px; object-fit: contain; background: #ffffff; padding: 3px 7px; border-radius: 6px; }
     .banner-poster-thumb { width: 120px; height: 76px; object-fit: cover; border-radius: 10px; border: 2px solid rgba(255,255,255,0.45); }
 
-    /* Attendance & Register Modal */
+    /* Dedicated Module Modals */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -203,6 +241,8 @@
       flex-wrap: wrap;
       gap: 0.75rem;
     }
+    .modal-header-sky { background: #f0f9ff; border-bottom: 1px solid #bae6fd; }
+    .modal-header-amber { background: #fffbeb; border-bottom: 1px solid #fde68a; }
     .modal-body {
       padding: 1.1rem 1.25rem;
       overflow-y: auto;
@@ -231,6 +271,16 @@
       color: #ffffff;
       border-color: #0d9488;
     }
+    .m-tab.active-sky {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+    .m-tab.active-amber {
+      background: #d97706;
+      color: #ffffff;
+      border-color: #d97706;
+    }
 
     @media (max-width: 600px) {
       .form-row-2, .form-row-3 { grid-template-columns: 1fr; }
@@ -242,9 +292,15 @@
 <body>
   <header class="topbar">
     <div style="font-weight:800; font-size:1.12rem; color:#0f172a;">RahiTech<span style="color:#2563eb;">.in</span> Admin</div>
-    <div style="display:flex; gap:0.55rem; align-items:center; flex-wrap:wrap;">
+    <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
       <button type="button" class="btn btn-teal btn-sm" onclick="openAttendanceModal('register')">
-        📋 Attendance &amp; Register (<span id="topRegBadge">0</span>)
+        📋 Attendance (<span id="topRegBadge">0</span>)
+      </button>
+      <button type="button" class="btn btn-sky btn-sm" onclick="openSupportModal('all')">
+        🎫 Support &amp; Queries (<span id="topTicketBadge">0</span>)
+      </button>
+      <button type="button" class="btn btn-amber btn-sm" onclick="openUpiModal('pending')">
+        💳 UPI Payments (<span id="topUpiBadge">0</span>)
       </button>
       <a href="index.html" class="btn btn-slate btn-sm" style="text-decoration:none;">🏠 Home</a>
       <a href="notes.html" class="btn btn-slate btn-sm" style="text-decoration:none;">📚 Notes Store</a>
@@ -254,14 +310,27 @@
   </header>
 
   <main class="container">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.85rem; margin-bottom:1.25rem;">
       <div>
         <h1 style="font-size:1.45rem; margin-bottom:0.2rem; color:#0f172a;">Admin Command Center</h1>
         <p id="statusText" style="color:var(--muted); font-size:0.86rem;">Verifying Super Admin privileges...</p>
       </div>
-      <button type="button" id="heroAttendanceBtn" class="btn btn-teal" style="display:none;" onclick="openAttendanceModal('register')">
-        📋 Open Attendance Register &amp; Session Logs →
-      </button>
+
+      <!-- DEDICATED MODULE LAUNCH ICONS IN COMMAND CENTER -->
+      <div id="commandDock" class="command-dock" style="display:none;">
+        <button type="button" class="module-pill-btn module-pill-teal" onclick="openAttendanceModal('register')">
+          <span>📋 Attendance &amp; Logs</span>
+          <span class="count-chip count-chip-teal" id="heroRegBadge">0</span>
+        </button>
+        <button type="button" class="module-pill-btn module-pill-sky" onclick="openSupportModal('all')">
+          <span>🎫 Support &amp; Query Tracking</span>
+          <span class="count-chip count-chip-sky" id="heroTicketBadge">0</span>
+        </button>
+        <button type="button" class="module-pill-btn module-pill-amber" onclick="openUpiModal('pending')">
+          <span>💳 Student UPI Requests</span>
+          <span class="count-chip count-chip-amber" id="heroUpiBadge">0</span>
+        </button>
+      </div>
     </div>
 
     <div id="adminBody" style="display:none;">
@@ -280,6 +349,7 @@
         <h2>
           <span>💰 Revenue &amp; Earnings Command Dashboard</span>
           <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-amber btn-sm" onclick="openUpiModal('pending')">💳 Approve UPI Requests (<span id="revUpiCountBadge">0</span>)</button>
             <button type="button" class="btn btn-slate btn-sm" onclick="loadRevenueDashboard()">🔄 Refresh Revenue</button>
             <button type="button" class="btn btn-green btn-sm" onclick="exportRevenueCSV()">⬇️ Export CSV Ledger</button>
           </div>
@@ -353,7 +423,7 @@
         </div>
       </div>
 
-      <!-- CSS WORKSHOP & BOOTCAMP BANNER STUDIO (ZERO AI, LOW DB STORAGE) -->
+      <!-- CSS WORKSHOP & BOOTCAMP BANNER STUDIO -->
       <div class="card card-brand">
         <h2>🎨 CSS Workshop &amp; Bootcamp Banner Studio (No AI • Lightweight)</h2>
         <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.85rem;">
@@ -421,15 +491,6 @@
             </div>
           </div>
         </div>
-      </div>
-
-      <!-- TRANSPARENT SUPPORT & QUERY TRACKER MANAGER -->
-      <div class="card card-ticker">
-        <h2>🎫 Support &amp; Query Live Tracking Manager</h2>
-        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.75rem;">
-          Users ke tickets yahan dekhein aur status / progress % / public note update karein—user ko turant live timeline dikhegi.
-        </p>
-        <div id="adminTicketsList"><span style="color:var(--muted); font-size:0.82rem;">Loading support tickets...</span></div>
       </div>
 
       <div class="grid-2">
@@ -511,7 +572,12 @@
       <div class="card card-notes">
         <h2>
           <span>📚 Super Admin: Paid Notes Vault, Dynamic Pricing &amp; Coupons</span>
-          <a href="notes.html" target="_blank" class="btn btn-amber btn-sm" style="text-decoration:none;">Open Live Notes Store ↗</a>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sky btn-sm" onclick="openUpiModal('pending')">
+              💳 Student UPI Requests (<span id="cardUpiBadge">0</span>)
+            </button>
+            <a href="notes.html" target="_blank" class="btn btn-amber btn-sm" style="text-decoration:none;">Open Live Notes Store ↗</a>
+          </div>
         </h2>
 
         <div class="grid-2" style="margin-bottom:0.5rem;">
@@ -561,13 +627,8 @@
           <div id="admNotesList"><span style="color:var(--muted); font-size:0.82rem;">Loading notes...</span></div>
         </div>
 
-        <div class="sub-box">
-          <h3>4️⃣ Student UPI Payment Requests (1-Click Approve to Unlock Access)</h3>
-          <div id="admPurchasesList"><span style="color:var(--muted); font-size:0.82rem;">Loading payment requests...</span></div>
-        </div>
-
         <div class="sub-box" style="margin-bottom:0;">
-          <h3>5️⃣ Dynamic Website &amp; App Sections (Bina Code Likhe Naya Section Jodein)</h3>
+          <h3>4️⃣ Dynamic Website &amp; App Sections (Bina Code Likhe Naya Section Jodein)</h3>
           <div class="form-row-2" style="margin-bottom:0.5rem;">
             <input type="text" id="admSecBadge" class="input" placeholder="Badge (e.g. NEW MODULE / AKU VAULT)" />
             <input type="text" id="admSecTitle" class="input" placeholder="Section Title (e.g. 3rd Sem Exam Notes)" />
@@ -614,7 +675,7 @@
     </div>
   </main>
 
-  <!-- MODAL: MASTER STUDENT ATTENDANCE REGISTER & SESSION LOGS -->
+  <!-- MODAL 1: MASTER STUDENT ATTENDANCE REGISTER & SESSION LOGS -->
   <div id="attendanceModal" class="modal-overlay" onclick="if(event.target===this)closeAttendanceModal()">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -638,7 +699,6 @@
           </button>
         </div>
 
-        <!-- TAB 1: MASTER STUDENT REGISTER -->
         <div id="panelRegisterView">
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.85rem;">
             <input type="text" id="studentSearchInput" class="input" placeholder="🔍 Search Name, Email, Phone, Workshop or Pass ID..." style="flex:1; min-width:220px;" oninput="renderRegistrationsTable()" />
@@ -667,11 +727,86 @@
           </div>
         </div>
 
-        <!-- TAB 2: RECENT SESSION SCAN LOGS -->
         <div id="panelLogsView" style="display:none;">
           <div class="feed-box" style="max-height:56vh;">
             <div id="scannerRecentFeed"><span style="color:#475569; font-size:0.82rem;">Loading recent scans...</span></div>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: SUPPORT & QUERY LIVE TRACKING MANAGER -->
+  <div id="supportModal" class="modal-overlay" onclick="if(event.target===this)closeSupportModal()">
+    <div class="modal-sheet">
+      <div class="modal-header modal-header-sky">
+        <div>
+          <h2 style="font-size:1.12rem; color:#0f172a; margin-bottom:2px;">🎫 Support &amp; Query Live Tracking Manager</h2>
+          <p style="font-size:0.78rem; color:#475569;">Sabhi tickets aur timeline logs dekhein, aur wahin se Status, Progress % aur Public Note update karein.</p>
+        </div>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <button type="button" class="btn btn-slate btn-sm" onclick="loadBannersAndTickets()">🔄 Refresh</button>
+          <button type="button" class="btn btn-red btn-sm" onclick="closeSupportModal()">✕ Close</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-tabs">
+          <button type="button" id="tabTicketsAll" class="m-tab active-sky" onclick="switchSupportFilter('all')">
+            📋 All Tickets (<span id="ticketCountAll">0</span>)
+          </button>
+          <button type="button" id="tabTicketsOpen" class="m-tab" onclick="switchSupportFilter('open')">
+            ⏳ Open / In Progress (<span id="ticketCountOpen">0</span>)
+          </button>
+          <button type="button" id="tabTicketsResolved" class="m-tab" onclick="switchSupportFilter('resolved')">
+            ✅ Resolved (<span id="ticketCountResolved">0</span>)
+          </button>
+        </div>
+
+        <div style="margin-bottom:0.85rem;">
+          <input type="text" id="ticketSearchInput" class="input" placeholder="🔍 Search Ticket Code (RT-...), Student Name, Email, Category or Subject..." oninput="renderSupportTicketsModal()" />
+        </div>
+
+        <div id="adminTicketsList" style="max-height:58vh; overflow-y:auto; padding-right:4px;">
+          <span style="color:var(--muted); font-size:0.82rem;">Loading support tickets...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: STUDENT UPI PAYMENT REQUESTS (1-CLICK APPROVE TO UNLOCK ACCESS) -->
+  <div id="upiModal" class="modal-overlay" onclick="if(event.target===this)closeUpiModal()">
+    <div class="modal-sheet">
+      <div class="modal-header modal-header-amber">
+        <div>
+          <h2 style="font-size:1.12rem; color:#0f172a; margin-bottom:2px;">💳 Student UPI Payment Requests (1-Click Approve to Unlock Access)</h2>
+          <p style="font-size:0.78rem; color:#475569;">UTR number verify karein aur 1-Click Approve karke student ke liye notes access turant unlock karein.</p>
+        </div>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <button type="button" class="btn btn-slate btn-sm" onclick="loadNotesAndCms()">🔄 Refresh</button>
+          <button type="button" class="btn btn-red btn-sm" onclick="closeUpiModal()">✕ Close</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-tabs">
+          <button type="button" id="tabUpiPending" class="m-tab active-amber" onclick="switchUpiFilter('pending')">
+            ⏳ Pending Approval (<span id="upiCountPending">0</span>)
+          </button>
+          <button type="button" id="tabUpiApproved" class="m-tab" onclick="switchUpiFilter('approved')">
+            ✅ Approved &amp; Unlocked (<span id="upiCountApproved">0</span>)
+          </button>
+          <button type="button" id="tabUpiAll" class="m-tab" onclick="switchUpiFilter('all')">
+            🧾 All Requests (<span id="upiCountAll">0</span>)
+          </button>
+        </div>
+
+        <div style="margin-bottom:0.85rem;">
+          <input type="text" id="upiSearchInput" class="input" placeholder="🔍 Search Student Name, Email, Phone, Note Title or UTR Number..." oninput="renderUpiRequestsModal()" />
+        </div>
+
+        <div id="admPurchasesList" style="max-height:58vh; overflow-y:auto; padding-right:4px;">
+          <span style="color:var(--muted); font-size:0.82rem;">Loading payment requests...</span>
         </div>
       </div>
     </div>
@@ -695,21 +830,58 @@
       throw new Error('Supabase SDK not loaded. Check internet connection and refresh.');
     }
 
+    // Modal 1: Attendance & Logs
     function openAttendanceModal(tab = 'register') {
       document.getElementById('attendanceModal').style.display = 'flex';
       switchAttendanceTab(tab);
     }
-
     function closeAttendanceModal() {
       document.getElementById('attendanceModal').style.display = 'none';
     }
-
     function switchAttendanceTab(tab) {
       const isReg = tab === 'register';
       document.getElementById('tabRegisterView').classList.toggle('active', isReg);
       document.getElementById('tabLogsView').classList.toggle('active', !isReg);
       document.getElementById('panelRegisterView').style.display = isReg ? 'block' : 'none';
       document.getElementById('panelLogsView').style.display = isReg ? 'none' : 'block';
+    }
+
+    // Modal 2: Support & Query Tracking
+    let allSupportTickets = [];
+    let activeSupportFilter = 'all';
+
+    function openSupportModal(filter = 'all') {
+      document.getElementById('supportModal').style.display = 'flex';
+      switchSupportFilter(filter);
+    }
+    function closeSupportModal() {
+      document.getElementById('supportModal').style.display = 'none';
+    }
+    function switchSupportFilter(filter) {
+      activeSupportFilter = filter;
+      document.getElementById('tabTicketsAll').classList.toggle('active-sky', filter === 'all');
+      document.getElementById('tabTicketsOpen').classList.toggle('active-sky', filter === 'open');
+      document.getElementById('tabTicketsResolved').classList.toggle('active-sky', filter === 'resolved');
+      renderSupportTicketsModal();
+    }
+
+    // Modal 3: Student UPI Payment Requests
+    let allUpiOrders = [];
+    let activeUpiFilter = 'pending';
+
+    function openUpiModal(filter = 'pending') {
+      document.getElementById('upiModal').style.display = 'flex';
+      switchUpiFilter(filter);
+    }
+    function closeUpiModal() {
+      document.getElementById('upiModal').style.display = 'none';
+    }
+    function switchUpiFilter(filter) {
+      activeUpiFilter = filter;
+      document.getElementById('tabUpiPending').classList.toggle('active-amber', filter === 'pending');
+      document.getElementById('tabUpiApproved').classList.toggle('active-amber', filter === 'approved');
+      document.getElementById('tabUpiAll').classList.toggle('active-amber', filter === 'all');
+      renderUpiRequestsModal();
     }
 
     function exportAttendanceCSV() {
@@ -970,6 +1142,63 @@
       loadBannersAndTickets();
     }
 
+    function renderSupportTicketsModal() {
+      const q = (document.getElementById('ticketSearchInput')?.value || '').trim().toLowerCase();
+      let list = allSupportTickets;
+
+      if (activeSupportFilter === 'open') {
+        list = list.filter(t => t.status !== 'Resolved');
+      } else if (activeSupportFilter === 'resolved') {
+        list = list.filter(t => t.status === 'Resolved');
+      }
+
+      if (q) {
+        list = list.filter(t =>
+          (t.ticket_code || '').toLowerCase().includes(q) ||
+          (t.subject || '').toLowerCase().includes(q) ||
+          (t.full_name || '').toLowerCase().includes(q) ||
+          (t.email || '').toLowerCase().includes(q) ||
+          (t.category || '').toLowerCase().includes(q) ||
+          (t.description || '').toLowerCase().includes(q)
+        );
+      }
+
+      document.getElementById('adminTicketsList').innerHTML = list.map(t => {
+        const timelineHtml = Array.isArray(t.timeline) && t.timeline.length
+          ? `<div style="margin-top:0.55rem; padding-top:0.5rem; border-top:1px dashed #cbd5e1; font-size:0.76rem; color:#475569;">
+              <strong>Timeline Logs:</strong>
+              ${t.timeline.map(ev => `<div style="margin-top:2px;">• <strong>${ev.stage}</strong> (${ev.progress}%) — ${ev.note || ''} <span style="color:#64748b;">(${new Date(ev.at).toLocaleString('en-IN')})</span></div>`).join('')}
+            </div>`
+          : '';
+
+        return `
+          <div class="sub-box" style="margin-bottom:0.75rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.45rem;">
+              <div>
+                <span class="session-pill">${t.ticket_code}</span>
+                <strong>${t.subject}</strong>
+                <span style="font-size:0.78rem; color:var(--muted);">• ${t.full_name} (${t.email}) • ${t.category}</span>
+              </div>
+              <span class="badge ${t.status === 'Resolved' ? 'present' : 'pending'}">${t.status} (${t.progress_percent}%)</span>
+            </div>
+            <p style="font-size:0.83rem; color:#334155; margin-bottom:0.55rem;">${t.description}</p>
+            <div class="form-row-3">
+              <select id="tStatus_${t.id}" onchange="syncProgressPreset('${t.id}')">
+                <option value="Submitted" ${t.status === 'Submitted' ? 'selected' : ''}>Submitted (25%)</option>
+                <option value="Under Review" ${t.status === 'Under Review' ? 'selected' : ''}>Under Review (50%)</option>
+                <option value="In Progress" ${t.status === 'In Progress' ? 'selected' : ''}>In Progress (75%)</option>
+                <option value="Resolved" ${t.status === 'Resolved' ? 'selected' : ''}>Resolved (100%)</option>
+              </select>
+              <input type="number" id="tProg_${t.id}" class="input" min="0" max="100" value="${t.progress_percent}" placeholder="Progress %" />
+              <button type="button" class="btn btn-green btn-sm" onclick="updateSupportTicket('${t.id}')">Update Live Status</button>
+            </div>
+            <input type="text" id="tNote_${t.id}" class="input" style="margin-top:0.45rem;" value="${(t.admin_note || '').replace(/"/g, '&quot;')}" placeholder="Public progress update message for user..." />
+            ${timelineHtml}
+          </div>
+        `;
+      }).join('') || '<span style="color:var(--muted); font-size:0.82rem;">Is filter mein koi support ticket nahi mila.</span>';
+    }
+
     async function loadBannersAndTickets() {
       const client = getClientSafe();
 
@@ -981,31 +1210,19 @@
         </div>
       `).join('') || '<span style="color:var(--muted); font-size:0.8rem;">Koi active banner nahi hai.</span>';
 
-      const { data: tickets } = await client.from('support_tickets').select('*').order('created_at', { ascending: false }).limit(40);
-      document.getElementById('adminTicketsList').innerHTML = (tickets || []).map(t => `
-        <div class="sub-box" style="margin-bottom:0.75rem;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.45rem;">
-            <div>
-              <span class="session-pill">${t.ticket_code}</span>
-              <strong>${t.subject}</strong>
-              <span style="font-size:0.78rem; color:var(--muted);">• ${t.full_name} (${t.email}) • ${t.category}</span>
-            </div>
-            <span class="badge ${t.status === 'Resolved' ? 'present' : 'pending'}">${t.status} (${t.progress_percent}%)</span>
-          </div>
-          <p style="font-size:0.83rem; color:#334155; margin-bottom:0.55rem;">${t.description}</p>
-          <div class="form-row-3">
-            <select id="tStatus_${t.id}" onchange="syncProgressPreset('${t.id}')">
-              <option value="Submitted" ${t.status === 'Submitted' ? 'selected' : ''}>Submitted (25%)</option>
-              <option value="Under Review" ${t.status === 'Under Review' ? 'selected' : ''}>Under Review (50%)</option>
-              <option value="In Progress" ${t.status === 'In Progress' ? 'selected' : ''}>In Progress (75%)</option>
-              <option value="Resolved" ${t.status === 'Resolved' ? 'selected' : ''}>Resolved (100%)</option>
-            </select>
-            <input type="number" id="tProg_${t.id}" class="input" min="0" max="100" value="${t.progress_percent}" placeholder="Progress %" />
-            <button type="button" class="btn btn-green btn-sm" onclick="updateSupportTicket('${t.id}')">Update Live Status</button>
-          </div>
-          <input type="text" id="tNote_${t.id}" class="input" style="margin-top:0.45rem;" value="${(t.admin_note || '').replace(/"/g, '&quot;')}" placeholder="Public progress update message for user..." />
-        </div>
-      `).join('') || '<span style="color:var(--muted); font-size:0.82rem;">Abhi koi support ticket nahi aaya hai.</span>';
+      const { data: tickets } = await client.from('support_tickets').select('*').order('created_at', { ascending: false }).limit(60);
+      allSupportTickets = tickets || [];
+
+      const openCount = allSupportTickets.filter(t => t.status !== 'Resolved').length;
+      const resolvedCount = allSupportTickets.filter(t => t.status === 'Resolved').length;
+
+      document.getElementById('topTicketBadge').textContent = openCount;
+      document.getElementById('heroTicketBadge').textContent = openCount;
+      document.getElementById('ticketCountAll').textContent = allSupportTickets.length;
+      document.getElementById('ticketCountOpen').textContent = openCount;
+      document.getElementById('ticketCountResolved').textContent = resolvedCount;
+
+      renderSupportTicketsModal();
     }
 
     function syncProgressPreset(id) {
@@ -1061,7 +1278,7 @@
         }
         document.getElementById('statusText').textContent = `Authenticated as Super Admin (${session.user.email})`;
         document.getElementById('adminBody').style.display = 'block';
-        document.getElementById('heroAttendanceBtn').style.display = 'inline-flex';
+        document.getElementById('commandDock').style.display = 'flex';
         refreshAll();
       } catch (err) {
         document.getElementById('statusText').innerHTML = `❌ ${err.message}`;
@@ -1109,6 +1326,7 @@
       document.getElementById('sPresent').textContent = presentCount;
       document.getElementById('sTotalScans').textContent = totalScans;
       document.getElementById('topRegBadge').textContent = allRegistrations.length;
+      document.getElementById('heroRegBadge').textContent = allRegistrations.length;
       document.getElementById('cardLogsBadge').textContent = totalScans;
       document.getElementById('modalRegCount').textContent = allRegistrations.length;
 
@@ -1153,6 +1371,50 @@
       await loadRevenueDashboard();
     }
 
+    function renderUpiRequestsModal() {
+      const q = (document.getElementById('upiSearchInput')?.value || '').trim().toLowerCase();
+      let list = allUpiOrders;
+
+      if (activeUpiFilter === 'pending') {
+        list = list.filter(o => o.status === 'pending');
+      } else if (activeUpiFilter === 'approved') {
+        list = list.filter(o => o.status === 'approved');
+      }
+
+      if (q) {
+        list = list.filter(o =>
+          (o.student_name || '').toLowerCase().includes(q) ||
+          (o.student_email || '').toLowerCase().includes(q) ||
+          (o.student_phone || '').toLowerCase().includes(q) ||
+          (o.utr_number || '').toLowerCase().includes(q) ||
+          (o.study_notes?.title || '').toLowerCase().includes(q)
+        );
+      }
+
+      document.getElementById('admPurchasesList').innerHTML = list.map(o => `
+        <div class="sub-box" style="display:flex; justify-content:space-between; align-items:center; gap:0.65rem; margin-bottom:0.65rem; flex-wrap:wrap;">
+          <div>
+            <strong>${o.student_name}</strong>
+            <span style="color:#1d4ed8; font-size:0.8rem;">(${o.student_email} ${o.student_phone ? '• ' + o.student_phone : ''})</span>
+            <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">
+              Note: <strong style="color:#0f172a;">${o.study_notes?.title || 'Deleted Note'}</strong>
+              | Paid: <strong style="color:#047857;">₹${o.amount_paid}</strong>
+              ${o.coupon_used ? `| Coupon: <code>${o.coupon_used}</code>` : ''}
+              | UTR: <code style="color:#b45309; font-weight:700;">${o.utr_number || '-'}</code>
+            </div>
+            ${o.created_at ? `<div style="font-size:0.74rem; color:#64748b; margin-top:2px;">Requested: ${new Date(o.created_at).toLocaleString('en-IN')}</div>` : ''}
+          </div>
+          <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap;">
+            <span class="badge ${o.status === 'approved' ? 'present' : (o.status === 'rejected' ? 'rejected' : 'pending')}">${(o.status || '').toUpperCase()}</span>
+            ${o.status === 'pending' ? `
+              <button class="btn btn-green btn-sm" onclick="adminApprovePurchase('${o.id}', 'approved')">✅ Approve &amp; Unlock</button>
+              <button class="btn btn-red btn-sm" onclick="adminApprovePurchase('${o.id}', 'rejected')">Reject</button>
+            ` : ''}
+          </div>
+        </div>
+      `).join('') || '<span style="color:var(--muted); font-size:0.82rem;">Is filter mein koi UPI payment request nahi hai.</span>';
+    }
+
     async function loadNotesAndCms() {
       const client = getClientSafe();
       const { data: bundle, error } = await client.rpc('get_admin_cms_bundle');
@@ -1160,10 +1422,20 @@
 
       const notes = bundle.notes || [];
       const coupons = bundle.coupons || [];
-      const orders = bundle.orders || [];
+      allUpiOrders = bundle.orders || [];
       const secs = bundle.sections || [];
 
+      const pendingUpi = allUpiOrders.filter(o => o.status === 'pending').length;
+      const approvedUpi = allUpiOrders.filter(o => o.status === 'approved').length;
+
       document.getElementById('sNotesCount').textContent = notes.length;
+      document.getElementById('topUpiBadge').textContent = pendingUpi;
+      document.getElementById('heroUpiBadge').textContent = pendingUpi;
+      document.getElementById('cardUpiBadge').textContent = pendingUpi;
+      document.getElementById('revUpiCountBadge').textContent = pendingUpi;
+      document.getElementById('upiCountPending').textContent = pendingUpi;
+      document.getElementById('upiCountApproved').textContent = approvedUpi;
+      document.getElementById('upiCountAll').textContent = allUpiOrders.length;
 
       document.getElementById('admNotesList').innerHTML = notes.map(n => {
         const isDrive = (n.file_url || '').includes('drive.google.com');
@@ -1198,24 +1470,7 @@
         </div>
       `).join('') || '<span style="color:var(--muted); font-size:0.8rem;">No discount coupons created yet.</span>';
 
-      document.getElementById('admPurchasesList').innerHTML = orders.map(o => `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.65rem 0; border-bottom:1px solid var(--border); flex-wrap:wrap;">
-          <div>
-            <strong>${o.student_name}</strong> <span style="color:#1d4ed8; font-size:0.8rem;">(${o.student_email} ${o.student_phone ? '• ' + o.student_phone : ''})</span>
-            <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">
-              Note: <strong style="color:#0f172a;">${o.study_notes?.title || 'Deleted Note'}</strong> | Paid: <strong style="color:#047857;">₹${o.amount_paid}</strong>
-              ${o.coupon_used ? `| Coupon: <code>${o.coupon_used}</code>` : ''} | UTR: <code style="color:#b45309;">${o.utr_number || '-'}</code>
-            </div>
-          </div>
-          <div style="display:flex; gap:0.4rem; align-items:center;">
-            <span class="badge ${o.status === 'approved' ? 'present' : 'pending'}">${o.status.toUpperCase()}</span>
-            ${o.status === 'pending' ? `
-              <button class="btn btn-green btn-sm" onclick="adminApprovePurchase('${o.id}', 'approved')">✅ Approve &amp; Unlock</button>
-              <button class="btn btn-red btn-sm" onclick="adminApprovePurchase('${o.id}', 'rejected')">Reject</button>
-            ` : ''}
-          </div>
-        </div>
-      `).join('') || '<span style="color:var(--muted); font-size:0.82rem;">No student note purchase requests yet.</span>';
+      renderUpiRequestsModal();
 
       document.getElementById('admSectionsList').innerHTML = secs.map(s => `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.5rem 0; border-bottom:1px solid var(--border); flex-wrap:wrap;">
@@ -1343,8 +1598,8 @@
     async function adminApprovePurchase(id, status) {
       const client = getClientSafe();
       await client.from('note_purchases').update({ status }).eq('id', id);
-      loadNotesAndCms();
-      loadRevenueDashboard();
+      await loadNotesAndCms();
+      await loadRevenueDashboard();
     }
 
     async function adminAddSection() {
